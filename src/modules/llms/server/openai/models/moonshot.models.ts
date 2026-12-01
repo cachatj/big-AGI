@@ -2,13 +2,7 @@ import * as z from 'zod/v4';
 
 import { LLM_IF_HOTFIX_NoTemperature, LLM_IF_HOTFIX_StripImages, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision } from '~/common/stores/llms/llms.types';
 
-<<<<<<< HEAD
-import type { DModelParameterId } from '~/common/stores/llms/llms.parameters';
-
-import type { ModelDescriptionSchema, OrtVendorLookupResult } from '../../llm.server.types';
-=======
 import type { ModelDescriptionSchema } from '../../llm.server.types';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { llmsDefineModels, fromManualMapping, KnownModel, llmsLabelUncurated } from '../../models.mappings';
 
 // --- Moonshot Model ID inference (auto-derived from _knownMoonshotModels) ---
@@ -37,39 +31,21 @@ const _PS_ReasoningEffort: ModelDescriptionSchema['parameterSpecs'] = [
   { paramId: 'llmVndMiscEffort', enumValues: ['none', 'low', 'high', 'max'] },
 ] as const;
 
-<<<<<<< HEAD
-const _PS_ReasoningEffortNoOff: ModelDescriptionSchema['parameterSpecs'] = [
-  { paramId: 'llmVndMiscEffort', enumValues: ['low', 'high', 'max'] },
-] as const;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /**
  * Moonshot AI (Kimi) models.
  * - models list: https://platform.kimi.ai/docs/models (was platform.moonshot.ai - now 301 redirect)
-<<<<<<< HEAD
- * - pricing: https://platform.kimi.ai/docs/pricing/chat
- * - API docs: https://platform.kimi.ai/docs/api/chat + https://platform.kimi.ai/docs/api/models-overview (per-model parameter matrix)
- * - updated: 2026-10-23
- * - NOTE: K2 series discontinued on 2026-05-25, kimi-k2.5 on 2026-08-31 (calls 404); kept hidden as OpenRouter still serves them.
- * - NOTE: K2.6 and K2.7 Code close to new accounts on 2026-10-31 and retire by the end of 2026-12.
- * - NOTE: 'sk-kimi-' subscription keys list a separate 6-model catalog from api.kimi.com/coding (see the Kimi Code section below);
-=======
  * - pricing: https://platform.kimi.ai/docs/pricing/chat is just an index; per-model pages are chat-k3, chat-k27-code, chat-k26, chat-k25, chat-v1
  * - API docs: https://platform.kimi.ai/docs/api/chat + https://platform.kimi.ai/docs/api/models-overview (per-model parameter matrix)
  * - updated: 2026-08-06
  * - NOTE: K2 series (non-2.5/2.6) discontinued on 2026-05-25, removed from API; kept hidden for fallback.
  * - NOTE: kimi-k2.5 and the moonshot-v1 series are closed to new accounts, with full platform sunset on 2026-08-31.
  * - NOTE: 'sk-kimi-' subscription keys list a separate 3-model catalog from api.kimi.com/coding (see the Kimi Code section below);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  *   the two catalogs never mix, as each endpoint only lists its own models.
  */
 type _MoonshotModelDef = KnownModel & { pubDate: string };
 
 const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
-<<<<<<< HEAD
-=======
 
   // Kimi Code subscription models - only listed for 'sk-kimi-' keys via api.kimi.com/coding (probe-verified 2026-07-18).
   // Subscription-billed: no per-token pricing. All support image/video inputs; prompt caching confirmed (cached_tokens in usage).
@@ -178,22 +154,10 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
   },
 
   // Kimi K2 Series - discontinued on 2026-05-25, removed from API
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Kimi Code subscription models - only listed for 'sk-kimi-' keys via api.kimi.com/coding (probe-verified 2026-07-18).
   // Subscription-billed: no per-token pricing. All support image/video inputs (k3-256k: image only); prompt caching confirmed (cached_tokens in usage).
   {
-<<<<<<< HEAD
-    idPrefix: 'k3.1-pro',
-    label: 'Kimi K3.1 Pro',
-    pubDate: '20261023',
-    description: 'Kimi K3.1 Pro on the Kimi Code subscription. Native multimodal, always-on thinking with adjustable effort. 1M context (Pro/Allegretto+ plans; 262K below).',
-    contextWindow: 1048576,
-    maxCompletionTokens: 131072,
-    interfaces: IF_K2_7_CODE,
-    parameterSpecs: _PS_ReasoningEffortNoOff, // effort low/high/max (default 'max'); thinking off is rejected (HTTP 400)
-    benchmark: { cbaElo: 1489 + 2 }, // same weights as kimi-k3.1-pro
-=======
     hidden: true,
     idPrefix: 'kimi-k2-thinking-turbo',
     label: 'Kimi K2 Thinking Turbo',
@@ -205,7 +169,6 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }], // NOT WORKING YET
     chatPrice: { input: 1.15, output: 8.00, cache: { cType: 'oai-ac', read: 0.15 } },
     benchmark: { cbaElo: 1430 }, // kimi-k2-thinking-turbo
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     idPrefix: 'k3.1-pro-highspeed',
@@ -374,11 +337,7 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     maxCompletionTokens: 65536,
     interfaces: IF_K2_REASON,
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
-<<<<<<< HEAD
-    chatPrice: { input: 0.60, output: 2.50, cache: { read: 0.15 } },
-=======
     chatPrice: { input: 0.60, output: 2.50, cache: { cType: 'oai-ac', read: 0.15 } },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1418 + 2 }, // UNKNOWN +2 over 0905, to be at the top here
   },
 
@@ -393,11 +352,7 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     maxCompletionTokens: 32768,
     interfaces: IF_K2,
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
-<<<<<<< HEAD
-    chatPrice: { input: 0.60, output: 2.50, cache: { read: 0.15 } },
-=======
     chatPrice: { input: 0.60, output: 2.50, cache: { cType: 'oai-ac', read: 0.15 } },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     isPreview: true,
     benchmark: { cbaElo: 1418 }, // kimi-k2-0905-preview
   },
@@ -411,13 +366,6 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     maxCompletionTokens: 16384,
     interfaces: IF_K2,
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
-<<<<<<< HEAD
-    chatPrice: { input: 0.60, output: 2.50, cache: { read: 0.15 } },
-    isPreview: true,
-    benchmark: { cbaElo: 1418 }, // kimi-k2-0711-preview
-  },
-
-=======
     chatPrice: { input: 0.60, output: 2.50, cache: { cType: 'oai-ac', read: 0.15 } },
     isPreview: true,
     benchmark: { cbaElo: 1418 }, // kimi-k2-0711-preview
@@ -503,7 +451,6 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     hidden: true,
   },
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ]);
 
 

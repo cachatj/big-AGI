@@ -25,51 +25,6 @@ const _wireModularModelItemSchema = z.object({
 });
 
 
-<<<<<<< HEAD
-// GLM effort ladder on Modular: 'high' the reduced tier, 'max' the deep tier (= vendor default).
-// 'none'/'low'/'medium' deliberately excluded - accepted, but measured indistinguishable from 'high' (no hard-off).
-const _PS_GlmEffort: ModelDescriptionSchema['parameterSpecs'] = [
-  { paramId: 'llmVndMiscEffort', enumValues: ['high', 'max'] },
-] as const;
-
-// MiniMax on Modular: Off/On. 'none' = off (0 reasoning tokens); low..max accepted, measured indistinguishable from default.
-const _PS_MiniMaxThinking: ModelDescriptionSchema['parameterSpecs'] = [
-  { paramId: 'llmVndMiscEffort', enumValues: ['none', 'high'] },
-] as const;
-
-
-// [Modular Cloud] Editorial table for the shared endpoints (array order = display order), measured
-// live. Output caps are unverified where
-// noted: the server silently clamps oversized max_tokens instead of erroring, so an over-large value is
-// never observable as a failure. Context windows ARE observable (oversized prompt -> 400 with the limit).
-// pubDate is the upstream creator's release date, not the day Modular listed the model (host rule).
-// Not added: GLM 5.3 Flash and Inkling (marketing pages only, 404 on the shared endpoint); deepseek/deepseek-v4.1-flash
-// (listed, still 503 'no endpoints available' on 2026-10-21, no 1017 id - uncurated fallback until it serves).
-const _modularKnownModels = llmsDefineManualMappings([
-  {
-    idPrefix: 'MiniMaxAI/MiniMax-M3.1-Flash',
-    label: 'MiniMax M3.1 Flash',
-    pubDate: '20260927', // first vendor release, as the retired 'MiniMax-M3.1-Flash-Preview' (GA 20261019)
-    description: '1M-context multimodal MoE for agentic coding and tool use, successor to M3. Reasoning on by default (switchable off).',
-    contextWindow: 1048576, // enforced by the shared endpoint (400 'exceeds the configured maximum context length of 1048576 tokens')
-    maxCompletionTokens: 131072, // unverified
-    // no Json: json_object returns '{}' or drops keys, json_schema strict once ran away into garbage
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
-    parameterSpecs: _PS_MiniMaxThinking,
-    // no benchmark: no arena row; chatPrice: not on modular.com/pricing yet - add when published
-  },
-  {
-    idPrefix: 'minimax/minimax-m3',
-    label: 'MiniMax M3',
-    pubDate: '20260601',
-    description: '1M-context multimodal MoE, reasoning on by default (switchable off).',
-    contextWindow: 1048576,
-    maxCompletionTokens: 131072, // unverified
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
-    parameterSpecs: _PS_MiniMaxThinking,
-    benchmark: { cbaElo: 1444 }, // lmarena: minimax-m3
-    chatPrice: { input: 0.30, output: 1.20, cache: { read: 0.06 } },
-=======
 // [Modular Cloud] Editorial table for the shared endpoints (array order = display order), measured
 // live 2026-08-13 (GLM 5.2 added 2026-08-14). Output caps are unverified where noted: the server
 // silently clamps oversized max_tokens instead of erroring, so an over-large value is never
@@ -83,49 +38,15 @@ const _modularKnownModels = llmsDefineManualMappings([
     maxCompletionTokens: 131072, // unverified
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
     chatPrice: { input: 0.30, output: 1.20, cache: { cType: 'oai-ac', read: 0.06 } },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     idPrefix: 'google/gemma-4-31b-it',
     label: 'Gemma 4 31B',
-<<<<<<< HEAD
-    pubDate: '20260402',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     description: 'Google Gemma 4 31B instruction-tuned, text+image input. Served as NVIDIA NVFP4 (4-bit) quantization.',
     contextWindow: 262144,
     maxCompletionTokens: 32768, // unverified
     // no Reasoning (the catalog claims it, but this deployment exposes no reasoning surface) and no Json
     // (json_object emits type-corrupted output here)
-<<<<<<< HEAD
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_PromptCaching],
-    benchmark: { cbaElo: 1451 }, // lmarena: gemma-4-31b
-    chatPrice: { input: 0.25, output: 0.65, cache: { read: 0.08 } },
-  },
-  {
-    idPrefix: 'qwen/qwen3.8-27b',
-    label: 'Qwen3.8 27B',
-    pubDate: '20260814', // = alibaba.models.ts 'qwen3.8-27b'
-    description: 'Qwen3.8 27B open-weights dense vision-language model, reasoning on by default (effort control). Served as NVFP4 (4-bit) quantization, 256K context on the shared endpoint (native: 1M).',
-    contextWindow: 262144, // enforced by the shared endpoint (400 'max_seq_len 262144')
-    maxCompletionTokens: 131072, // unverified
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching],
-    // model-card ladder (xhigh = default) + 'none' = off; the template groups high/xhigh/max/unset into one tier
-    parameterSpecs: [{ paramId: 'llmVndOaiEffort', enumValues: ['none', 'low', 'medium', 'xhigh'] }],
-    // no benchmark: no arena row for qwen3.8-27b; chatPrice: not on modular.com/pricing yet - add when published
-  },
-  {
-    idPrefix: 'zai-org/glm-5.3',
-    label: 'GLM 5.3',
-    pubDate: '20260814', // = zai.models.ts 'glm-5.3'
-    description: 'Zhipu GLM-5.3, post-trained on the GLM-5.2 base for frontier coding and long-horizon agentic work, reasoning on by default (effort control), text-only. Full 1M context.',
-    contextWindow: 1048576, // enforced by the shared endpoint (400 'exceeds the configured maximum context length of 1048576 tokens')
-    maxCompletionTokens: 131072, // unverified
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
-    parameterSpecs: _PS_GlmEffort,
-    benchmark: { cbaElo: 1487 }, // lmarena: glm-5.3-max
-    chatPrice: { input: 1.40, output: 4.40, cache: { read: 0.26 } }, // modular.com/pricing 2026-08-31, same card as GLM 5.2
-=======
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision],
     chatPrice: { input: 0.25, output: 0.65 },
   },
@@ -157,7 +78,6 @@ const _modularKnownModels = llmsDefineManualMappings([
     // but json_schema strict emits template-token garbage inside valid JSON - probed 2026-08-14)
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
     chatPrice: { input: 1.40, output: 4.40, cache: { cType: 'oai-ac', read: 0.26 } },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 ]);
 

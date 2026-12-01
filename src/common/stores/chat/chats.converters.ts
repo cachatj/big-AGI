@@ -66,11 +66,7 @@ export namespace V4ToHeadConverters {
 
       // [Show Terminated] convert a Placeholder fragment [part.pt='ph'] to an Error fragment
       const isLastFragment = (i === m.fragments.length - 1);
-<<<<<<< HEAD
-      if (isLastFragment && isVoidPlaceholderFragment(fragment) && fragment.part.pType !== 'notice') // [PH-LIFECYCLE] - notices are user-dismissed, not incomplete
-=======
       if (isLastFragment && isVoidPlaceholderFragment(fragment)) // [PH-LIFECYCLE]
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         m.fragments[i] = createErrorContentFragment(
           'opLog' in fragment.part ? '(message incomplete)'
             : fragment.part.pText ? `(did not complete: ${fragment.part.pText})`

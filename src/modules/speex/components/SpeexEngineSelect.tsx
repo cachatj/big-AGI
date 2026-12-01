@@ -14,11 +14,6 @@ export function speexVendorTypeLabel(vendorType: DSpeexVendorType): string {
   switch (vendorType) {
     case 'elevenlabs':
       return 'ElevenLabs';
-<<<<<<< HEAD
-    case 'gemini':
-      return 'Gemini';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'inworld':
       return 'Inworld';
     case 'openai':

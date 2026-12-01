@@ -8,11 +8,7 @@ import { createDebugWireLogger } from '~/server/wire';
 import { fetchJsonOrTRPCThrow } from '~/server/trpc/trpc.router.fetchers';
 
 import type { ModelDescriptionSchema } from './llm.server.types';
-<<<<<<< HEAD
-import { llmDevValidateParameterSpecs_DEV, llmsAutoImplyInterfaces, llmsWireCompatCacheTag } from './models.mappings';
-=======
 import { llmDevValidateParameterSpecs_DEV, llmsAutoImplyInterfaces } from './models.mappings';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // protocol: Anthropic
@@ -39,10 +35,6 @@ import { OPENAI_API_PATHS, openAIAccess } from './openai/openai.access';
 import { alibabaModelFilter, alibabaModelSort, alibabaModelToModelDescription } from './openai/models/alibaba.models';
 import { arceeAIHeuristic, arceeAIModelsToModelDescriptions } from './openai/models/arceeai.models';
 import { azureDeploymentFilter, azureDeploymentToModelDescription, azureParseFromDeploymentsAPI } from './openai/models/azure.models';
-<<<<<<< HEAD
-import { basetenHeuristic, basetenModelsToModelDescriptions } from './openai/models/baseten.models';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { cerebrasFetchModelDescriptions } from './openai/models/cerebras.models';
 import { chutesAIHeuristic, chutesAIModelsToModelDescriptions } from './openai/models/chutesai.models';
 import { cohereModelFilter, cohereModelSort, cohereModelToModelDescription } from './openai/models/cohere.models';
@@ -52,11 +44,7 @@ import { fireworksAIHeuristic, fireworksAIModelsToModelDescriptions } from './op
 import { groqModelFilter, groqModelSortFn, groqModelToModelDescription, groqValidateModelDefs_DEV } from './openai/models/groq.models';
 import { llmapiHeuristic, llmapiModelsToModelDescriptions } from './openai/models/llmapi.models';
 import { llmsIsNativeOpenAIHost } from '../shared/llm.isomorphic';
-<<<<<<< HEAD
-import { minimaxHeuristic, minimaxModelsToModelDescriptions } from './openai/models/minimax.models';
-=======
 import { minimaxHardcodedModelDescriptions, minimaxHeuristic } from './openai/models/minimax.models';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { nousResearchHeuristic, nousResearchModelsToModelDescriptions } from './openai/models/nousresearch.models';
 import { novitaHeuristic, novitaModelsToModelDescriptions } from './openai/models/novita.models';
 import { nvidiaNIMHeuristic, nvidiaNIMModelsToModelDescriptions } from './openai/models/nvidianim.models';
@@ -98,12 +86,7 @@ export async function listModelsRunDispatch(access: AixAPI_Access, signal?: Abor
   const dispatch = _listModelsCreateDispatch(access, signal);
   const wireModels = await dispatch.fetchModels();
   const models = dispatch.convertToDescriptions(wireModels)
-<<<<<<< HEAD
-    .map(llmsAutoImplyInterfaces) // auto-inject implied IFs from parameterSpecs
-    .map(llmsWireCompatCacheTag); // legacy cache tag for older clients - TODO: delete after 2026-12-03
-=======
     .map(llmsAutoImplyInterfaces); // auto-inject implied IFs from parameterSpecs
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // DEV: validate parameterSpecs (enumValues ⊆ registry values, paramId existence)
   if (process.env.NODE_ENV === 'development')
@@ -387,16 +370,6 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
       // Optimistically try the API for 0-day model discovery, but never fail on it.
       return createListModelsDispatch({
         fetchModels: async (): Promise<string[]> => {
-<<<<<<< HEAD
-          const wireModels = await _fetchModelsListCuratedFirst('Z.ai', async () => {
-            const { headers, url } = openAIAccess(access, null, OPENAI_API_PATHS.models); // throws without a key: falls back too
-            _wire?.logRequest('GET', url, headers);
-            const wireModels = await fetchJsonOrTRPCThrow<OpenAIWire_API_Models_List.Response>({ url, headers, name: 'OpenAI/Zai', signal });
-            _wire?.logResponse(wireModels);
-            return wireModels;
-          });
-          return (wireModels?.data || []).map((m: { id: string }) => m.id);
-=======
           try {
             const { headers, url } = openAIAccess(access, null, OPENAI_API_PATHS.models);
             _wire?.logRequest('GET', url, headers);
@@ -408,7 +381,6 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
             console.warn('[Z.ai] Models list API failed, using curated models only:', (error as Error)?.message || error);
             return [];
           }
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         },
         convertToDescriptions: (apiModelIds) => {
           const curated = zaiCuratedModelDescriptions();
@@ -448,25 +420,6 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
         // [OpenAI-compatible dialects]: openAI-style fetch models list
         fetchModels: async () => {
 
-<<<<<<< HEAD
-          const fetchList = async () => {
-            _wire?.logRequest('GET', oaiUrl, oaiHeaders);
-            const wireModels = await fetchJsonOrTRPCThrow<OpenAIWire_API_Models_List.Response>({
-              url: oaiUrl,
-              headers: oaiHeaders,
-              name: `OpenAI/${_capitalize(dialect)}`,
-              signal,
-            });
-            _wire?.logResponse(wireModels);
-            return wireModels;
-          };
-
-          // [MiniMax] curated-first: the list only adds 0-day ids to the curated table (see minimaxModelsToModelDescriptions)
-          if (dialect === 'openai' && minimaxHeuristic(oaiUrl))
-            return _fetchModelsListCuratedFirst('MiniMax', fetchList);
-
-          return fetchList();
-=======
           // Bypass fetch for providers that do NOT have the /v1/models API yet - works in conjunction with the hardcoded models below
           const bypassFetch = (dialect === 'openai' && minimaxHeuristic(oaiUrl)); // [MiniMax]
           if (bypassFetch) return { data: [] }; // dummy response
@@ -480,7 +433,6 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
           });
           _wire?.logResponse(wireModels);
           return wireModels;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         },
 
         // OpenAI models conversions: dependent on the dialect
@@ -581,13 +533,6 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
               if (arceeAIHeuristic(oaiUrl))
                 return arceeAIModelsToModelDescriptions(openAIWireModelsResponse);
 
-<<<<<<< HEAD
-              // [Baseten] Model APIs - curated slate with rich listing metadata
-              if (basetenHeuristic(oaiUrl))
-                return basetenModelsToModelDescriptions(openAIWireModelsResponse);
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               // [ChutesAI] special case for model enumeration
               if (chutesAIHeuristic(oaiUrl))
                 return chutesAIModelsToModelDescriptions(maybeModels);
@@ -596,15 +541,9 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
               if (fireworksAIHeuristic(oaiUrl))
                 return fireworksAIModelsToModelDescriptions(maybeModels);
 
-<<<<<<< HEAD
-              // [MiniMax] curated table + 0-day arrivals from the live list
-              if (minimaxHeuristic(oaiUrl))
-                return minimaxModelsToModelDescriptions(maybeModels);
-=======
               // [MiniMax] hardcoded models (no /v1/models API yet)
               if (minimaxHeuristic(oaiUrl))
                 return minimaxHardcodedModelDescriptions();
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
               // [Nous Research] Nous Portal gateway - OpenRouter-style catalog, reuses the OpenRouter mapper
               if (nousResearchHeuristic(oaiUrl))

@@ -15,10 +15,6 @@ import { useChatAutoSuggestAttachmentPrompts, useChatMicTimeoutMsValue } from '.
 import { useAgiAttachmentPrompts } from '~/modules/aifn/agiattachmentprompts/useAgiAttachmentPrompts';
 import { useBrowseCapability } from '~/modules/browse/store-module-browsing';
 
-<<<<<<< HEAD
-import type { DComposerPendingPart } from '~/common/chat-overlay/store-perchat-composer_slice';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { DLLM, getLLMContextTokens, LLM_IF_OAI_Vision } from '~/common/stores/llms/llms.types';
 import { llmChatPricing_adjusted } from '~/common/stores/llms/llms.pricing';
 import { AudioGenerator } from '~/common/util/audio/AudioGenerator';
@@ -38,10 +34,6 @@ import { copyToClipboard, supportsClipboardRead } from '~/common/util/clipboardU
 import { createHostedResourceContentFragment, createTextContentFragment, DMessageAttachmentFragment, DMessageContentFragment, duplicateDMessageFragments } from '~/common/stores/chat/chat.fragments';
 import { glueForMessageTokens, marshallWrapDocFragments } from '~/common/stores/chat/chat.tokens';
 import { isValidConversation, useChatStore } from '~/common/stores/chat/store-chats';
-<<<<<<< HEAD
-import { orderedUserFragments } from '~/common/stores/chat/chat.fragment-order';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { getModelParameterValueWithFallback } from '~/common/stores/llms/llms.parameters';
 import { launchAppCall, removeQueryParam, useRouterQuery } from '~/common/app.routes';
 import { lineHeightTextareaMd, themeBgAppChatComposer } from '~/common/app.theme';
@@ -62,16 +54,9 @@ import { providerStarredMessages, StarredMessageItem } from './actile/providerSt
 import { useActileManager } from './actile/useActileManager';
 
 import type { AttachmentDraftId, AttachmentDraftsAction } from '~/common/attachment-drafts/attachment.types';
-<<<<<<< HEAD
-import { AttachmentInputEnhancersOptions, attachmentEnhancersPlaceholderHints } from '~/common/attachment-drafts/attachment.enhancers';
-import { AttachmentSourcesMemo } from '~/common/attachment-drafts/attachment-sources/AttachmentSources';
-import { useAttachmentDrafts } from '~/common/attachment-drafts/useAttachmentDrafts';
-import { useLLMImageInputPolicy } from '~/common/attachment-drafts/llm-enrichment/useLLMImageInputPolicy';
-=======
 import { AttachmentSourcesMemo } from '~/common/attachment-drafts/attachment-sources/AttachmentSources';
 import { useAttachmentDrafts } from '~/common/attachment-drafts/useAttachmentDrafts';
 import { useAttachmentDraftsEnrichment } from '~/common/attachment-drafts/llm-enrichment/useAttachmentDraftsEnrichment';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useGoogleDrivePicker } from '~/common/attachment-drafts/attachment-sources/useGoogleDrivePicker';
 
 import type { ChatExecuteMode } from '../../execute-mode/execute-mode.types';
@@ -85,14 +70,7 @@ import { ButtonMicContinuationMemo } from './buttons/ButtonMicContinuation';
 import { ButtonMicMemo } from './buttons/ButtonMic';
 import { ButtonMultiChatMemo } from './buttons/ButtonMultiChat';
 import { ButtonOptionsDraw } from './buttons/ButtonOptionsDraw';
-<<<<<<< HEAD
-import { COMPOSER_INPUT_ENHANCERS } from './composer.input-enhancers';
-import { useComposerEnhancerHint } from './useComposerEnhancerHint';
 import { ComposerAttachmentDraftsList } from './llmattachments/ComposerAttachmentDraftsList';
-import { InReferenceToBubble } from '../message/in-reference-to/InReferenceToBubble';
-=======
-import { ComposerAttachmentDraftsList } from './llmattachments/ComposerAttachmentDraftsList';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { ComposerTextAreaActions } from './textarea/ComposerTextAreaActions';
 import { ComposerTextAreaDrawActions } from './textarea/ComposerTextAreaDrawActions';
 import { StatusBarMemo } from '../StatusBar';
@@ -234,11 +212,7 @@ export function Composer(props: {
   } = useAttachmentDrafts(conversationOverlayStore, enableLoadURLsInComposer, chatLLMSupportsImages, handleFilterAGIFile, showChatAttachments === 'only-images', enhancersOptions);
 
   // attachments derived state
-<<<<<<< HEAD
-  const { attEnrichment, attEnrichSummary, confirmUnsupportedLLMAttachments } = useLLMImageInputPolicy(props.chatLLM, attachmentDrafts);
-=======
   const { enrichment: attEnrichment, summary: attEnrichSummary } = useAttachmentDraftsEnrichment(attachmentDrafts, props.chatLLM, chatLLMSupportsImages);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // drag/drop
   const { dragContainerSx, dropComponent, handleContainerDragEnter, handleContainerDragStart } = useComposerDragDrop(!props.isMobile, attachAppendDataTransfer);
@@ -308,8 +282,6 @@ export function Composer(props: {
   }, [composerTextAreaRef, inReferenceTo]);
 
 
-<<<<<<< HEAD
-=======
   // Confirmation Modals
 
   const confirmProceedIfAttachmentsNotSupported = React.useCallback(async (): Promise<boolean> => {
@@ -328,7 +300,6 @@ export function Composer(props: {
   }, [attEnrichSummary.allCompatible, showPromisedOverlay]);
 
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Primary button
 
   const _handleClearText = React.useCallback(() => {
@@ -641,11 +612,7 @@ export function Composer(props: {
 
   // Attachments Up
 
-<<<<<<< HEAD
-  const handleAttachCtrlV = useAttachHandler_PasteIntercept(attachAppendDataTransfer, enhancersOptions);
-=======
   const handleAttachCtrlV = useAttachHandler_PasteIntercept(attachAppendDataTransfer);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const handleAttachFiles = useAttachHandler_Files(attachAppendFile);
   const handleOpenCamera = useAttachHandler_CameraOpen(attachAppendFile);
   const handleAttachScreenCapture = useAttachHandler_ScreenCapture(attachAppendFile);
@@ -1043,10 +1010,6 @@ export function Composer(props: {
                   enrichment={attEnrichment}
                   enrichmentSummary={attEnrichSummary}
                   agiAttachmentPrompts={agiAttachmentPrompts}
-<<<<<<< HEAD
-                  hasPendingMedia={!!pendingParts?.length}
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
                   onAttachmentDraftsAction={handleAttachmentDraftsAction}
                 />
               )}

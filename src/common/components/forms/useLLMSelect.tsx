@@ -8,10 +8,6 @@ import BuildCircleIcon from '@mui/icons-material/BuildCircle';
 
 import { LLMVendorIconSprite } from '~/modules/llms/components/LLMVendorIconSprite';
 import { findModelVendor } from '~/modules/llms/vendors/vendors.registry';
-<<<<<<< HEAD
-import { openModelsForLLM } from '~/modules/llms/llms.optima';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import type { DModelsServiceId } from '~/common/stores/llms/llms.service.types';
 import { isLLMChatFree_cached } from '~/common/stores/llms/llms.pricing';
@@ -233,11 +229,7 @@ export function useLLMSelect(
       if (hasMultipleServices && llm.sId !== prevServiceId) {
         if (!optimizeToSingleVisibleId) {
           const serviceLabel = findModelsServiceOrNull(llm.sId)?.label || serviceVendor?.name || llm.sId;
-<<<<<<< HEAD
-          acc.push(<ListItemGroupCollapser key={'SID-' + llm.sId} id={llm.sId} label={serviceLabel} isCollapsed={isServiceCollapsed} onToggleCollapse={toggleServiceCollapse} readOnly={starredOnly} />);
-=======
           acc.push(<ListItemGroupCollapser key={'SID-' + llm.sId} id={llm.sId} label={serviceLabel} isCollapsed={isServiceCollapsed} onToggleCollapse={toggleServiceCollapse} />);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         }
         prevServiceId = llm.sId;
       }
@@ -318,20 +310,12 @@ export function useLLMSelect(
 
   const onSelectChange = React.useCallback((_event: unknown, value: DLLMId | null) => {
     // special: open the Models panel
-<<<<<<< HEAD
-    if (value === LLM_SPECIAL_CONFIGURE_ID) return openModelsForLLM(llmId);
-=======
     if (value === LLM_SPECIAL_CONFIGURE_ID) return optimaOpenModels();
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // special: caller-defined reset-to-Auto strategy (no-op if caller didn't provide one)
     if (value === LLM_SPECIAL_AUTO_ID) return setLlmToAuto?.();
     // invoke the explicit-pin setter when we have a non-null id
     value && setLlmId(value);
-<<<<<<< HEAD
-  }, [llmId, setLlmId, setLlmToAuto]);
-=======
   }, [setLlmId, setLlmToAuto]);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   const hasNoModels = _filteredLLMs.length === 0;

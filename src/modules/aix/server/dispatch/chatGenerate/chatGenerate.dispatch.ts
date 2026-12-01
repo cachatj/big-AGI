@@ -1,9 +1,5 @@
 import { ANTHROPIC_API_PATHS, anthropicAccess, anthropicBetaFeatures } from '~/modules/llms/server/anthropic/anthropic.access';
-<<<<<<< HEAD
-import { OPENAI_API_PATHS, openAIAccess, OpenAIDialects } from '~/modules/llms/server/openai/openai.access';
-=======
 import { OPENAI_API_PATHS, openAIAccess } from '~/modules/llms/server/openai/openai.access';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { bedrockAccessAsync, bedrockResolveRegion, bedrockURLMantle, bedrockURLRuntime } from '~/modules/llms/server/bedrock/bedrock.access';
 import { geminiAccess } from '~/modules/llms/server/gemini/gemini.access';
 import { ollamaAccess } from '~/modules/llms/server/ollama/ollama.access';
@@ -26,11 +22,7 @@ import { aixToXAIResponses } from './adapters/xai.responsesCreate';
 
 import type { IParticleTransmitter } from './parsers/IParticleTransmitter';
 import { createAnthropicFileInlineTransform } from './parsers/anthropic.transform-fileInline';
-<<<<<<< HEAD
-import { anthropicThinkingOrigins, createAnthropicMessageParser, createAnthropicMessageParserNS } from './parsers/anthropic.parser';
-=======
 import { createAnthropicMessageParser, createAnthropicMessageParserNS } from './parsers/anthropic.parser';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { createBedrockConverseParserNS, createBedrockConverseStreamParser } from './parsers/bedrock-converse.parser';
 import { createGeminiGenerateContentResponseParser } from './parsers/gemini.parser';
 import { createGeminiInteractionsParserNS, createGeminiInteractionsParserSSE } from './parsers/gemini.interactions.parser';
@@ -97,11 +89,7 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
       const hostedFeatures = aixAnthropicHostedFeatures(model, chatGenerate);
 
       // Build the request body from model + chat parameters
-<<<<<<< HEAD
-      const anthropicBody = aixToAnthropicMessageCreate('anthropic', model, chatGenerate, streaming, hostedFeatures);
-=======
       const anthropicBody = aixToAnthropicMessageCreate(model, chatGenerate, streaming, hostedFeatures);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       // [Anthropic, 2026-02-01] Service-level inference geo routing (e.g. "us")
       if (access.anthropicInferenceGeo)
@@ -114,17 +102,10 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
           body: anthropicBody,
         },
         demuxerFormat: streaming ? 'fast-sse' : null,
-<<<<<<< HEAD
-        chatGenerateParse: (streaming ? createAnthropicMessageParser : createAnthropicMessageParserNS)(() => anthropicThinkingOrigins(chatGenerate.chatSequence, anthropicBody.messages)),
-        particleTransform: !model.vndAntTransformInlineFiles ? undefined : createAnthropicFileInlineTransform(
-          anthropicAccess(access, ANTHROPIC_API_PATHS.files, hostedFeatures),
-          model.vndAntTransformInlineFiles,
-=======
         chatGenerateParse: streaming ? createAnthropicMessageParser() : createAnthropicMessageParserNS(),
         particleTransform: !model.vndAntTransformInlineFiles ? undefined : createAnthropicFileInlineTransform(
           anthropicAccess(access, ANTHROPIC_API_PATHS.files, hostedFeatures),
           model.vndAntTransformInlineFiles === 'inline-file-and-delete',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         ),
       };
     }
@@ -153,16 +134,8 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
           const invokeUrl = bedrockURLRuntime(bedrockResolveRegion(access), model.id, 'invoke', streaming);
 
           // body
-<<<<<<< HEAD
-          const bedrockHostedFeatures = aixAnthropicHostedFeatures(model, chatGenerate, 'bedrock');
-          // NOTE: the 'bedrock' target already removed the fields Bedrock's schema rejects (effort, speed).
-          // What's left below is envelope translation only: the Anthropic schema requires these, Bedrock
-          // carries the same information in the URL/body instead - so they cannot be dropped adapter-side.
-          const bedrockAnthropicBody: Record<string, any> = aixToAnthropicMessageCreate('bedrock', model, chatGenerate, streaming, bedrockHostedFeatures);
-=======
           const bedrockHostedFeatures = aixAnthropicHostedFeatures(model, chatGenerate);
           const bedrockAnthropicBody: Record<string, any> = aixToAnthropicMessageCreate(model, chatGenerate, streaming, bedrockHostedFeatures);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           delete bedrockAnthropicBody.model; // model in path
           delete bedrockAnthropicBody.stream; // streaming behavior in path
           // headers['anthropic-version'] -> body
@@ -180,11 +153,7 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
             },
             bodyTransform: streaming ? 'aws-eventstream-binary' : null,
             demuxerFormat: streaming ? 'fast-sse' : null,
-<<<<<<< HEAD
-            chatGenerateParse: (streaming ? createAnthropicMessageParser : createAnthropicMessageParserNS)(() => anthropicThinkingOrigins(chatGenerate.chatSequence, bedrockAnthropicBody.messages)),
-=======
             chatGenerateParse: streaming ? createAnthropicMessageParser() : createAnthropicMessageParserNS(),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           };
 
         // [Bedrock Mantle] OpenAI Chat Completions-compatible API for non-Anthropic models
@@ -201,25 +170,6 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
             chatGenerateParse: streaming ? createOpenAIChatCompletionsChunkParser() : createOpenAIChatCompletionsParserNS(),
           };
 
-<<<<<<< HEAD
-        // [Bedrock Mantle Responses] OpenAI Responses-compatible API - required by OpenAI frontier models (GPT-5.4+), which reject Chat Completions
-        // NOTE: these models live on the '/openai/v1/responses' path, distinct from the '/v1/responses' path used by other models (per AWS model cards)
-        case 'mantle-responses':
-          const mantleResponsesUrl = bedrockURLMantle(bedrockResolveRegion(access), '/openai/v1/responses');
-          // speaks the 'openai' dialect but is not OpenAI: it cannot resolve OpenAI's code-interpreter container, so code cells replay container-free
-          const mantleResponsesBody = aixToOpenAIResponses('openai', { ...model, vndOaiContainerId: undefined }, chatGenerate, streaming, false /* no reattach support for the bedrock dialect, don't store upstream */);
-          return {
-            request: {
-              ...await bedrockAccessAsync(access, 'POST', mantleResponsesUrl, mantleResponsesBody),
-              method: 'POST',
-              body: mantleResponsesBody,
-            },
-            demuxerFormat: streaming ? 'fast-sse' : null,
-            chatGenerateParse: streaming ? createOpenAIResponsesEventParser('openai') : createOpenAIResponseParserNS('openai'),
-          };
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         default:
           const _exhaustiveCheck: never = model.vndBedrockAPI;
         // fallthrough, then throw
@@ -319,19 +269,11 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
     case 'xai':
     case 'zai':
 
-<<<<<<< HEAD
-      // newer: OpenAI Responses API - per model (vndOaiResponsesAPI) or for the dialects served on Responses only
-      const isResponsesAPI = !!model.vndOaiResponsesAPI || RESPONSES_ONLY_DIALECTS.has(dialect);
-      if (isResponsesAPI) {
-        // parser namespace for the reasoning continuity blobs (vendor-private keys + server-side ids), see the note below
-        const responsesVendor = openAIDialectToRspVendor(dialect);
-=======
       // newer: OpenAI Responses API, for models that support it and all XAI/Sakana models
       const isSakanaModel = dialect === 'sakanaai'; // All Sakana Fugu models use the Responses API (tools, multimodal, reasoning)
       const isXAIModel = dialect === 'xai'; // All XAI models are accessed via Responses now
       const isResponsesAPI = !!model.vndOaiResponsesAPI || isSakanaModel || isXAIModel;
       if (isResponsesAPI) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         return {
           request: {
             ...openAIAccess(access, model.id, OPENAI_API_PATHS.responses),
@@ -346,11 +288,7 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
              *
              * Note: Response format is compatible with OpenAI parser.
              */
-<<<<<<< HEAD
-            body: dialect === 'xai' // xAI has its own Responses adapter
-=======
             body: isXAIModel
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               ? aixToXAIResponses(model, chatGenerate, streaming, enableResumability)
               : aixToOpenAIResponses(dialect, model, chatGenerate, streaming, enableResumability),
           },
@@ -359,13 +297,8 @@ export async function createChatGenerateDispatch(access: AixAPI_Access, model: A
           // (encrypted_content + rs_... id) land in the matching _vnd namespace and never leak
           // across providers (different keys + different server-side state).
           chatGenerateParse: streaming
-<<<<<<< HEAD
-            ? createOpenAIResponsesEventParser(responsesVendor)
-            : createOpenAIResponseParserNS(responsesVendor),
-=======
             ? createOpenAIResponsesEventParser(isXAIModel ? 'xai' : 'openai')
             : createOpenAIResponseParserNS(isXAIModel ? 'xai' : 'openai'),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         };
       }
 

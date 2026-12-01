@@ -21,10 +21,6 @@ import { ButtonServiceAdd } from '~/common/components/ButtonServiceAdd';
 import { CloseablePopup } from '~/common/components/CloseablePopup';
 import { ConfirmationModal } from '~/common/components/modals/ConfirmationModal';
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
-<<<<<<< HEAD
-import { GeminiIcon } from '~/common/components/icons/vendors/GeminiIcon';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { OpenAIIcon } from '~/common/components/icons/vendors/OpenAIIcon';
 import { TooltipOutlined } from '~/common/components/TooltipOutlined';
 import { themeZIndexOverMobileDrawer } from '~/common/app.theme';
@@ -40,14 +36,6 @@ const VENDOR_INFO: { [key in DASRxVendorType]: { label: string; description: str
     description: 'Specialized ASR, fast',
     icon: GraphicEqRoundedIcon,
   },
-<<<<<<< HEAD
-  gemini: {
-    label: 'Gemini',
-    description: 'Gemini 3.5 Transcribe',
-    icon: GeminiIcon,
-  },
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   openai: {
     label: 'OpenAI',
     description: 'GPT Transcribe / Whisper',

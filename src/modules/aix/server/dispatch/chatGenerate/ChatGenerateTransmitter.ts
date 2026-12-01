@@ -390,15 +390,6 @@ export class ChatGenerateTransmitter implements IParticleTransmitter {
     this.transmissionQueue.push(hres);
   }
 
-<<<<<<< HEAD
-  /** Appends a void notice - inline between text fragments, display-only */
-  appendVoidNotice(vnt: Extract<AixWire_Particles.PartParticleOp, { p: 'vnt' }>) {
-    this.endMessagePart();
-    this.transmissionQueue.push(vnt);
-  }
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   /**
    * Undocumented, internal, as the IPartTransmitter callers will call setDialectTerminatingIssue instead

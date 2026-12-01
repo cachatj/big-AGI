@@ -282,14 +282,7 @@ export function useAttachmentDrafts(attachmentsStoreApi: AttachmentDraftsStoreAp
       const textHtml = clipboardItem.types.includes('text/html')
         ? await clipboardItem.getType('text/html')
           .then(blob => blob?.text() ?? '')
-<<<<<<< HEAD
-          .catch(e => {
-            console.warn('Error reading text/html from clipboard:', e);
-            return '';
-          })
-=======
           .catch(() => '')
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         : '';
       const heuristicBypassImage = textHtml.startsWith('<table ');
 
@@ -324,14 +317,7 @@ export function useAttachmentDrafts(attachmentsStoreApi: AttachmentDraftsStoreAp
       const textPlain = clipboardItem.types.includes('text/plain')
         ? await clipboardItem.getType('text/plain')
           .then(blob => blob?.text() ?? '')
-<<<<<<< HEAD
-          .catch(e => {
-            console.warn('Error reading text/plain from clipboard:', e);
-            return '';
-          })
-=======
           .catch(() => '')
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         : '';
 
       // input enhancers: consume recognized single-line text as a pending part (see attachAppendDataTransfer)

@@ -56,32 +56,6 @@ const RETRY_PROFILES = {
 type RetryProfile = typeof RETRY_PROFILES[keyof typeof RETRY_PROFILES];
 
 /**
-<<<<<<< HEAD
- * Class of a retryable failure from its HTTP(-equivalent) status. Used by the connect retrier (real
- * status) and by the in-band operation retrier (status the parser assigned to a mid-stream error).
- * The in-band callers already established the error is transient, hence the fallback.
- */
-export function upstreamRetryProfile(httpStatus?: number): RetryProfile {
-  return httpStatus === 429 ? RETRY_PROFILES.rateLimited
-    : httpStatus === 529 ? RETRY_PROFILES.overloaded
-      : RETRY_PROFILES.transient;
-}
-
-/**
- * Backoff for the wait before `attemptNumber + 1`: exponential from the profile base, capped, with symmetric jitter.
- */
-export function upstreamRetryBackoffMs(profile: RetryProfile, attemptNumber: number): number {
-  let delayMs = Math.min(profile.baseDelayMs * Math.pow(2, attemptNumber - 1), profile.maxDelayMs);
-  if (profile.jitterFactor > 0) {
-    const jitterRange = delayMs * profile.jitterFactor;
-    delayMs = Math.round(delayMs + (Math.random() * 2 - 1) * jitterRange); // ±jitterRange
-  }
-  return Math.max(1, delayMs);
-}
-
-/**
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * 429 errors matching these patterns are NOT retried - they indicate permanent
  * conditions (billing, quota, access) that won't resolve on their own.
  * Tested against the full TRPCFetcherError.message (which includes the module prefix).
@@ -100,24 +74,6 @@ const _429_RETRY_DENYLIST: { test: string | RegExp; label: string }[] = [
   { test: 'credit balance is exhausted', label: 'credit-exhausted (Sakana.ai)' },
 ];
 
-<<<<<<< HEAD
-
-/**
- * 429 upstream error codes that are NOT retried: spend caps and exhausted credits share the 429 status (and for
- * Anthropic the error type too) with temporary rate limits, and their messages carry no common wording.
- * Tested against TRPCFetcherError.httpErrorCode.
- * - OpenAI: https://developers.openai.com/api/docs/guides/error-codes
- * - Anthropic: https://platform.claude.com/docs/en/api/rate-limits (sent without a retry-after header)
- */
-const _429_RETRY_DENY_CODES: readonly string[] = [
-  'credit_balance_exhausted',            // [OpenAI] no prepaid credits remaining
-  'organization_spend_limit_exceeded',   // [OpenAI] org monthly spend limit
-  'project_spend_limit_exceeded',        // [OpenAI] project monthly spend limit
-  'organization_usage_limit_exceeded',   // [OpenAI] OpenAI-assigned monthly usage limit
-  'enforced_spend_limit_reached',        // [Anthropic] usage tier monthly spend cap
-];
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /**
  * Determines if a dispatch error is retryable and which profile to use.
@@ -132,12 +88,6 @@ function selectRetryProfile(error: TRPCFetcherError | unknown): RetryProfile | n
   if (error.category === 'http' && error.httpStatus) {
     // 429 Too Many Requests: distinguish quota errors (don't retry) from rate limits (retry)
     if (error.httpStatus === 429) {
-<<<<<<< HEAD
-      // Denylist by upstream code: permanent conditions the message wording does not reveal
-      if (error.httpErrorCode && _429_RETRY_DENY_CODES.includes(error.httpErrorCode)) {
-        if (AIX_DEBUG_SERVER_RETRY)
-          console.log(`[fetchers.retrier] 429 not retryable: ${error.httpErrorCode}`);
-=======
       // Denylist: 429 errors that should NOT be retried (user action required, or request won't change)
       const denyMatch = _429_RETRY_DENYLIST.find(({ test }) =>
         typeof test === 'string' ? error.message.includes(test) : test.test(error.message),
@@ -145,7 +95,6 @@ function selectRetryProfile(error: TRPCFetcherError | unknown): RetryProfile | n
       if (denyMatch) {
         if (AIX_DEBUG_SERVER_RETRY)
           console.log(`[fetchers.retrier] 429 not retryable: ${denyMatch.label}`);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         return null;
       }
 
@@ -213,10 +162,6 @@ export type RetryAttempt = {
  */
 export async function fetchWithAbortableConnectionRetry<T>(operationFn: () => Promise<T>, abortSignal: AbortSignal, onRetry?: (retryInfo: RetryAttempt) => void): Promise<T> {
   let attemptNumber = 1;
-<<<<<<< HEAD
-  let waitedMs = 0;
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   while (true) {
     try {
@@ -258,11 +203,7 @@ export async function fetchWithAbortableConnectionRetry<T>(operationFn: () => Pr
           console.warn(`[fetchers.retrier] ⚠️ All ${rp.maxAttempts - 1} retry attempts exhausted ${errorInfo}`);
         }
         // gave up after `attemptNumber` total attempts (incl. the original); the `-1` is a magic constant to signal end of retries
-<<<<<<< HEAD
-        onRetry?.({ reason: rp.label, attempt: attemptNumber, maxAttempts: attemptNumber, causeHttp: error instanceof TRPCFetcherError ? error.httpStatus : undefined, causeConn: 'ERR', delayMs: -1 });
-=======
         onRetry?.({ attempt: attemptNumber, maxAttempts: attemptNumber, causeHttp: error instanceof TRPCFetcherError ? error.httpStatus : undefined, causeConn: 'ERR', delayMs: -1 });
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         throw error;
       }
 
@@ -271,25 +212,6 @@ export async function fetchWithAbortableConnectionRetry<T>(operationFn: () => Pr
         const errorInfo = error instanceof TRPCFetcherError
           ? `(${error.category}${error.httpStatus ? `, HTTP ${error.httpStatus}` : ''})`
           : '';
-<<<<<<< HEAD
-        console.log(`[fetchers.retrier] 🔄 Retryable error ${errorInfo} - ${rp.label}`);
-      }
-
-      // The upstream's own wait (Retry-After) beats our schedule: a retry before it fails, and failed requests can count
-      // against the limit. Past this loop's budget it is not worth holding the user: the upstream message says when to come back.
-      const retryAfterMs = error instanceof TRPCFetcherError ? error.httpRetryAfterMs : undefined;
-      if (retryAfterMs !== undefined && waitedMs + retryAfterMs > RETRY_AFTER_BUDGET_MS) {
-        if (AIX_DEBUG_SERVER_RETRY)
-          console.log(`[fetchers.retrier] ❌ Not retrying: upstream asks to wait ${Math.round(retryAfterMs / 1000)}s (waited ${Math.round(waitedMs / 1000)}s so far)`);
-        throw error;
-      }
-
-      // exponential backoff with jitter; with a Retry-After: never earlier than asked (jitter upward only), never faster than our own schedule
-      const backoffMs = upstreamRetryBackoffMs(rp, attemptNumber);
-      const delayMs = retryAfterMs === undefined ? backoffMs
-        : Math.max(backoffMs, Math.round(retryAfterMs * (1 + Math.random() * rp.jitterFactor)));
-      waitedMs += delayMs;
-=======
         const profileType = rp === RETRY_PROFILES.network ? 'network' : 'server';
         console.log(`[fetchers.retrier] 🔄 Retryable error ${errorInfo} - using '${profileType}' profile`);
         // console.log(`[fetchers.retrier] 🔄 Retryable error ${errorInfo} - using ${profileType} profile: ${error?.message || error}`);
@@ -305,7 +227,6 @@ export async function fetchWithAbortableConnectionRetry<T>(operationFn: () => Pr
         const randomJitter = (Math.random() * 2 - 1) * jitterRange; // ±jitterRange
         delayMs = Math.max(1, Math.round(delayMs + randomJitter));
       }
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       attemptNumber++;
       if (AIX_DEBUG_SERVER_RETRY)
@@ -313,10 +234,6 @@ export async function fetchWithAbortableConnectionRetry<T>(operationFn: () => Pr
 
       // let the caller know about the retry attempt
       onRetry?.({
-<<<<<<< HEAD
-        reason: rp.label,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         attempt: attemptNumber,
         maxAttempts: rp.maxAttempts,
         delayMs,
@@ -325,11 +242,7 @@ export async function fetchWithAbortableConnectionRetry<T>(operationFn: () => Pr
       });
 
       // abortable wait
-<<<<<<< HEAD
-      if (await delayOrAbort(delayMs, abortSignal) === 'aborted')
-=======
       if (await abortableDelay(delayMs, abortSignal))
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         throw error;
 
       // -> loop continues for next attempt

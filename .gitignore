@@ -58,10 +58,3 @@ yarn-error.log*
 
 # Chrome DevTools workspace binding (per-worktree)
 /public/.well-known/appspecific/com.chrome.devtools.json
-<<<<<<< HEAD
-
-# Generated service worker (built on some branch lines)
-/public/sw.js
-/public/sw.js.map
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d

@@ -150,11 +150,7 @@ export function BeamFusionGrid(props: {
             <Typography level='body-sm' sx={{ opacity: 0.8 }}>
               {/*You need two or more replies for a {currentFactory?.shortLabel?.toLocaleLowerCase() ?? ''} merge.*/}
               {/*Waiting for multiple responses.*/}
-<<<<<<< HEAD
-              Merge needs 2+ responses. Beam some first.
-=======
               Merge needs 2+ replies. Beam some first.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             </Typography>
           )}
         </BeamCard>

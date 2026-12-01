@@ -73,46 +73,6 @@ export const DevNewsItem: NewsItem = {
 // news and feature surfaces
 export const NewsItems: NewsItem[] = [
   {
-<<<<<<< HEAD
-    versionCode: '2.1.3',
-    versionName: 'Doxy Foxy',
-    versionDate: new Date('2026-10-27T12:00:00Z'),
-    items: [
-      { text: <><B>Docs</B> and <B>What&apos;s New</B> inside the app</> },
-      { text: <>Replies that ran out of tokens are marked apart from failures</> },
-      { text: <>Fix: Next.js 15.5 minifier breakages</> },
-    ],
-  },
-  {
-    versionCode: '2.1.2',
-    versionName: 'Render Tree',
-    versionDate: new Date('2026-10-25T12:00:00Z'),
-    items: [
-      { text: <><B>GPT-6</B>, <B>Opus 5.5</B>, <B>Fable 5.1</B>, <B>Sonnet/Haiku 5.5</B>, <B>Gemini 4 Argon</B>, <B>DeepSeek V4.1</B>, Grok 4.7, Kimi K3.1</> },
-      { text: <>New vendor: <B>Meta AI</B> (Muse); BaseTen via Custom OpenAI</> },
-      { text: <>Edit session: reorder blocks, edit documents, add and reorder attachments</> },
-      { text: <>Rendering: adaptive streaming markdown, HTML blocks, task lists, timestamps, user markdown</> },
-      { text: <>Security: server Gemini key fix, Next.js 15.5, Node 24.22 image</> },
-    ],
-  },
-  {
-    versionCode: '2.1.1',
-    versionName: 'Weights Dust',
-    versionDate: new Date('2026-08-27T00:00:00Z'),
-    items: [
-      { text: <>New vendors: <B>Cerebras</B>, <B>NVIDIA NIM</B>, <B>Sakana AI</B>, <B>Cohere</B>, <B>Modular</B>, <B>Nous</B></> },
-      { text: <><B>Fable/Opus/Sonnet 5</B>, <B>GPT-5.6</B>, <B>Gemini 3.7</B>, <B>Grok 4.6</B>, <B>Kimi K3</B>, <B>GLM-5.3</B>, <B>Qwen</B></> },
-      { text: <>Sandboxes and containers: Anthropic standalone, OpenAI and Gemini files</> },
-      { text: <><B>Transcription</B>: multi-vendor speech-to-text with Deepgram and OpenAI</> },
-      { text: <>Reasoning control: GPT-5.6 modes and max effort, OpenRouter on/off</> },
-      { text: <>Settings redesign; OpenRouter image generation; model auto picks</> },
-      { text: <>Cache-clear warning and wider browser support</> },
-      { text: <>Developers: AIX Protocol Lab, protocol eviscerators, per-vendor model-defs refresh</>, dev: true },
-    ],
-  },
-  {
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     versionCode: '2.0.5',
     versionName: 'Roberto',
     versionDate: new Date('2026-05-13T12:00:00Z'),

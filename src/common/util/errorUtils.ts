@@ -1,10 +1,6 @@
 import { Release } from '~/common/app.release';
 
 
-<<<<<<< HEAD
-// moved to abortUtils.ts - transition alias, remove once no importer uses this path (some Beam files, and dev-only files)
-export { abortWithReason, isAbortErrorLike } from './abortUtils';
-=======
 /**
  * Abort an AbortController with a proper DOMException('AbortError') instead of a raw string,
  * so all downstream `error.name === 'AbortError'` checks work correctly.
@@ -42,7 +38,6 @@ export function isAbortErrorLike(error: unknown): boolean {
 
   return false;
 }
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /**
  * React can throw these when browser extensions or translation tools mutate

@@ -84,14 +84,7 @@ export function createBedrockConverseStreamParser(): ChatGenerateParseFunction {
         case 'metadata': {
           const { usage, metrics } = BedrockConverseWire_API.event_Metadata_schema.parse(parsed);
           pt.updateMetrics({
-<<<<<<< HEAD
-            // inputTokens excludes the cache classes (additive, like Anthropic)
             TIn: usage.inputTokens,
-            ...(usage.cacheReadInputTokens && { TCacheRead: usage.cacheReadInputTokens }),
-            ...(usage.cacheWriteInputTokens && { TCacheWrite: usage.cacheWriteInputTokens }),
-=======
-            TIn: usage.inputTokens,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             TOut: usage.outputTokens,
             ...(metrics?.latencyMs ? { dtInner: metrics.latencyMs } : {}),
             dtAll: Date.now() - parserCreationTimestamp,
@@ -155,13 +148,7 @@ export function createBedrockConverseParserNS(): ChatGenerateParseFunction {
 
     // Metrics
     pt.updateMetrics({
-<<<<<<< HEAD
-      TIn: response.usage.inputTokens, // exclusive of the cache classes
-      ...(response.usage.cacheReadInputTokens && { TCacheRead: response.usage.cacheReadInputTokens }),
-      ...(response.usage.cacheWriteInputTokens && { TCacheWrite: response.usage.cacheWriteInputTokens }),
-=======
       TIn: response.usage.inputTokens,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       TOut: response.usage.outputTokens,
       ...(response.metrics?.latencyMs ? { dtInner: response.metrics.latencyMs } : {}),
       dtAll: Date.now() - parserCreationTimestamp,

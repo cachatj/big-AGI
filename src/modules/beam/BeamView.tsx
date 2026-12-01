@@ -1,11 +1,7 @@
 import * as React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-<<<<<<< HEAD
-import { Alert, Box, Button } from '@mui/joy';
-=======
 import { Alert, Box, Button, CircularProgress } from '@mui/joy';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import TelegramIcon from '@mui/icons-material/Telegram';
 
@@ -264,8 +260,6 @@ export function BeamView(props: {
     </Box>
 
 
-<<<<<<< HEAD
-=======
     {/* Confirm Stop Scattering */}
     {warnIsScattering && (
       <ConfirmationModal
@@ -283,7 +277,6 @@ export function BeamView(props: {
       />
     )}
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   </>;
 }
 

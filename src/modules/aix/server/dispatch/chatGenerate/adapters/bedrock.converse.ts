@@ -4,11 +4,7 @@ import type { AixAPI_Model, AixAPIChatGenerate_Request, AixMessages_ChatMessage,
 
 import { BedrockConverseWire_API } from '../../wiretypes/bedrock-converse.wiretypes';
 
-<<<<<<< HEAD
-import { aixSpillShallFlush, aixSpillSystemToUser, approxCodeCell_To_String, approxDocPart_To_String, approxInReferenceTo_To_XMLString, approxMediaUrlPart_To_String } from './adapters.common';
-=======
 import { aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String, approxInReferenceTo_To_XMLString } from './adapters.common';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 type TRequest = BedrockConverseWire_API.Request;
@@ -130,14 +126,6 @@ function* _generateConverseContentBlocks({ parts, role }: AixMessages_ChatMessag
             yield { role: 'user', content: { text: approxDocPart_To_String(part) } };
             break;
 
-<<<<<<< HEAD
-          case 'media_url':
-            // URL-referenced video: Converse cannot watch it - honest text degradation
-            yield { role: 'user', content: { text: approxMediaUrlPart_To_String(part) } };
-            break;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           case 'meta_in_reference_to':
             const irtXMLString = approxInReferenceTo_To_XMLString(part);
             if (irtXMLString)
@@ -155,20 +143,7 @@ function* _generateConverseContentBlocks({ parts, role }: AixMessages_ChatMessag
       }
       break;
 
-<<<<<<< HEAD
-    case 'model': {
-      // code cells (vendor-run code_execution) have no Converse form: each becomes one text block at its call, results included
-      const codeCellIds = new Set<string>();
-      const codeCellResults = new Map<string, { result: string, error?: boolean | string }[]>();
-      for (const part of parts)
-        if (part.pt === 'tool_invocation' && part.invocation.type === 'code_execution')
-          codeCellIds.add(part.id);
-        else if (part.pt === 'tool_response' && part.response.type === 'code_execution')
-          codeCellResults.set(part.id, [...codeCellResults.get(part.id) ?? [], { result: part.response.result, error: part.error }]);
-
-=======
     case 'model':
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       for (const part of parts) {
         switch (part.pt) {
 
@@ -198,11 +173,7 @@ function* _generateConverseContentBlocks({ parts, role }: AixMessages_ChatMessag
                 yield { role: 'assistant', content: { toolUse: { toolUseId: part.id, name: part.invocation.name, input: inputObj } } };
                 break;
               case 'code_execution':
-<<<<<<< HEAD
-                yield { role: 'assistant', content: { text: approxCodeCell_To_String(part.invocation.code, part.invocation.language, codeCellResults.get(part.id) ?? []) } };
-=======
                 // Converse API does not have native code execution - skip
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
                 break;
               default:
                 const _exhaustiveCheck: never = part.invocation;
@@ -218,10 +189,7 @@ function* _generateConverseContentBlocks({ parts, role }: AixMessages_ChatMessag
             const toolErrorPrefix = part.error ? (typeof part.error === 'string' ? `[ERROR] ${part.error} - ` : '[ERROR] ') : '';
             switch (part.response.type) {
               case 'function_call':
-<<<<<<< HEAD
-=======
               case 'code_execution':
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
                 yield {
                   role: 'user', content: {
                     toolResult: {
@@ -232,14 +200,6 @@ function* _generateConverseContentBlocks({ parts, role }: AixMessages_ChatMessag
                   },
                 };
                 break;
-<<<<<<< HEAD
-              case 'code_execution':
-                // rendered with its call (above), never as a toolResult: there is no toolUse to answer. A result stored without its code stands alone
-                if (!codeCellIds.has(part.id))
-                  yield { role: 'assistant', content: { text: approxCodeCell_To_String(null, undefined, [{ result: part.response.result, error: part.error }]) } };
-                break;
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               default:
                 const _exhaustiveCheck: never = part.response;
                 throw new Error(`Unsupported tool response type: ${(part as any).pt}`);
@@ -256,10 +216,6 @@ function* _generateConverseContentBlocks({ parts, role }: AixMessages_ChatMessag
         }
       }
       break;
-<<<<<<< HEAD
-    }
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 }
 

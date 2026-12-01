@@ -139,13 +139,7 @@ export const RenderImageURL = (props: {
 
 
   // derived state
-<<<<<<< HEAD
-  const isEditingAttachment = props.variant === 'attachment-card-edit';
-  const isCard = props.variant === 'attachment-card' || isEditingAttachment;
-  const cardColor = isEditingAttachment ? 'warning' : isCard ? 'primary' : undefined;
-=======
   const isCard = props.variant === 'attachment-card';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const isImageClickable = !props.disabled && (!!onViewImage || (!!props.imageURL && props.imageURL.startsWith('http')));
 
   // Only show regeneration in modal context (when not showing a viewer button)
@@ -155,11 +149,7 @@ export const RenderImageURL = (props: {
 
   return (
     <Sheet
-<<<<<<< HEAD
-      color={cardColor}
-=======
       color={isCard ? 'primary' : undefined}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       variant={isCard ? 'outlined' : 'solid'}
       aria-disabled={props.disabled}
       onClick={props.onClick}
@@ -178,11 +168,6 @@ export const RenderImageURL = (props: {
         '& picture': { display: 'flex', justifyContent: 'center' },
         '& img': { maxWidth: '100%', maxHeight: '100%', filter: props.disabled ? 'grayscale(100%)' : undefined },
         [`&:hover > .${overlayButtonsClassName}`]: overlayButtonsActiveSx,
-<<<<<<< HEAD
-        [`&:focus-within > .${overlayButtonsClassName}`]: overlayButtonsActiveSx,
-        ...(isEditingAttachment && { [`& > .${overlayButtonsClassName}`]: overlayButtonsActiveSx }),
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         '&:hover .overlay-text': overlayButtonsActiveSx,
 
         // layout
@@ -252,33 +237,21 @@ export const RenderImageURL = (props: {
 
         {/* Info toggle */}
         {!!props.expandableText && (
-<<<<<<< HEAD
-          <OverlayButton tooltip={infoOpen ? 'Hide Prompt' : 'Show Prompt'} variant={infoOpen ? 'solid' : 'outlined'} color={cardColor} onClick={handleToggleInfoOpen} sx={{ gridRow: '1', gridColumn: '1' }}>
-=======
           <OverlayButton tooltip={infoOpen ? 'Hide Prompt' : 'Show Prompt'} variant={infoOpen ? 'solid' : 'outlined'} color={isCard ? 'primary' : undefined} onClick={handleToggleInfoOpen} sx={{ gridRow: '1', gridColumn: '1' }}>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             <InfoOutlinedIcon />
           </OverlayButton>
         )}
 
         {/* Delete toggle/cancel */}
         {!!onImageDelete && !regenArmed && (
-<<<<<<< HEAD
-          <OverlayButton tooltip={deleteArmed ? 'Cancel Deletion' : 'Delete Image'} aria-label={deleteArmed ? 'Cancel Deletion' : 'Delete Image'} placement='bottom' size={isEditingAttachment ? 'sm' : undefined} variant={deleteArmed ? 'solid' : isEditingAttachment ? 'soft' : 'outlined'} color={cardColor} onClick={handleToggleDeleteArmed} sx={{ gridRow: '1', gridColumn: '2' }}>
-=======
           <OverlayButton tooltip={deleteArmed ? 'Cancel Deletion' : 'Delete Image'} placement='bottom' variant={deleteArmed ? 'solid' : 'outlined'} color={isCard ? 'primary' : undefined} onClick={handleToggleDeleteArmed} sx={{ gridRow: '1', gridColumn: '2' }}>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             {deleteArmed ? <CloseRoundedIcon /> : <DeleteOutlineIcon />}
           </OverlayButton>
         )}
 
         {/* Delete confirm (armed) */}
         {deleteArmed && !regenArmed && (
-<<<<<<< HEAD
-          <OverlayButton tooltip='Confirm Deletion' aria-label='Confirm Deletion' placement='bottom' size={isEditingAttachment ? 'sm' : undefined} variant='outlined' color='danger' onClick={onImageDelete} sx={{ gridRow: '2', gridColumn: '2' }}>
-=======
           <OverlayButton tooltip='Confirm Deletion' placement='bottom' variant='outlined' color='danger' onClick={onImageDelete} sx={{ gridRow: '2', gridColumn: '2' }}>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             <DeleteForeverIcon sx={{ color: 'danger.solidBg' }} />
           </OverlayButton>
         )}

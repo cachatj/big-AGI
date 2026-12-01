@@ -19,10 +19,6 @@ import type { DModelsChangelogEntry, DModelsChangelogVia } from './llms.changelo
 import { DLLM, DLLMId, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision } from './llms.types';
 import { DModelParameterId, DModelParameterRegistry, DModelParameterValues, LLMImplicitParametersRuntimeFallback } from './llms.parameters';
 import { createLlmsAssignmentsSlice, LlmsAssignmentsActions, LlmsAssignmentsSlice, LlmsAssignmentsState, llmsAssignmentsPruneStale } from './store-llms-domains_slice';
-<<<<<<< HEAD
-import { llmsDiffServiceModels, llmsChangelogPruneEntries } from './llms.changelog';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { getDomainModelConfiguration } from './hooks/useModelDomain';
 import { portModelPricingV2toV3 } from './llms.pricing';
 
@@ -43,12 +39,7 @@ export interface LlmsRootState {
 
 interface LlmsRootActions {
 
-<<<<<<< HEAD
-  setServiceLLMs: (serviceId: DModelsServiceId, serviceLLMs: ReadonlyArray<DLLM>, keepUserEdits: true, keepMissingLLMs: false, changelog: null | { at: number; via: DModelsChangelogVia }) => void;
-  appendModelsChangelog: (entry: DModelsChangelogEntry) => void;
-=======
   setServiceLLMs: (serviceId: DModelsServiceId, serviceLLMs: ReadonlyArray<DLLM>, keepUserEdits: true, keepMissingLLMs: false) => void;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   removeLLM: (id: DLLMId) => void;
   removeCustomModels: (serviceId: DModelsServiceId) => void;
   rerankLLMsByServices: (serviceIdOrder: DModelsServiceId[]) => void;
@@ -96,11 +87,7 @@ export const useModelsStore = create<LlmsStore>()(persist(
 
     // actions
 
-<<<<<<< HEAD
-    setServiceLLMs: (serviceId: DModelsServiceId, updatedServiceLLMs: ReadonlyArray<DLLM>, keepUserEdits: true, keepMissingLLMs: false, changelog: null | { at: number; via: DModelsChangelogVia }) =>
-=======
     setServiceLLMs: (serviceId: DModelsServiceId, updatedServiceLLMs: ReadonlyArray<DLLM>, keepUserEdits: true, keepMissingLLMs: false) =>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       set(state => {
 
         // separate existing models
@@ -108,41 +95,6 @@ export const useModelsStore = create<LlmsStore>()(persist(
         const previousServiceLLMs = state.llms.filter(llm => llm.sId === serviceId);
         const consumedPreviousIds = new Set<DLLMId>();
 
-<<<<<<< HEAD
-        // models appearing after the service's first listing are stamped with the day they were first seen
-        const stampFirstSeen = previousServiceLLMs.some(llm => !llm.isUserClone) ? toLocalDateYYYYMMDD(changelog?.at ?? Date.now()) : undefined;
-
-        // process updated models, re-applying user customizations where applicable
-        const mergedServiceLLMs: DLLM[] = updatedServiceLLMs.map((llm: DLLM): DLLM => {
-          // new model: as-is
-          const e = previousServiceLLMs.find(m => m.id === llm.id);
-          if (!e) return stampFirstSeen ? { ...llm, firstSeen: stampFirstSeen } : llm;
-
-          // mark this previous model as matched (consumed)
-          consumedPreviousIds.add(e.id);
-
-          // re-apply user edits from existing model to the new model data
-          if (!keepUserEdits) return llm;
-          const result: DLLM = {
-            ...llm,
-            ...(e.firstSeen !== undefined ? { firstSeen: e.firstSeen } : {}),
-            ...(e.userLabel !== undefined ? { userLabel: e.userLabel } : {}),
-            ...(e.userHidden !== undefined ? { userHidden: e.userHidden } : {}),
-            ...(e.userStarred !== undefined ? { userStarred: e.userStarred } : {}),
-            ...(e.userContextTokens !== undefined ? { userContextTokens: e.userContextTokens } : {}),
-            ...(e.userMaxOutputTokens !== undefined ? { userMaxOutputTokens: e.userMaxOutputTokens } : {}),
-            ...(e.userPricing !== undefined ? { userPricing: e.userPricing } : {}),
-            ...(e.userParameters !== undefined ? { userParameters: { ...e.userParameters } } : {}),
-          };
-
-          // clean up stale parameters from userParameters -
-          // - e.g. was in the model spec but removed in the new version
-          // - or the value of an enum got removed, and so we remove ours
-          if (result.userParameters) {
-            for (const key of Object.keys(result.userParameters)) {
-              const paramId = key as DModelParameterId;
-
-=======
         // process updated models, re-applying user customizations where applicable
         const mergedServiceLLMs: DLLM[] = updatedServiceLLMs.map((llm: DLLM): DLLM => {
           // new model: as-is
@@ -172,7 +124,6 @@ export const useModelsStore = create<LlmsStore>()(persist(
             for (const key of Object.keys(result.userParameters)) {
               const paramId = key as DModelParameterId;
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               // keep implicit common parameters (always supported, not in parameterSpecs)
               if (paramId in LLMImplicitParametersRuntimeFallback)
                 continue;
@@ -204,11 +155,7 @@ export const useModelsStore = create<LlmsStore>()(persist(
 
               // NOTE: no range validation for integer/float types yet. If added, be aware that
               // llmVndAntThinkingBudget uses initialValue: -1 (out of range [1024, 65536]) as a
-<<<<<<< HEAD
-              // sentinel for adaptive thinking mode (hidden on most models, visible on Opus 5) - range checks must skip the -1 sentinel.
-=======
               // sentinel for adaptive thinking mode on hidden params - range checks must skip hidden params.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             }
           }
 
@@ -223,18 +170,9 @@ export const useModelsStore = create<LlmsStore>()(persist(
 
         // Build the final list in priority order
         const newLlms = [...customModels, ...missingModels, ...mergedServiceLLMs, ...otherServiceLLMs];
-<<<<<<< HEAD
-
         return {
           llms: newLlms,
           modelAssignments: llmsAssignmentsPruneStale(newLlms, state.modelAssignments),
-          // the outcome of this listing, when this call is an update operation (a service wipe is logless)
-          ...(changelog && { changelog: llmsChangelogPruneEntries([{ at: changelog.at, sId: serviceId, via: changelog.via, ...llmsDiffServiceModels(serviceId, previousServiceLLMs, updatedServiceLLMs) }, ...state.changelog]) }),
-=======
-        return {
-          llms: newLlms,
-          modelAssignments: llmsAssignmentsPruneStale(newLlms, state.modelAssignments),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         };
       }),
 
@@ -471,10 +409,6 @@ export const useModelsStore = create<LlmsStore>()(persist(
         return {
           llms,
           sources: state.sources.filter(s => s.id !== id),
-<<<<<<< HEAD
-          changelog: state.changelog.filter(u => u.sId !== id),
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           modelAssignments: llmsAssignmentsPruneStale(llms, state.modelAssignments),
         };
       }),
@@ -543,10 +477,6 @@ export const useModelsStore = create<LlmsStore>()(persist(
      *  4: migrate .options to .initialParameters/.userParameters
      *  4B: we changed from .chatLLMId/.fastLLMId to modelAssignments: {}, without explicit migration (done on rehydrate, and for no particular reason)
      *  5: global model assignments default to dynamic Auto, stored as missing assignments
-<<<<<<< HEAD
-     *  -: `changelog` is an additive key (persist's default shallow merge keeps the initializer's [] for older payloads)
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
      */
     version: 5,
     migrate: (_state: any, fromVersion: number): LlmsStore => {
@@ -617,20 +547,8 @@ export const useModelsStore = create<LlmsStore>()(persist(
         return llm.vId ? llm : { ...llm, vId: service.vId };
       }).filter(llm => !!llm) as DLLM[];
 
-<<<<<<< HEAD
-      // [GC] drop malformed/orphaned changelog entries, and re-apply the retention bounds
-      try {
-        state.changelog = Array.isArray(state.changelog) ? llmsChangelogPruneEntries(state.changelog.filter(u => !!u && typeof u === 'object' && typeof u.sId === 'string' && Number.isFinite(u.at) && state.sources.some(s => s.id === u.sId))) : [];
-      } catch (error) {
-        console.error('Error pruning models changelog', error);
-      }
-
       // Prune stale assignments. Missing assignments mean dynamic Auto.
       try {
-=======
-      // Prune stale assignments. Missing assignments mean dynamic Auto.
-      try {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         if (hasKeys(state.modelAssignments))
           state.modelAssignments = llmsAssignmentsPruneStale(state.llms, state.modelAssignments);
       } catch (error) {

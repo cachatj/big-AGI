@@ -51,11 +51,7 @@ export function AnthropicServiceSetup(props: { serviceId: DModelsServiceId }) {
 
     <ApproximateCosts serviceId={service?.id}>
       <Box sx={{ level: 'body-sm' }}>
-<<<<<<< HEAD
-        Enjoy <b>Fable</b>, <b>Opus</b>, <b>Sonnet</b> and <b>Haiku</b>. Issues? Check <Link href='https://status.anthropic.com/' level='body-sm' target='_blank'>Anthropic status</Link>.
-=======
         Supports <b>Fable</b>, <b>Opus</b>, <b>Sonnet</b> and <b>Haiku</b>. Experiencing Issues? Check <Link href='https://status.anthropic.com/' level='body-sm' target='_blank'>Anthropic status</Link>.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </Box>
     </ApproximateCosts>
 

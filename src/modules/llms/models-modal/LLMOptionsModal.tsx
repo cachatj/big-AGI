@@ -130,12 +130,6 @@ export function LLMOptionsModal(props: { id: DLLMId, context?: ModelOptionsConte
         const { llmTemperature: _, ...otherUserParameters } = { ...llm.userParameters };
         updates.userParameters = otherUserParameters;
         break;
-<<<<<<< HEAD
-      default:
-        // other interfaces: no parameter side effects
-        break;
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
 
     updateLLM(llm.id, updates);

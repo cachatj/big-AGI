@@ -5,10 +5,6 @@ import type { ISpeexVendor, ISpeexVendorAny } from './ISpeexVendor';
 
 // vendor imports
 import { SpeexVendorElevenLabs } from './vendors/elevenlabs.vendor';
-<<<<<<< HEAD
-import { SpeexVendorGemini } from './vendors/gemini.vendor';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { SpeexVendorInworld } from './vendors/inworld.vendor';
 import { SpeexVendorLocalAI } from './vendors/localai.vendor';
 import { SpeexVendorOpenAI } from './vendors/openai.vendor';
@@ -19,10 +15,6 @@ import { SpeexVendorWebSpeech } from './vendors/webspeech.vendor';
 
 const _SPEEX_VENDOR_REGISTRY: { [key in DSpeexVendorType]: ISpeexVendor<key> } = {
   elevenlabs: SpeexVendorElevenLabs,
-<<<<<<< HEAD
-  gemini: SpeexVendorGemini,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   inworld: SpeexVendorInworld,
   localai: SpeexVendorLocalAI,
   openai: SpeexVendorOpenAI,

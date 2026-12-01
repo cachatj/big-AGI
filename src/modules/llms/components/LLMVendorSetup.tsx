@@ -82,10 +82,6 @@ export const VENDOR_DOCS: Record<ModelVendorId, SiteDocSlug> = {
   groq: 'connect-groq',
   lmstudio: 'connect-lmstudio',
   localai: 'connect-localai',
-<<<<<<< HEAD
-  metaai: 'connect-meta',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   mistral: 'connect-mistral',
   modular: 'connect-modular',
   moonshot: 'connect-moonshot-ai',

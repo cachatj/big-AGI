@@ -7,10 +7,6 @@ import { addSnackbar } from '~/common/components/snackbar/useSnackbarsStore';
 import { useCameraCaptureDialog } from '~/common/components/camera/useCameraCaptureDialog';
 
 import type { AttachmentDraftsApi } from '../useAttachmentDrafts';
-<<<<<<< HEAD
-import { AttachmentInputEnhancersOptions, attachmentEnhancersInterceptText } from '../attachment.enhancers';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useWebAttachmentModal } from './useWebAttachmentModal';
 
 
@@ -73,35 +69,17 @@ export function useAttachHandler_Files(attachAppendFile: AttachmentDraftsApi['at
 
 /**
  * Returns a paste handler that intercepts Ctrl+V, routing pasted files through the attachment pipeline.
-<<<<<<< HEAD
- * @param enhancersOptions When set, input enhancers may consume the pasted text as a pending part; the
- *        check is PURE and re-run synchronously here, because preventDefault() after an await is too
- *        late to stop the native text insertion.
- */
-export function useAttachHandler_PasteIntercept(attachAppendDataTransfer: AttachmentDraftsApi['attachAppendDataTransfer'], enhancersOptions?: AttachmentInputEnhancersOptions) {
-  return React.useCallback<_HandlePasteIntercept>(async (event) => {
-
-    // enhancers: decide synchronously (pure, cheap) so the native paste of the consumed text is stopped in time
-    if (enhancersOptions && attachmentEnhancersInterceptText(enhancersOptions, event.clipboardData.getData('text/plain') || ''))
-      event.preventDefault();
-
-=======
  */
 export function useAttachHandler_PasteIntercept(attachAppendDataTransfer: AttachmentDraftsApi['attachAppendDataTransfer']) {
   return React.useCallback<_HandlePasteIntercept>(async (event) => {
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // false = don't attach text (only files), to prevent duplicate text in input
     if (await attachAppendDataTransfer(event.clipboardData, 'paste', false) === 'as_files') {
       // preventDefault stops the browser's default paste only when files were captured
       event.preventDefault();
     }
 
-<<<<<<< HEAD
-  }, [attachAppendDataTransfer, enhancersOptions]);
-=======
   }, [attachAppendDataTransfer]);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 /**

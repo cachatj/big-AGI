@@ -1,9 +1,5 @@
 ---
-<<<<<<< HEAD
-description: Update/validate dynamic vendor model parsers (OpenRouter, TogetherAI, Azure, Baseten, Novita, ChutesAI, FireworksAI, LM Studio, LocalAI, FastAPI)
-=======
 description: Update/validate dynamic vendor model parsers (OpenRouter, TogetherAI, Azure, Novita, ChutesAI, FireworksAI, TLUS, LM Studio, LocalAI, FastAPI)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ---
 
 Validate that the dynamic (API-fetched) vendor model parsers are up to date and not silently broken.
@@ -22,11 +18,7 @@ These vendors do NOT have hardcoded model lists - they fetch models from APIs at
 - `reasoning.mandatory` models reject effort 'none' - never offer it, in any vendor branch.
 - OR outlives vendor shutdowns: Azure serves `openai/*` codex ids that are dead on OpenAI direct. Vendor-side defs must stay (hidden + deny-listed natively) for the `llmOrt*Lookup` inheritance to keep working - flag any OR id whose vendor lookup went dead.
 - Cache pricing detection (Anthropic-style vs OpenAI-style) - verify format still valid.
-<<<<<<< HEAD
-- `pricing.overrides` = long-context surcharge tiers (ascending `min_prompt_tokens`, roughly one in seven models) - must fold into our `{ upTo, price }[]` arrays, else long prompts are costed at the cheapest tier.
-=======
 - `pricing.overrides` = long-context surcharge tiers (ascending `min_prompt_tokens`, ~57/399 models) - must fold into our `{ upTo, price }[]` arrays, else long prompts are costed at the cheapest tier.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 - Variant injection for Anthropic thinking/non-thinking - verify still correct.
 - Reference: https://openrouter.ai/docs/models ; live list: `GET https://openrouter.ai/api/v1/models`
 
@@ -37,15 +29,6 @@ These vendors do NOT have hardcoded model lists - they fetch models from APIs at
 - Pricing unit conversion (hundredths of cent per million → dollars per 1K).
 - Hostname heuristic: `novita.ai`.
 
-<<<<<<< HEAD
-**Baseten** - `src/modules/llms/server/openai/models/baseten.models.ts`
-- Model APIs: small curated slate (12 ids, 2026-10-11), rich listing (names, per-token pricing, cache read, features, modalities) - listing is authoritative for all of that.
-- `_basetenCurated` map carries what the listing lacks: `reasoning_effort` ladders (docs + live-ablated, per-model llmVndOaiEffort/llmVndMiscEffort) and pubDates - check for stale/missing ids when the slate changes.
-- Effort ladder source: https://docs.baseten.co/inference/model-apis/reasoning - but verify live, the docs both under- and over-claim (GLM-5.3 'none' accepted-and-ignored; gpt-oss only honors low|medium|high).
-- Hostname heuristic: `inference.baseten.co` (deliberately excludes model-*.api.baseten.co dedicated deployments).
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 **ChutesAI** - `src/modules/llms/server/openai/models/chutesai.models.ts`
 - Custom `max_model_len` field for context window.
 - Assumes all models support Vision + Functions (aggressive).
@@ -62,14 +45,11 @@ These vendors do NOT have hardcoded model lists - they fetch models from APIs at
 - `created` is endpoint churn (0 for the newest arrivals) - pubDate comes only from `_togetherEditorialPubDates`.
 - Custom wire schema with pricing conversion.
 
-<<<<<<< HEAD
-=======
 **TLUS** - `src/modules/llms/server/openai/models/tlusapi.models.ts`
 - Detected by response structure (`total_models`, `free_models`, `pro_models` fields).
 - Capability enum mapping (`text`, `vision`, `audio`, `tool-calling`, `reasoning`, `websearch`).
 - Tier-based pricing (`free` vs paid).
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ### Low Risk (local/generic - validate only if issues reported)
 
 **Azure** - `src/modules/llms/server/openai/models/azure.models.ts`

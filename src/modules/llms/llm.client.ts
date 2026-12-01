@@ -2,11 +2,6 @@ import { hasGoogleAnalytics, sendGAEvent } from '~/common/components/3rdparty/Go
 
 import type { DModelsService, DModelsServiceId } from '~/common/stores/llms/llms.service.types';
 import { DLLM, DLLMId, DModelInterfaceV1, LLM_IF_HOTFIX_NoTemperature, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn } from '~/common/stores/llms/llms.types';
-<<<<<<< HEAD
-import { DModelsChangelogVia, llmsChangelogErrorText } from '~/common/stores/llms/llms.changelog';
-import { abortSignalReason } from '~/common/util/abortUtils';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { applyModelParameterSpecsInitialValues, DModelParameterSpecAny, LLMImplicitParametersRuntimeFallback } from '~/common/stores/llms/llms.parameters';
 import { isLLMChatPricingFree } from '~/common/stores/llms/llms.pricing';
 import { llmsStoreActions } from '~/common/stores/llms/store-llms';
@@ -60,29 +55,7 @@ function _clientIdWithVariant(id: string, idVariant?: string): string {
 
 // LLM Model Updates Client Functions
 
-<<<<<<< HEAD
-/**
- * react-query key of one service's model listing. Shared by the per-service hook (menu item,
- * vendor setups) and the refresh session, so concurrent listings of a service dedupe into one request
- * and `useIsFetching` reports either. A missing service maps to a sentinel, never to a prefix.
- */
-export function llmsListServiceModelsQueryKey(serviceId: DModelsServiceId | null | undefined) {
-  return ['list-models', serviceId || 'missing-service'] as const;
-}
-
-/**
- * Lists one service's models into the store, logging a changelog entry (a failure entry on error) and
- * stamping the service's defs version on success. A `signal` aborted while the listing is in flight
- * drops the result: nothing is written, nothing is logged.
- */
-export async function llmsUpdateModelsForServiceOrThrow(
-  serviceId: DModelsServiceId,
-  changelog: { at: number; via: DModelsChangelogVia },
-  signal?: AbortSignal,
-): Promise<{ models: ModelDescriptionSchema[] }> {
-=======
 export async function llmsUpdateModelsForServiceOrThrow(serviceId: DModelsServiceId, keepUserEdits: true): Promise<{ models: ModelDescriptionSchema[] }> {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // get the access, assuming there's no client config and the server will do all
   const { service, vendor, transportAccess } = findServiceAccessOrThrow(serviceId);
@@ -128,11 +101,7 @@ export async function llmsUpdateModelsForServiceOrThrow(serviceId: DModelsServic
   llmsStoreActions().setServiceLLMs(
     service.id,
     factoryLLMs,
-<<<<<<< HEAD
-    true,
-=======
     keepUserEdits,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     false,
     changelog,
   );
@@ -220,15 +189,7 @@ function _createDLLMFromModelDescription(d: ModelDescriptionSchema, service: DMo
   };
 
   // set the pricing
-<<<<<<< HEAD
-  if (d.chatPrice && typeof d.chatPrice === 'object') {
-    // drop the wire-compat cache tag (the server emits it for older clients; not stored) - TODO: delete after 2026-12-03
-    const { cache, ...chatPrice } = d.chatPrice;
-    const cacheNoTag = cache ? { ...cache } : undefined;
-    if (cacheNoTag) delete cacheNoTag.cType;
-=======
   if (d.chatPrice && typeof d.chatPrice === 'object')
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     dllm.pricing = {
       chat: {
         ...chatPrice,

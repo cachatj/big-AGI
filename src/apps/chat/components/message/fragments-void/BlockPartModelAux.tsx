@@ -1,11 +1,7 @@
 import * as React from 'react';
 
 import type { ColorPaletteProp, SxProps } from '@mui/joy/styles/types';
-<<<<<<< HEAD
-import { Box, Chip } from '@mui/joy';
-=======
 import { Box, Chip, Typography } from '@mui/joy';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import AllInclusiveIcon from '@mui/icons-material/AllInclusive';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import TextFieldsIcon from '@mui/icons-material/TextFields';
@@ -80,15 +76,12 @@ const _styles = {
     display: 'flex',
     flexDirection: 'column',
   },
-<<<<<<< HEAD
-=======
 
   textUndoWhitespace: {
     // for markdown content, we want to allow it to control the whitespace and line breaks, so we undo the plain text styles that break on whitespace
     overflowWrap: 'normal',
     whiteSpace: 'normal',
   },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   buttonInline: {
     outline: 'none',
@@ -111,11 +104,7 @@ function _maybeMarkdownReasoning(text: string): boolean {
 
 export const BlockPartModelAuxMemo = React.memo(BlockPartModelAux);
 
-<<<<<<< HEAD
-function BlockPartModelAux(props: {
-=======
 export function BlockPartModelAux(props: {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   fragmentId: DMessageFragmentId,
   auxType: 'reasoning' | string,
   auxText: string,
@@ -138,27 +127,6 @@ export function BlockPartModelAux(props: {
   const { showPromisedOverlay } = useOverlayComponents();
 
   // derived
-<<<<<<< HEAD
-  const { inFlux } = props;
-  const contentScaling = adjustContentScaling(props.contentScaling, -1);
-  const typeText = props.auxType === 'reasoning' ? 'Reasoning' : 'Auxiliary';
-
-  // collapsed content stays mounted (the expander only animates its height): freeze its text so it does not re-render while hidden
-  const shownTextRef = React.useRef(props.auxText);
-  if (expanded) shownTextRef.current = props.auxText;
-  const shownText = shownTextRef.current;
-
-  // memo
-  const maybeMarkdown = React.useMemo(() => !ENABLE_MARKDOWN_DETECTION || neverExpanded ? false : _maybeMarkdownReasoning(shownText), [neverExpanded, shownText]);
-
-  // memo style
-  const chipSx: SxProps = React.useMemo(() => ({
-    ..._styles.chip,
-    ...(inFlux && _styles.chipActive),
-    ...(expanded && _styles.chipExpanded),
-    fontSize: themeScalingMap[contentScaling]?.blockFontSize ?? undefined,
-  }), [contentScaling, expanded, inFlux]);
-=======
   const isActive = props.isLastFragment && props.messagePendingIncomplete;
   const contentScaling = adjustContentScaling(props.contentScaling, -1);
   const typeText = props.auxType === 'reasoning' ? 'Reasoning' : 'Auxiliary';
@@ -173,31 +141,12 @@ export function BlockPartModelAux(props: {
     ...(expanded && _styles.chipExpanded),
     fontSize: themeScalingMap[contentScaling]?.blockFontSize ?? undefined,
   }), [contentScaling, expanded, isActive]);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const scaledTypographySx = useScaledTypographySx(contentScaling, false, false);
   const textSx = React.useMemo(() => ({
     ..._styles.text,
     ...scaledTypographySx,
-<<<<<<< HEAD
-  }), [scaledTypographySx]);
-
-  // same renderer as the message text: blocks, in-flux last block while streaming
-  const { fitScreen, isMobile } = props;
-  const renderedBlocks = React.useMemo(() => neverExpanded ? null : (
-    <AutoBlocksRenderer
-      text={shownText}
-      fromRole='assistant'
-      contentScaling={contentScaling}
-      fitScreen={fitScreen}
-      isMobile={isMobile}
-      textRenderVariant={maybeMarkdown ? 'markdown' : 'text'}
-      inFlux={inFlux}
-    />
-  ), [contentScaling, fitScreen, inFlux, isMobile, maybeMarkdown, neverExpanded, shownText]);
-=======
     ...(maybeMarkdown ? _styles.textUndoWhitespace : {}),
   }), [maybeMarkdown, scaledTypographySx]);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // handlers
@@ -255,38 +204,23 @@ export function BlockPartModelAux(props: {
     <Box data-agi-no-copy /* do not copy these buttons */ sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
       <Chip
         size='sm'
-<<<<<<< HEAD
-        color={inFlux || expanded ? REASONING_COLOR : 'neutral'}
-=======
         color={isActive || expanded ? REASONING_COLOR : 'neutral'}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         variant={expanded ? 'solid' : 'soft'}
         onClick={handleToggleExpanded}
         sx={chipSx}
         startDecorator={
           <AllInclusiveIcon
-<<<<<<< HEAD
-            sx={!expanded && inFlux ? _styles.chipIconPending : _styles.chipIcon}
-=======
             sx={!expanded && isActive ? _styles.chipIconPending : _styles.chipIcon}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             /* sx={{ color: expanded ? undefined : REASONING_COLOR }} */
           />
         }
         // startDecorator='🧠'
       >
         {/*Show {typeText}*/}
-<<<<<<< HEAD
-        {inFlux && !expanded && typeText === 'Reasoning' ? `${typeText}...` : `Show ${typeText}`}
-      </Chip>
-
-      {expanded && !props.hideActions && (showInline || showDelete) && !!props.auxText && (
-=======
         {isActive && !expanded && typeText === 'Reasoning' ? `${typeText}...` : `Show ${typeText}`}
       </Chip>
 
       {expanded && !props.messagePendingIncomplete && (showInline || showDelete) && !!props.auxText && (
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         <Box sx={{ display: 'flex', gap: 1 }}>
 
           {/* Make inline */}
@@ -294,18 +228,11 @@ export function BlockPartModelAux(props: {
             color={REASONING_COLOR}
             variant='soft'
             size='sm'
-<<<<<<< HEAD
-            disabled={!onFragmentReplace}
-            onClick={!onFragmentReplace ? undefined : handleInline}
-            endDecorator={<TextFieldsIcon />}
-            sx={_styles.chip}
-=======
             disabled={!onFragmentReplace /* || props.messagePendingIncomplete */}
             onClick={!onFragmentReplace ? undefined : handleInline}
             endDecorator={<TextFieldsIcon />}
             sx={_styles.chip}
             // sx={(!onFragmentReplace /* || props.messagePendingIncomplete */) ? _styles.chipDisabled : _styles.chip}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           >
             Make Regular Text
           </Chip>}
@@ -315,18 +242,11 @@ export function BlockPartModelAux(props: {
             color={REASONING_COLOR}
             variant='soft'
             size='sm'
-<<<<<<< HEAD
-            disabled={!onFragmentDelete}
-            onClick={!onFragmentDelete ? undefined : handleDelete}
-            endDecorator={<DeleteOutlineIcon />}
-            sx={_styles.chip}
-=======
             disabled={!onFragmentDelete /* || props.messagePendingIncomplete */}
             onClick={!onFragmentDelete ? undefined : handleDelete}
             endDecorator={<DeleteOutlineIcon />}
             sx={_styles.chip}
             // sx={(!onFragmentDelete /* || props.messagePendingIncomplete */) ? _styles.chipDisabled : _styles.chip}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           >
             Delete
           </Chip>}

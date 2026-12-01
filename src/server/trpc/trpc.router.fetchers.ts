@@ -305,11 +305,7 @@ async function _fetchFromTRPC<TBody extends object | undefined | FormData, TOut>
     }
 
     if (SERVER_DEBUG_WIRE || SERVER_LOG_FETCHERS_ERRORS)
-<<<<<<< HEAD
-      console.log(`[${method}->${parserName}] [${moduleName} issue] (http ${s}, ${response.statusText}):`, { url: debugCleanUrl || url, responseOk: response.ok, notOkayPayload: payloadString || notOkayPayload });
-=======
       console.log(`[${method}->${parserName}] [${moduleName} issue] (http ${s}, ${response.statusText}):`, { url, responseOk: response.ok, notOkayPayload: payloadString || notOkayPayload });
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // -> throw HTTP error: will be a 400 (BAD_REQUEST), with preserved status
     // machine-readable upstream code: the message alone cannot tell a temporary 429 from a permanent one

@@ -25,11 +25,7 @@ export const ASRxVendorDeepgram: IASRxVendor<'deepgram'> = {
 
   getDefaultProfile: () => ({
     dialect: 'deepgram',
-<<<<<<< HEAD
-    // no asrModel: Auto
-=======
     asrModel: ASRX_DEFAULTS.DEEPGRAM_MODEL,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     language: ASRX_DEFAULTS.DEEPGRAM_LANGUAGE,
     smartFormat: true,
   }),

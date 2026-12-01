@@ -103,11 +103,7 @@ const ModelParameterSpec_schema = z.object({
     'llmVndGeminiImageSize',
     'llmVndGeminiMediaResolution',
     'llmVndGeminiThinkingBudget',
-<<<<<<< HEAD
-    'llmVndGeminiUrlContext',
-=======
     // 'llmVndGeminiUrlContext',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // Moonshot
     'llmVndMoonshotWebSearch',
     // OpenAI

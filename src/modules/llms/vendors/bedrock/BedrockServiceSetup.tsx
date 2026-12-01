@@ -101,11 +101,7 @@ export function BedrockServiceSetup(props: { serviceId: DModelsServiceId }) {
       autoCompleteId='bedrock-bearer-token' label='Bedrock long-term API Key'
       rightLabel={<>{needsUserKey
         ? undefined
-<<<<<<< HEAD
-        : <AlreadySet overridden={!!bedrockBearerToken} />
-=======
         : <AlreadySet />
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       }</>}
       value={bedrockBearerToken} onChange={value => updateSettings({ bedrockBearerToken: value })}
       required={false} // required={needsUserKey && !hasIAM}
@@ -122,11 +118,7 @@ export function BedrockServiceSetup(props: { serviceId: DModelsServiceId }) {
           autoCompleteId='bedrock-access-key-id' label='AWS Access Key ID'
           rightLabel={<>{needsUserKey
             ? undefined
-<<<<<<< HEAD
-            : <AlreadySet overridden={!!bedrockAccessKeyId} />
-=======
             : <AlreadySet />
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           }</>}
           value={bedrockAccessKeyId} onChange={value => updateSettings({ bedrockAccessKeyId: value })}
           required={false} // required={needsUserKey && !hasBearer}

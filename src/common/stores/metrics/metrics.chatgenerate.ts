@@ -1,8 +1,4 @@
 import { DPricingChatGenerate, getLlmCostForTokens, isLLMChatPricingFree } from '~/common/stores/llms/llms.pricing';
-<<<<<<< HEAD
-import { usdToCents } from '~/common/util/costUtils';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration

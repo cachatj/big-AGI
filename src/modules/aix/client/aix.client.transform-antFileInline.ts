@@ -1,11 +1,7 @@
 import { apiAsync } from '~/common/util/trpc.client';
 import { convert_Base64_To_UInt8Array } from '~/common/util/blobUtils';
 
-<<<<<<< HEAD
-import type { AixAPI_Access, AixAPI_Model, AixWire_Particles } from '../server/api/aix.wiretypes';
-=======
 import type { AixAPI_Access, AixWire_Particles } from '../server/api/aix.wiretypes';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import type { ReassemblerParticleTransforms } from './ContentReassembler';
 
@@ -52,11 +48,7 @@ function _isInlineableImageMimeType(mimeType: string): boolean {
  */
 export function createClientAnthropicFileInlineTransform(
   access: Extract<AixAPI_Access, { dialect: 'anthropic' }>,
-<<<<<<< HEAD
-  policy: NonNullable<AixAPI_Model['vndAntTransformInlineFiles']>,
-=======
   deleteAfterInline: boolean,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ): ReassemblerParticleTransforms {
 
   return {
@@ -71,20 +63,6 @@ export function createClientAnthropicFileInlineTransform(
 
       const { fileId } = particle;
 
-<<<<<<< HEAD
-      // Discard: awaited delete, no embed; a failed delete throws, and the reassembler keeps the original particle (chip)
-      if (policy === 'discard') {
-        const filename = await apiAsync.llmAnthropic.fileApiGetMetadata.query({ access, fileId }).then(m => m.filename).catch(() => undefined);
-        await apiAsync.llmAnthropic.fileApiDelete.mutate({ access: access as any, fileId });
-        return {
-          p: 'vnt', nt: 'hres-discarded', kind: 'vnd.ant.file', fileId, ...(filename ? { filename } : {}),
-          text: `Export discarded: ${filename || fileId}`,
-          detail: 'Deleted from the Anthropic Files API (Anthropic Files: Discard). The file stays in the code sandbox for the model while the container lives.',
-        };
-      }
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       // 1. Fetch metadata via tRPC (proxied through server - bypasses CORS)
       const { filename, mime_type: mimeType, size_bytes, downloadable } = await apiAsync.llmAnthropic.fileApiGetMetadata.query({ access, fileId });
       if (!downloadable) return null;
@@ -132,11 +110,7 @@ export function createClientAnthropicFileInlineTransform(
       }
 
       // 3. Fire-and-forget delete if policy requires
-<<<<<<< HEAD
-      if (policy === 'inline-file-and-delete')
-=======
       if (deleteAfterInline)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         apiAsync.llmAnthropic.fileApiDelete.mutate({ access: access as any, fileId })
           .catch(error => console.log('[AIX] CSF file inline: failed to delete file after inlining:', { fileId, error }));
 

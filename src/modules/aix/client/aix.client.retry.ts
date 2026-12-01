@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-import { delayOrAbort } from '~/common/util/abortUtils';
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // configuration
 const RETRY_PROFILES = {
   network: { baseDelay: 500, maxDelay: 8000, jitter: 0.25 },    // Network interruptions

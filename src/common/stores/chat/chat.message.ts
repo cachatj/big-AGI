@@ -1,10 +1,6 @@
 import { agiUuid } from '~/common/util/idUtils';
 
-<<<<<<< HEAD
-import { createPlaceholderVoidFragment, createTextContentFragment, DMessageFragment, DMessageFragmentId, duplicateDMessageFragments } from './chat.fragments';
-=======
 import { createPlaceholderVoidFragment, createTextContentFragment, DMessageFragment, duplicateDMessageFragments } from './chat.fragments';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import type { ModelVendorId } from '~/modules/llms/vendors/vendors.registry';
 
@@ -128,10 +124,6 @@ export type DMessageGenerator = ({
   },
 }) & {
   metrics?: DMetricsChatGenerate_Md;   // medium-sized metrics stored in the message
-<<<<<<< HEAD
-  endedAt?: number;                    // generation end (epoch ms), including interruption; unaffected by message edits
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   providerInfraLabel?: string;         // upstream provider that served the request (e.g., OpenRouter provider routing)
   upstreamContainer?:
     | {
@@ -255,10 +247,6 @@ export function duplicateDMessageGenerator(generator: Immutable<DMessageGenerato
         name: generator.name,
         // ...(generator.xeOpCode ? { xeOpCode: generator.xeOpCode } : {}),
         ...(generator.metrics ? { metrics: { ...generator.metrics } } : {}),
-<<<<<<< HEAD
-        ...(generator.endedAt !== undefined ? { endedAt: generator.endedAt } : {}),
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         ...(generator.providerInfraLabel ? { providerInfraLabel: generator.providerInfraLabel } : {}),
         ...(generator.upstreamContainer ? { upstreamContainer: { ...generator.upstreamContainer } } : {}),
         ...(generator.upstreamHandle ? { upstreamHandle: { ...generator.upstreamHandle } } : {}),
@@ -270,10 +258,6 @@ export function duplicateDMessageGenerator(generator: Immutable<DMessageGenerato
         name: generator.name,
         aix: { ...generator.aix },
         ...(generator.metrics ? { metrics: { ...generator.metrics } } : {}),
-<<<<<<< HEAD
-        ...(generator.endedAt !== undefined ? { endedAt: generator.endedAt } : {}),
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         ...(generator.providerInfraLabel ? { providerInfraLabel: generator.providerInfraLabel } : {}),
         ...(generator.upstreamContainer ? { upstreamContainer: { ...generator.upstreamContainer } } : {}),
         ...(generator.upstreamHandle ? { upstreamHandle: { ...generator.upstreamHandle } } : {}),

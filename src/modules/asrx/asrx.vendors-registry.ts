@@ -5,10 +5,6 @@ import type { ASRxProtocol, IASRxVendor, IASRxVendorAny } from './IASRxVendor';
 
 // vendor imports
 import { ASRxVendorDeepgram } from './vendors/deepgram.vendor';
-<<<<<<< HEAD
-import { ASRxVendorGemini } from './vendors/gemini.vendor';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { ASRxVendorOpenAI } from './vendors/openai.vendor';
 
 
@@ -16,10 +12,6 @@ import { ASRxVendorOpenAI } from './vendors/openai.vendor';
 
 const _ASRX_VENDOR_REGISTRY: { [key in DASRxVendorType]: IASRxVendor<key> } = {
   deepgram: ASRxVendorDeepgram,
-<<<<<<< HEAD
-  gemini: ASRxVendorGemini,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   openai: ASRxVendorOpenAI,
 };
 

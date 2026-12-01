@@ -144,9 +144,6 @@ export namespace AixWire_Parts {
   const _BasePart_schema = z.object({
 
     /** DMessageFragment.vendorState <- model-generated, vendor-specific opaque state (protocol continuity, not content) */
-<<<<<<< HEAD
-    _vnd: AixWire_Vendors.VndState_schema.optional(),
-=======
     _vnd: z.object({
       gemini: z.object({
         thoughtSignature: z.string().optional(),
@@ -182,7 +179,6 @@ export namespace AixWire_Parts {
       // }).optional(),
     }).optional(),
     // _vnd: z.record(z.string(), z.unknown()).optional(),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   });
 
@@ -497,15 +493,9 @@ export namespace AixWire_Tooling {
    * - function_call: MUST use a specific Function Tool [DISABLED 2026-07-17 - see below]
    * - none: same as not giving the model any tool [REMOVED - just give no tools]
    *
-<<<<<<< HEAD
-   * @deprecated forced tool use is a thing of the past - 2026-06-09: Claude Fable/Mythos 5 (and 5.1) reject it
-   * with a 400 ('tool_choice ... not supported for this model'); the Anthropic and OpenRouter adapters
-   * coerce to 'auto' + a system steering hint. New code should use 'auto' (or no policy)
-=======
    * @deprecated forced tool use is a thing of the past - 2026-06-09: Claude Fable/Mythos 5 reject it
    * with a 400 ('tool_choice forces tool use is not compatible with this model.'); the Anthropic
    * adapter coerces to 'auto' + a system steering hint. New code should use 'auto' (or no policy)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
    * and instruct the model to call the tool in the prompt instead.
    *
    * 2026-07-17: 'function_call' (forced NAMED tool) commented out AIX-wide: Moonshot also 400s it on
@@ -514,12 +504,7 @@ export namespace AixWire_Tooling {
    */
   export const ToolsPolicy_schema = z.discriminatedUnion('type', [
     z.object({ type: z.literal('auto') }),
-<<<<<<< HEAD
-    // @deprecated - prefer 'auto' + prompt steering
-    z.object({ type: z.literal('any') /*, parallel: z.boolean()*/ }),
-=======
     z.object({ type: z.literal('any') /*, parallel: z.boolean()*/ }), // @deprecated - prefer 'auto' + prompt steering
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // z.object({ type: z.literal('function_call'), function_call: z.object({ name: z.string() }) }), // DISABLED 2026-07-17 - forced named tool, see deprecation note above
   ]);
 
@@ -598,11 +583,7 @@ export namespace AixWire_API {
     vndAntSkills: z.string().optional(),
     vndAntThinkingBudget: z.number().or(z.literal('adaptive')).nullable().optional(),
     vndAntToolSearch: z.enum(['regex', 'bm25']).optional(), // Tool Search Tool variant
-<<<<<<< HEAD
-    vndAntTransformInlineFiles: z.enum(['inline-file', 'inline-file-and-delete', 'discard']).optional(), // 'discard': delete upstream without embedding, a void notice in the chat
-=======
     vndAntTransformInlineFiles: z.enum(['inline-file', 'inline-file-and-delete']).optional(),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     vndAntWebDynamic: z.boolean().optional(),
     vndAntWebFetch: z.enum(['auto']).optional(),
     vndAntWebFetchMaxUses: z.number().int().min(1).max(50).optional(),
@@ -610,20 +591,12 @@ export namespace AixWire_API {
     vndAntWebSearchMaxUses: z.number().int().min(1).max(50).optional(),
 
     // Bedrock
-<<<<<<< HEAD
-    vndBedrockAPI: z.enum(['converse', 'invoke-anthropic', 'mantle', 'mantle-responses']).optional(),
-=======
     vndBedrockAPI: z.enum(['converse', 'invoke-anthropic', 'mantle']).optional(),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // Gemini
     vndGeminiAPI: z.enum(['interactions-agent']).optional(), // opt-in per-model API dialect; unset = generateContent
     vndGeminiAgentViz: z.enum(['auto', 'off']).optional(), // agent_config.visualization; default 'auto' upstream
-<<<<<<< HEAD
-    vndGeminiAspectRatio: z.enum(['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9', '1:4', '4:1', '1:8', '8:1']).optional(),
-=======
     vndGeminiAspectRatio: z.enum(['1:1', '2:3', '3:2', '3:4', '4:3', '9:16', '16:9', '21:9']).optional(),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     vndGeminiCodeExecution: z.enum(['auto']).optional(),
     vndGeminiComputerUse: z.enum(['browser']).optional(),
     vndGeminiEnvironmentId: z.string().optional(), // [vndGeminiAPI === 'interactions-agent'] Gemini Interactions API session/sandbox handle from a prior turn (forward-carry; best-effort - if upstream rejects the env, the request fails and the error surfaces)
@@ -639,28 +612,15 @@ export namespace AixWire_API {
     // OpenAI
     vndOaiCodeInterpreter: z.enum(['off', 'auto']).optional(),
     vndOaiContainerId: z.string().optional(), // [Responses] reuse a prior code-interpreter session container (caller checks expiry before setting)
-<<<<<<< HEAD
-    vndOaiImageGeneration: z.enum(['mq', 'hq', 'max', 'hq_edit' /* legacy -> hq */, 'hq_png' /* legacy -> hq */]).optional(), // legacy values still accepted from older bundles
-    vndOaiReasoningMode: z.enum(['standard', 'pro']).optional(), // [2026-07-09, OpenAI] [Responses] GPT-5.6+ reasoning.mode - 'pro' performs additional model work, billed at standard rates
-    vndOaiServiceTier: z.enum(['flex', 'fast', 'ultrafast']).optional(), // [2026-09-03, OpenAI] request service_tier: flex (0.5x, slower) | fast (2x, faster) | ultrafast (6x, fastest; Responses only, 2026-09-29); native OpenAI only
-=======
     vndOaiImageGeneration: z.enum(['mq', 'hq', 'hq_edit', 'hq_png']).optional(),
     vndOaiReasoningMode: z.enum(['standard', 'pro']).optional(), // [2026-07-09, OpenAI] [Responses] GPT-5.6+ reasoning.mode - 'pro' performs additional model work, billed at standard rates
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     vndOaiResponsesAPI: z.boolean().optional(),
     vndOaiRestoreMarkdown: z.boolean().optional(),
     vndOaiVerbosity: z.enum(['low', 'medium', 'high']).optional(),
     vndOaiWebSearchContext: z.enum(['low', 'medium', 'high']).optional(),
 
-<<<<<<< HEAD
-    // OpenRouter - web tools run by OpenRouter itself, not by the model provider (types: aix.wiretypes.openrouter.ts)
-    vndOrtWebSearch: z.union([OrtWebSearchTool_schema, z.literal('auto').transform((): OrtWebSearchTool => ({ via: 'plugin' }))]).optional(), // 'auto': the plain switch of clients built before 2026-09-08, which always got the plugin; drop when no longer seen
-    vndOrtWebFetch: OrtWebFetchTool_schema.optional(),
-    vndOrtMaxToolCalls: OrtMaxToolCalls_schema.optional(), // server-tool step budget for the request, across search and fetch
-=======
     // OpenRouter
     vndOrtWebSearch: z.enum(['auto']).optional(),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // Perplexity
     vndPerplexityDateFilter: z.enum(['unfiltered', '1m', '3m', '6m', '1y']).optional(),
@@ -852,15 +812,8 @@ export namespace AixWire_Particles {
   export type GCTokenStopReason = _GCTokenStopReason_Ok | _GCTokenStopReason_Truncated | _GCTokenStopReason_Error;
   type _GCTokenStopReason_Ok =
     | 'ok'                      // clean, including reaching 'stop sequences'
-<<<<<<< HEAD
-    | 'ok-tool_invocations';    // clean & tool invocations
-  type _GCTokenStopReason_Truncated =
-    | 'out-of-tokens';          // got out of tokens: the output is cut, kept but not usable as-is
-  type _GCTokenStopReason_Error =
-=======
     | 'ok-tool_invocations'     // clean & tool invocations
     // premature:
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     | 'cg-issue'                // [1][2] chat-generation issue (see CGIssueId, mostly a dispatch or dialect issue)
     | 'filter-content'          // content filter (e.g. profanity)
     | 'filter-recitation'       // recitation filter (e.g. recitation)
@@ -956,22 +909,6 @@ export namespace AixWire_Particles {
      */
     | { p: /*'mo'*/ 'vp', opId: string, text: string, mot: 'search-web' | 'gen-image' | 'code-exec', state?: 'done' | 'error', parentOpId?: string, iTexts?: string[], oTexts?: string[] }
     | { p: 'urlc', title: string, url: string, num?: number, from?: number, to?: number, text?: string, pubTs?: number } // url citation - pubTs: publication timestamp
-<<<<<<< HEAD
-    /**
-     * Void Notice - inline, display-only, dismissible, never sent upstream.
-     * - `text`/`detail` are the common rendering, composed by the sender; `detail` may use a markdown subset:
-     *   blank-line paragraphs, '- ' bullets, inline **label**, *excerpt* and `code`
-     * - `nt` (notice type) carries the structured facts of each notice, so clients can later filter, log
-     *   or render a type specially without re-parsing text; add a variant per new notice, no catch-all
-     */
-    | { p: 'vnt', text: string, detail?: string, level?: 'warn' } & ( // `level` 'warn': the sender judged this notice unexpected (e.g. a reasoning reset inside a paused turn); default is informational
-      | { nt: 'input-transform', itt: 'thinking-dropped', cause: 'prefix-changed' | 'model-switch' | (string & {}), reason: string, paths: string[] } // the server rewrote our request: dropped replayed thinking blocks, one particle per vendor reason; `cause` normalizes `reason` (open set), `paths` are wire locations. 'prefix-changed' is deliberately unspecific: the vendor's 'prefix_binding_mismatch' covers system/tools/message edits alike and doesn't say which - don't narrow it to "history edited" in copy, that's provably wrong for tool/system changes. client-side log for now
-      | { nt: 'hres-discarded', kind: 'vnd.ant.file', fileId: string, filename?: string } // a provider-hosted file deleted by the Save policy without embedding; it may still exist in the model's sandbox
-      | { nt: 'flow-cont', kind: 'vnd.ant.pause_turn', turn: number } // the generation continued in a new upstream request at this point (hosted-tool loop paused itself); rendered as a divider, `turn` is the 1-based continuation count
-      | { nt: 'late-issue', issueId: CGIssueId } // an issue that arrived after the vendor's stop reason (stream cut before the end marker, a trailing chunk failing to parse, a late error event): the response is complete, so it is not content
-      )
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     | { p: 'hres' } & ( // hosted resource - provider-hosted resource
       | { kind: 'vnd.ant.file', fileId: string, containerId?: string }
       | { kind: 'vnd.gem.file', fileName: string, mimeType: string, isVideo?: boolean } // [Gemini Omni] Files-API artifact (e.g. delivery:uri video): re-fetchable by `files/{id}` name for ~48h via the key-proxied Gemini download route
@@ -983,12 +920,8 @@ export namespace AixWire_Particles {
       | { vendor: 'openai-container', state: { container: { id: string; expiresAt: string } } } // message-level - OpenAI Responses code-interpreter container reuse; 20min TTL stamped by parser
       | { vendor: 'gemini-envid', state: { environment: { id: string; expiresAt: string | null } } } // message-level - Gemini Interactions sandbox handle (today: Antigravity); 7d TTL stamped by parser
       | { vendor: 'gemini', state: { thoughtSignature: string } } // fragment-level
-<<<<<<< HEAD
-      | { vendor: AixWire_Vendors.RspVendor, state: { reasoningItem?: { id?: string, encryptedContent?: string }, messagePhase?: 'commentary' | 'final_answer' } } // fragment-level, one namespace per Responses vendor (AixWire_Vendors.RSP_VENDORS): reasoningItem attaches to the last (ma) fragment; messagePhase breaks + tags the NEXT text fragment. Vendor-private (keys + server-side ids), never crosses namespaces
-=======
       | { vendor: 'openai', state: { reasoningItem?: { id?: string, encryptedContent?: string }, messagePhase?: 'commentary' | 'final_answer' } } // fragment-level: reasoningItem attaches to the last (ma) fragment; messagePhase breaks + tags the NEXT text fragment
       | { vendor: 'xai', state: { reasoningItem?: { id?: string, encryptedContent?: string }, messagePhase?: 'commentary' | 'final_answer' } } // fragment-level - DISTINCT from openai (different encryption keys, different server-side ids)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       // | { vendor: string, state: Record<string, unknown> } // disable catch-all becasue it forces casts in type discriminations
       )
     ;

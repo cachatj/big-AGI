@@ -10,10 +10,6 @@
 import type { ASRxAccess } from './batch.access';
 import type { ASRxDetectedSentiment, ASRxDetectedTopic, DASRxProfileAny } from '../../asrx.types';
 import { transcribeDeepgram } from './transcribe-deepgram';
-<<<<<<< HEAD
-import { asrxTranscribeGemini } from './transcribe-gemini';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { transcribeOpenAI } from './transcribe-openai';
 
 
@@ -41,12 +37,8 @@ export interface TranscribeBackendFnParams<TAccess extends ASRxAccess> {
   signal?: AbortSignal;
 }
 
-<<<<<<< HEAD
-export type TranscribeBackendFn<TAccess extends ASRxAccess> = (params: TranscribeBackendFnParams<TAccess>) => Promise<ASRxCoreTranscribeResult>;
-=======
 export type TranscribeBackendFn<TAccess extends ASRxAccess> =
   (params: TranscribeBackendFnParams<TAccess>) => Promise<ASRxCoreTranscribeResult>;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 /**
@@ -69,14 +61,6 @@ export async function asrxBatchCoreTranscribe(params: {
         throw new Error(`Profile dialect '${profile.dialect}' does not match access dialect 'deepgram'`);
       return await transcribeDeepgram({ access, profile, audio, mimeType, languageCode, signal });
 
-<<<<<<< HEAD
-    case 'gemini':
-      if (profile.dialect !== 'gemini')
-        throw new Error(`Profile dialect '${profile.dialect}' does not match access dialect 'gemini'`);
-      return await asrxTranscribeGemini({ access, profile, audio, mimeType, languageCode, signal });
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'openai':
       if (profile.dialect !== 'openai')
         throw new Error(`Profile dialect '${profile.dialect}' does not match access dialect 'openai'`);

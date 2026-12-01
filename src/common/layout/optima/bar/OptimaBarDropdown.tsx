@@ -5,12 +5,7 @@ import { Box, ListDivider, listItemButtonClasses, ListItemDecorator, listItemDec
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
 import { ListItemGroupCollapser } from '~/common/components/ListItemGroupCollapser';
-<<<<<<< HEAD
-import { Starred } from '~/common/components/StarIcons';
-import { countKeys } from '~/common/util/objectUtils';
-=======
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -176,15 +171,8 @@ function OptimaBarDropdown<TValue extends string>(props: {
   showGone?: boolean,
   showFaded?: boolean,
   // collapsible separators: when provided, separators become clickable toggle buttons
-<<<<<<< HEAD
-  collapsedSeparators?: Readonly<Partial<Record<string, true>>>,
-  onSeparatorClick?: (key: OptimaBarDropdownItemKey) => void,
-  onCollapseAllSeparators?: () => void,
-  separatorsReadOnly?: boolean, // render separators as static labels (collapse bypassed, e.g. while filtering)
-=======
   collapsedSeparators?: ReadonlySet<string>,
   onSeparatorClick?: (key: string) => void,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }, ref: React.Ref<OptimaBarControlMethods>) {
 
   // state
@@ -322,10 +310,6 @@ function OptimaBarDropdown<TValue extends string>(props: {
       {/*{hasRest && !!props.prependOption && hasItems && <ListDivider sx={_styles.divider} />}*/}
 
       {/* Scrollable Items list*/}
-<<<<<<< HEAD
-      {hasItems && <Box role='items-list' sx={_styles.itemsScrollable}>
-        {selectOptions}
-=======
       {hasItems && <Box sx={_styles.itemsScrollable}>
         {itemsKeys.map((_itemKey: string, idx: number) => {
           const _item = props.items[_itemKey];
@@ -369,7 +353,6 @@ function OptimaBarDropdown<TValue extends string>(props: {
             </Option>
           );
         })}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </Box>}
 
       {/* Appender */}

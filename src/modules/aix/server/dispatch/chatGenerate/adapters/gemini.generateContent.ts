@@ -7,10 +7,7 @@ import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillSystemToUser, approxDocPart_To_St
 
 
 // configuration
-<<<<<<< HEAD
-=======
 const hotFixSingleImagePartFirst = true; // https://ai.google.dev/gemini-api/docs/image-understanding#tips-best-practices
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const hotFixReplaceEmptyMessagesWithEmptyTextPart = true;
 
 // [Gemini 3, 2025-11-20] Bypass dummy thoughtSignature for Gemini 3+ validation
@@ -365,21 +362,6 @@ function _toGeminiContents(chatSequence: AixMessages_ChatMessage[], apiRequiresS
     const isModelMessage = message.role === 'model';
     const baseRole: GeminiWire_Messages.Content['role'] = isModelMessage ? 'model' : 'user';
 
-<<<<<<< HEAD
-    const messageParts = message.parts;
-
-    // Gemini requires tool_response (FunctionResponse/CodeExecutionResult) in 'user' Content,
-    // but tool_invocation (FunctionCall/ExecutableCode) in 'model' Content. For model messages
-    // that contain both (multi-turn tool loop), we emit separate Content objects at each role
-    // boundary to preserve part ordering and thought signature positional context.
-    let currentRole: GeminiWire_Messages.Content['role'] = baseRole;
-    let parts: GeminiWire_ContentParts.ContentPart[] = [];
-
-    function flushContent() {
-      if (parts.length > 0)
-        contents.push({ role: currentRole, parts: parts });
-      parts = [];
-=======
     let messageParts: AixMessages_ChatMessage['parts'][number][] = message.parts;
     if (
       hotFixSingleImagePartFirst &&
@@ -392,7 +374,6 @@ function _toGeminiContents(chatSequence: AixMessages_ChatMessage[], apiRequiresS
         if (a.pt !== 'inline_image' && b.pt === 'inline_image') return 1;
         return 0;
       });
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
 
     // Gemini requires tool_response (FunctionResponse/CodeExecutionResult) in 'user' Content,

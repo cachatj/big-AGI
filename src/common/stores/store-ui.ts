@@ -39,12 +39,6 @@ interface UIPreferencesStore {
   messageFullWidth: boolean; // stretch assistant messages to the full row
   setMessageFullWidth: (messageFullWidth: boolean) => void;
 
-<<<<<<< HEAD
-  renderHTMLInitial: boolean;
-  setRenderHTMLInitial: (renderHTMLInitial: boolean) => void;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   renderCodeLineNumbers: boolean;
   setRenderCodeLineNumbers: (renderCodeLineNumbers: boolean) => void;
 
@@ -130,12 +124,6 @@ export const useUIPreferencesStore = create<UIPreferencesStore>()(
       messageFullWidth: false,
       setMessageFullWidth: (messageFullWidth: boolean) => set({ messageFullWidth }),
 
-<<<<<<< HEAD
-      renderHTMLInitial: true,
-      setRenderHTMLInitial: (renderHTMLInitial: boolean) => set({ renderHTMLInitial }),
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       renderCodeLineNumbers: false,
       setRenderCodeLineNumbers: (renderCodeLineNumbers: boolean) => set({ renderCodeLineNumbers }),
 

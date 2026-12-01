@@ -31,10 +31,6 @@ const CALL_ARG_STRING_CLAMP = 8192; // transmitter call args are a convenience v
 export type LabFlavor =
   | 'anthropic-messages'
   | 'openai-responses'
-<<<<<<< HEAD
-  | 'metaai-responses'
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   | 'openai-chat'
   | 'gemini-generate'
   | 'gemini-interactions';

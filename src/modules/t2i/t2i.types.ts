@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-import type { DModelParameterValue } from '~/common/stores/llms/llms.parameters';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import type { DModelsServiceId } from '~/common/stores/llms/llms.service.types';
 
 
@@ -21,11 +17,7 @@ export type T2iContextName = typeof T2I_CONTEXT_NAMES[number];
 
 // T2I Vendor Types (supported image generation providers)
 
-<<<<<<< HEAD
-export type DT2IVendorType = 'openai' | 'azure' | 'localai' | 'openrouter' | 'googleai';
-=======
 export type DT2IVendorType = 'openai' | 'azure' | 'localai' | 'openrouter';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // T2I Engines - instances of T2I Vendor Types - persisted in store-module-t2i
@@ -54,10 +46,6 @@ interface _TypeMap extends Record<DT2IVendorType, { profile: unknown; credential
   'azure': { profile: DProfileDalle; credentials: DCredentialsLLMSService };
   'localai': { profile: DProfileDalle; credentials: DCredentialsLLMSService };
   'openrouter': { profile: DProfileOpenRouterImages; credentials: DCredentialsLLMSService };
-<<<<<<< HEAD
-  'googleai': { profile: DProfileGeminiImages; credentials: DCredentialsLLMSService };
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 
@@ -77,26 +65,20 @@ export type DT2IProfile<TVt extends DT2IVendorType> = _TypeMap[TVt]['profile'];
 export interface DProfileDalle {
   dialect: 'dalle';
   dalleModelId: DalleModelSelection; // null = auto-select latest
-<<<<<<< HEAD
-=======
   dalleNoRewrite: boolean;
   // -- GPT Image family --
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   dalleSizeGI: DalleSizeGI;
   dalleQualityGI: DalleImageQualityGI;
   dalleBackgroundGI: DalleBackgroundGI;
   dalleOutputFormatGI: DalleOutputFormatGI;
   dalleOutputCompressionGI: number;
   dalleModerationGI: DalleModerationGI;
-<<<<<<< HEAD
-=======
   // -- DALL·E 3 --
   dalleSizeD3: DalleSizeD3;
   dalleQualityD3: DalleImageQualityD3;
   dalleStyleD3: DalleImageStyleD3;
   // -- DALL·E 2 --
   dalleSizeD2: DalleSizeD2;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 export interface DProfileOpenRouterImages {
@@ -104,36 +86,6 @@ export interface DProfileOpenRouterImages {
   imageModelId: string | null; // null = auto = first model in the curated list
 }
 
-<<<<<<< HEAD
-/**
- * Gemini (Nano Banana) profile - the models are the linked service's image-output LLMs, so the
- * catalog and the per-model aspect ratio / size support come from the Gemini model definitions.
- * Unsupported selections are dropped at generation time (the model then picks its default).
- */
-export interface DProfileGeminiImages {
-  dialect: 'gemini';
-  imageModelRef: string | null; // vendor model id (e.g. 'models/gemini-nano-banana-2.1'); null = auto = the service's first image model
-  aspectRatio?: GeminiImageAspectRatio; // undefined = model decides
-  imageSize?: GeminiImageSize;           // undefined = model default (1K)
-}
-
-export type GeminiImageAspectRatio = DModelParameterValue<'llmVndGeminiAspectRatio'>;
-export type GeminiImageSize = DModelParameterValue<'llmVndGeminiImageSize'>;
-
-
-// OpenAI/DALL·E-protocol model and output types - GPT Image family only: DALL·E 2/3 left the OpenAI API on 2026-05-12 (Azure and OpenRouter too)
-
-// Shutdowns: gpt-image-1 2026-10-23 (OpenAI and Azure); gpt-image-1.5, gpt-image-1-mini and chatgpt-image-latest 2026-12-01 on OpenAI, 2027 on Azure
-export type GPTImageModelId = 'gpt-image-2.5-flare' | 'gpt-image-2.5-sunburst' | 'gpt-image-2' | 'gpt-image-1.5' | 'gpt-image-1' | 'gpt-image-1-mini';
-export type DalleModelId = GPTImageModelId;
-export type DalleModelSelection = DalleModelId | null; // null = auto-select latest
-
-export type DalleImageQualityGI = 'max' | 'xhigh' | 'high' | 'medium' | 'low'; // 'xhigh' and 'max' are gpt-image-2.5 only
-export type DalleBackgroundGI = 'auto' | 'transparent' | 'opaque';
-export type DalleOutputFormatGI = 'png' | 'jpeg' | 'webp';
-export type DalleModerationGI = 'auto' | 'low';
-export type DalleSizeGI = '1024x1024' | '1536x1024' | '1024x1536'; // 'auto': would force w/h inference in the server, so we remove it
-=======
 
 // OpenAI/DALL·E-protocol model and output types
 
@@ -157,7 +109,6 @@ export type DalleSize = DalleImageSize;
 export type DalleSizeGI = '1024x1024' | '1536x1024' | '1024x1536'; // 'auto': would force w/h inference in the server, so we remove it
 export type DalleSizeD3 = '1024x1024' | '1792x1024' | '1024x1792';
 export type DalleSizeD2 = '256x256' | '512x512' | '1024x1024';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Credentials

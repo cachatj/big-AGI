@@ -350,11 +350,7 @@ export function Telephone(props: {
       setCallMessages(messages => [...messages, fullMessage]); // [state] append assistant:call_response
 
       // fire/forget - use 'fast' priority for real-time conversation
-<<<<<<< HEAD
-      if ((status.outcome === 'completed' || status.outcome === 'truncated') && finalText?.length >= 1)
-=======
       if (status.outcome === 'completed' && finalText?.length >= 1)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         void speakText(finalText,
           undefined,
           { label: 'Call', priority: 'fast' },

@@ -188,8 +188,6 @@ export function createEmptyReadableStream<T = Uint8Array>(): ReadableStream<T> {
  *  - Client: const wire = null; // explicitly disabled
  *  - Access: wire?.logRequest(...); wire?.logResponse(...);
  */
-<<<<<<< HEAD
-=======
 export function abortableDelay(delayMs: number, abortSignal: AbortSignal): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     // pre-check: already aborted or invalid delay
@@ -219,7 +217,6 @@ export function abortableDelay(delayMs: number, abortSignal: AbortSignal): Promi
  *  - Client: const wire = null; // explicitly disabled
  *  - Access: wire?.logRequest(...); wire?.logResponse(...);
  */
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export class DebugWireLogger {
   private sequenceNumber: number = 0;
   private lastMs: number | null = null;

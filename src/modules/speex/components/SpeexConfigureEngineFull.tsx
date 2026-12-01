@@ -1,47 +1,27 @@
 import * as React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-<<<<<<< HEAD
-import { Box, Button, FormControl, Link, Typography } from '@mui/joy';
-=======
 import { Box, Button, FormControl, Typography } from '@mui/joy';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import KeyIcon from '@mui/icons-material/Key';
 import LinkIcon from '@mui/icons-material/Link';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
 
 import { ExpanderSection } from '~/common/components/ExpanderSection';
-<<<<<<< HEAD
-import { FormChipModelControl, FormChipModelLabels } from '~/common/components/forms/FormChipModelControl';
-=======
 import { FormChipControl } from '~/common/components/forms/FormChipControl';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
 import { FormSecretField } from '~/common/components/forms/FormSecretField';
 import { FormSliderControl } from '~/common/components/forms/FormSliderControl';
 import { FormTextField } from '~/common/components/forms/FormTextField';
 import { TooltipOutlined } from '~/common/components/TooltipOutlined';
-<<<<<<< HEAD
-import { modelPickOrAuto } from '~/common/util/modelPickUtils';
-import { useToggleableBoolean } from '~/common/util/hooks/useToggleableBoolean';
-
-import type { DCredentialsApiKey, DSpeexEngine, DSpeexEngineAny, DSpeexVendorType, DVoiceElevenLabs, DVoiceGemini, DVoiceInworld, DVoiceLocalAI, DVoiceOpenAI, DVoiceWebSpeech } from '../speex.types';
-import { SPEEX_AUTO_MODELS, SPEEX_MODELS, SPEEX_PREVIEW_STREAM, SPEEX_PREVIEW_TEXT } from '../speex.config';
-=======
 import { useToggleableBoolean } from '~/common/util/hooks/useToggleableBoolean';
 
 import type { DCredentialsApiKey, DSpeexEngine, DSpeexEngineAny, DSpeexVendorType, DVoiceElevenLabs, DVoiceInworld, DVoiceLocalAI, DVoiceOpenAI, DVoiceWebSpeech } from '../speex.types';
 import { SPEEX_DEFAULTS, SPEEX_PREVIEW_STREAM, SPEEX_PREVIEW_TEXT } from '../speex.config';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { SpeexVoiceAutocomplete } from './SpeexVoiceAutocomplete';
 import { SpeexVoiceSelect } from './SpeexVoiceSelect';
 import { speakText } from '../speex.client';
 import { speexAreCredentialsValid } from '../store-module-speex';
-<<<<<<< HEAD
-import { speexFindVendor } from '../speex.vendors-registry';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { speexVendorTypeLabel } from './SpeexEngineSelect';
 
 
@@ -134,10 +114,6 @@ const _styles = {
   },
   bottomRow: {
     display: 'flex',
-<<<<<<< HEAD
-    alignItems: 'center',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     justifyContent: 'flex-end',
   },
   advancedToggle: {
@@ -148,12 +124,6 @@ const _styles = {
 } as const;
 
 
-<<<<<<< HEAD
-// the Auto model by vendor - undefined for vendors without a model catalog (LocalAI, Web Speech)
-const _SPEEX_AUTO_MODEL_BY_VENDOR: Partial<Record<DSpeexVendorType, string>> = SPEEX_AUTO_MODELS;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export function SpeexConfigureEngineFull(props: {
   engine: DSpeexEngineAny;
   isMobile: boolean;
@@ -171,41 +141,13 @@ export function SpeexConfigureEngineFull(props: {
 
   // Advanced toggle: vendors with an optional API host keep it behind Advanced;
   // LocalAI requires the host and always shows it, Inworld has no host option
-<<<<<<< HEAD
-  const hasAdvancedHost = !!manualCredentials && (engine.vendorType === 'elevenlabs' || engine.vendorType === 'gemini' || engine.vendorType === 'openai');
-=======
   const hasAdvancedHost = !!manualCredentials && (engine.vendorType === 'elevenlabs' || engine.vendorType === 'openai');
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const advanced = useToggleableBoolean(!!manualCredentials?.apiHost);
 
   const handleCredentialsUpdate = React.useCallback((credentials: DCredentialsApiKey) => {
     onUpdate({ credentials });
   }, [onUpdate]);
 
-<<<<<<< HEAD
-  // Reset: only the fields the vendor declares a default for take part - the rest (e.g. instruction, backend, system voice) is data and stays;
-  // a vendor with a model catalog also resets its model, whose default is Auto (unset)
-  const autoModel = _SPEEX_AUTO_MODEL_BY_VENDOR[engine.vendorType];
-  const voiceDefaults = React.useMemo((): [string, unknown][] => {
-    const defaults = speexFindVendor(engine.vendorType)?.getDefaultVoice();
-    const declared = !defaults ? [] : Object.entries(defaults).filter(([_key, value]) => value !== undefined);
-    return autoModel ? [...declared, ['ttsModel', undefined]] : declared;
-  }, [autoModel, engine.vendorType]);
-
-  // any of those fields set and off its default - a saved model equal to the Auto one is the default too (engines from before Auto saved it)
-  const voiceValues = new Map<string, unknown>(Object.entries(engine.voice));
-  const hasUserParameters = voiceDefaults.some(([key, value]) => {
-    const current = voiceValues.get(key);
-    return current !== undefined && current !== value && !(key === 'ttsModel' && current === autoModel);
-  });
-
-  const handleResetParameters = React.useCallback(() => {
-    // cast: voice and defaults come from the same vendor, a correlation the union type cannot express
-    onUpdate({ voice: { ...engine.voice, ...Object.fromEntries(voiceDefaults) } } as Partial<DSpeexEngineAny>);
-  }, [engine.voice, onUpdate, voiceDefaults]);
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Service-access title reflects the engine's source + validity
   const accessTitle =
@@ -236,11 +178,6 @@ export function SpeexConfigureEngineFull(props: {
 
           {engine.vendorType === 'elevenlabs' ? (
             <ElevenLabsConfig engine={engine} onUpdate={onUpdate} isMobile={isMobile} />
-<<<<<<< HEAD
-          ) : engine.vendorType === 'gemini' ? (
-            <GeminiConfig engine={engine} onUpdate={onUpdate} isMobile={isMobile} />
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           ) : engine.vendorType === 'inworld' ? (
             <InworldConfig engine={engine} onUpdate={onUpdate} isMobile={isMobile} />
           ) : engine.vendorType === 'localai' ? (
@@ -253,18 +190,8 @@ export function SpeexConfigureEngineFull(props: {
             <Typography level='body-sm' color='warning'>Unknown engine type {(engine as any)?.vendorType}</Typography>
           )}
 
-<<<<<<< HEAD
-          {/* 'Reset to defaults' left when off-default, Preview of the configured voice right */}
-          <Box sx={_styles.bottomRow}>
-            {hasUserParameters && (
-              <Link component='button' color='neutral' level='body-xs' onClick={handleResetParameters}>
-                Reset to defaults ...
-              </Link>
-            )}
-=======
           {/* Preview the configured voice */}
           <Box sx={_styles.bottomRow}>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             <PreviewButton engineId={engine.engineId} />
           </Box>
 
@@ -305,12 +232,7 @@ export function SpeexConfigureEngineFull(props: {
               hostPlaceholder={
                 engine.vendorType === 'localai' ? 'http://localhost:8080'
                   : engine.vendorType === 'elevenlabs' ? 'https://api.elevenlabs.io'
-<<<<<<< HEAD
-                    : engine.vendorType === 'gemini' ? 'https://generativelanguage.googleapis.com'
-                      : 'https://api.openai.com'
-=======
                     : 'https://api.openai.com'
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               }
               keyPlaceholder={engine.vendorType === 'inworld' ? 'Base64-key' : undefined}
             />
@@ -339,16 +261,6 @@ export function SpeexConfigureEngineFull(props: {
 
 // Vendor-specific configs
 
-<<<<<<< HEAD
-const _ELEVENLABS_LABELS: FormChipModelLabels<typeof SPEEX_MODELS.elevenlabs[number]> = {
-  'eleven_multilingual_v2': { label: 'Multilingual v2', description: 'Multilingual' },
-  'eleven_turbo_v2_5': { label: 'Turbo v2.5', description: 'Fast' },
-  'eleven_flash_v2_5': { label: 'Flash v2.5', description: 'Fastest' },
-  'eleven_v3': { label: 'v3', description: 'Newest' },
-};
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function ElevenLabsConfig({ engine, onUpdate, isMobile }: {
   engine: DSpeexEngine<'elevenlabs'>,
   onUpdate: (updates: Partial<DSpeexEngine<'elevenlabs'>>) => void;
@@ -369,14 +281,6 @@ function ElevenLabsConfig({ engine, onUpdate, isMobile }: {
 
   return <>
 
-<<<<<<< HEAD
-    <FormChipModelControl
-      catalog={SPEEX_MODELS.elevenlabs}
-      labels={_ELEVENLABS_LABELS}
-      autoModel={SPEEX_AUTO_MODELS.elevenlabs}
-      value={voice.ttsModel}
-      onChange={ttsModel => onUpdate({ voice: { ...voice, ttsModel } })}
-=======
     <FormChipControl<Exclude<DVoiceElevenLabs['ttsModel'], undefined>>
       title='Model'
       alignEnd
@@ -388,7 +292,6 @@ function ElevenLabsConfig({ engine, onUpdate, isMobile }: {
       ]}
       value={voice.ttsModel ?? SPEEX_DEFAULTS.ELEVENLABS_MODEL}
       onChange={(value) => onUpdate({ voice: { ...voice, ttsModel: value } })}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     <FormControl orientation='horizontal' sx={{ justifyContent: 'space-between', alignItems: 'center', overflow: 'hidden' }}>
@@ -405,30 +308,15 @@ function ElevenLabsConfig({ engine, onUpdate, isMobile }: {
 }
 
 
-<<<<<<< HEAD
-const _GEMINI_TTS_LABELS: FormChipModelLabels<typeof SPEEX_MODELS.gemini[number]> = {
-  'gemini-3.8-flash-tts': { label: '3.8 Flash', description: 'Quality' },
-  'gemini-3.8-flash-lite-tts': { label: '3.8 Flash-Lite', description: 'Fast' },
-};
-
-function GeminiConfig({ engine, onUpdate, isMobile }: {
-  engine: DSpeexEngine<'gemini'>,
-  onUpdate: (updates: Partial<DSpeexEngine<'gemini'>>) => void;
-=======
 function InworldConfig({ engine, onUpdate, isMobile }: {
   engine: DSpeexEngine<'inworld'>,
   onUpdate: (updates: Partial<DSpeexEngine<'inworld'>>) => void;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   isMobile: boolean;
 }) {
 
   const { voice } = engine;
 
-<<<<<<< HEAD
-  const handleVoiceChange = React.useCallback((ttsVoiceId: DVoiceGemini['ttsVoiceId']) => {
-=======
   const handleVoiceChange = React.useCallback((ttsVoiceId: DVoiceInworld['ttsVoiceId']) => {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     const { ttsVoiceId: _, ...restVoice } = voice;
     onUpdate({
       voice: {
@@ -438,28 +326,6 @@ function InworldConfig({ engine, onUpdate, isMobile }: {
     });
   }, [onUpdate, voice]);
 
-<<<<<<< HEAD
-  return <>
-
-    <FormChipModelControl
-      catalog={SPEEX_MODELS.gemini}
-      labels={_GEMINI_TTS_LABELS}
-      autoModel={SPEEX_AUTO_MODELS.gemini}
-      value={voice.ttsModel}
-      onChange={ttsModel => onUpdate({ voice: { ...voice, ttsModel } })}
-    />
-
-    {/* Voice: searchable - the Voice Library has 2000+ entries */}
-    <FormControl orientation='horizontal' sx={{ justifyContent: 'space-between', alignItems: 'center', overflow: 'hidden' }}>
-      <FormLabelStart title='Voice' description={isMobile ? undefined : 'Name or locale'} />
-      <SpeexVoiceAutocomplete
-        engine={engine}
-        value={voice.ttsVoiceId}
-        onValueChange={handleVoiceChange}
-        placeholder='e.g., Kore'
-      />
-    </FormControl>
-=======
   const handleSpeedChange = React.useCallback((value: number) => {
     onUpdate({ voice: { ...voice, ttsSpeakingRate: value } });
   }, [onUpdate, voice]);
@@ -498,78 +364,11 @@ function InworldConfig({ engine, onUpdate, isMobile }: {
       valueLabelDisplay={voice.ttsSpeakingRate && voice.ttsSpeakingRate !== 1 ? 'on' : 'auto'}
       sliderSx={{ maxWidth: 220, my: -0.5 }}
     />
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   </>;
 }
 
 
-<<<<<<< HEAD
-const _INWORLD_LABELS: FormChipModelLabels<typeof SPEEX_MODELS.inworld[number]> = {
-  'inworld-tts-1.5-max': { label: 'TTS 1.5 Max', description: 'Quality' },
-  'inworld-tts-1.5-mini': { label: 'TTS 1.5 Mini', description: 'Fast' },
-};
-
-function InworldConfig({ engine, onUpdate, isMobile }: {
-  engine: DSpeexEngine<'inworld'>,
-  onUpdate: (updates: Partial<DSpeexEngine<'inworld'>>) => void;
-  isMobile: boolean;
-}) {
-
-  const { voice } = engine;
-
-  const handleVoiceChange = React.useCallback((ttsVoiceId: DVoiceInworld['ttsVoiceId']) => {
-    const { ttsVoiceId: _, ...restVoice } = voice;
-    onUpdate({
-      voice: {
-        ...restVoice,
-        ...(ttsVoiceId && { ttsVoiceId }),
-      },
-    });
-  }, [onUpdate, voice]);
-
-  const handleSpeedChange = React.useCallback((value: number) => {
-    onUpdate({ voice: { ...voice, ttsSpeakingRate: value } });
-  }, [onUpdate, voice]);
-
-  return <>
-
-    <FormChipModelControl
-      catalog={SPEEX_MODELS.inworld}
-      labels={_INWORLD_LABELS}
-      autoModel={SPEEX_AUTO_MODELS.inworld}
-      value={voice.ttsModel}
-      onChange={ttsModel => onUpdate({ voice: { ...voice, ttsModel } })}
-    />
-
-    <FormControl orientation='horizontal' sx={{ justifyContent: 'space-between', alignItems: 'center', overflow: 'hidden' }}>
-      <FormLabelStart title='Voice' description={isMobile ? undefined : 'Inworld voice'} />
-      <SpeexVoiceSelect
-        autoPreview
-        engine={engine}
-        voiceId={voice.ttsVoiceId ?? null}
-        onVoiceChange={handleVoiceChange}
-      />
-    </FormControl>
-
-    <FormSliderControl
-      title='Speed'
-      description={`${voice.ttsSpeakingRate ?? 1}x`}
-      min={0.5}
-      max={1.5}
-      step={0.1}
-      value={voice.ttsSpeakingRate ?? 1}
-      onChange={handleSpeedChange}
-      valueLabelDisplay={voice.ttsSpeakingRate && voice.ttsSpeakingRate !== 1 ? 'on' : 'auto'}
-      sliderSx={{ maxWidth: 220, my: -0.5 }}
-    />
-
-  </>;
-}
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function LocalAIConfig({ engine, onUpdate, isMobile }: {
   engine: DSpeexEngine<'localai'>,
   onUpdate: (updates: Partial<DSpeexEngine<'localai'>>) => void;
@@ -614,15 +413,6 @@ function LocalAIConfig({ engine, onUpdate, isMobile }: {
 }
 
 
-<<<<<<< HEAD
-const _OPENAI_TTS_LABELS: FormChipModelLabels<typeof SPEEX_MODELS.openai[number]> = {
-  'gpt-4o-mini-tts': { label: 'GPT-4o Mini', description: 'Expressive' },
-  'tts-1': { label: 'TTS-1', description: 'Fast' },
-  'tts-1-hd': { label: 'TTS-1-HD', description: 'Quality' },
-};
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function OpenAIConfig({ engine, onUpdate, isMobile }: {
   engine: DSpeexEngine<'openai'>,
   onUpdate: (updates: Partial<DSpeexEngineAny>) => void;
@@ -630,12 +420,6 @@ function OpenAIConfig({ engine, onUpdate, isMobile }: {
 }) {
 
   const { voice } = engine;
-<<<<<<< HEAD
-
-  // model-dependent options follow the model that will run: the pick, or what Auto resolves to
-  const effectiveModel = modelPickOrAuto(voice.ttsModel, SPEEX_MODELS.openai) ?? SPEEX_AUTO_MODELS.openai;
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const handleVoiceChange = React.useCallback((ttsVoiceId: DVoiceOpenAI['ttsVoiceId']) => {
     const { ttsVoiceId: _, ...restVoice } = voice;
@@ -653,14 +437,6 @@ function OpenAIConfig({ engine, onUpdate, isMobile }: {
 
   return <>
 
-<<<<<<< HEAD
-    <FormChipModelControl
-      catalog={SPEEX_MODELS.openai}
-      labels={_OPENAI_TTS_LABELS}
-      autoModel={SPEEX_AUTO_MODELS.openai}
-      value={voice.ttsModel}
-      onChange={ttsModel => onUpdate({ voice: { ...voice, ttsModel } })}
-=======
     <FormChipControl<DVoiceOpenAI['ttsModel']>
       title='Model'
       alignEnd
@@ -676,7 +452,6 @@ function OpenAIConfig({ engine, onUpdate, isMobile }: {
           ttsModel: value,
         },
       })}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     <FormControl orientation='horizontal' sx={{ justifyContent: 'space-between', alignItems: 'center', overflow: 'hidden' }}>

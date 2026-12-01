@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-import { isAbortErrorLike } from '~/common/util/abortUtils';
-import { maybeDebuggerBreak, serializeError } from '~/common/util/errorUtils';
-=======
 import { isAbortErrorLike, maybeDebuggerBreak, serializeError } from '~/common/util/errorUtils';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { posthogCaptureException } from '~/common/components/3rdparty/PostHogAnalytics';
 
 import type { ClientLogger, LogEntry, LogLevel, LogOptions, LogSource } from './logger.types';

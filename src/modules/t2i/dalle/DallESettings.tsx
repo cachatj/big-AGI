@@ -8,24 +8,14 @@ import { FormSelectControl } from '~/common/components/forms/FormSelectControl';
 import { modelPickOrAuto } from '~/common/util/modelPickUtils';
 import { useToggleableBoolean } from '~/common/util/hooks/useToggleableBoolean';
 
-<<<<<<< HEAD
-import type { DalleModelSelection, DalleSizeGI, DProfileDalle } from '../t2i.types';
-import { DALLE_DEFAULT_IMAGE_SIZE, DALLE_MODEL_IDS, clampGPTImageQuality, isGPTImage25ModelId, resolveDalleModelId, t2iDefaultDalleProfile } from '../t2i.config';
-=======
 import type { DalleImageSize, DalleModelSelection, DProfileDalle } from '../t2i.types';
 import { DALLE_DEFAULT_IMAGE_SIZE, getImageModelFamily, resolveDalleModelId } from '../t2i.config';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { openAIImageModelsPricing } from './openaiGenerateImages';
 
 
 const CONF = {
 
   MODEL_OPTS: [
-<<<<<<< HEAD
-    { value: 'gpt-image-2.5-flare', label: 'GPT Image 2.5 Flare' },
-    { value: 'gpt-image-2.5-sunburst', label: 'GPT Image 2.5 Sunburst', description: 'Edit precision, slower' },
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     { value: 'gpt-image-2', label: 'GPT Image 2' },
     { value: 'gpt-image-1.5', label: 'GPT Image 1.5' },
     { value: 'gpt-image-1', label: 'GPT Image 1' },
@@ -73,10 +63,6 @@ export function DallESettings(props: {
   const { profile, onUpdateProfile } = props;
   const {
     dalleModelId,
-<<<<<<< HEAD
-    dalleQualityGI,
-    dalleSizeGI,
-=======
     dalleQualityD3,
     dalleQualityGI,
     dalleSizeD3,
@@ -84,7 +70,6 @@ export function DallESettings(props: {
     dalleSizeGI,
     dalleStyleD3,
     dalleNoRewrite,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     dalleBackgroundGI,
     dalleOutputFormatGI,
     dalleOutputCompressionGI,
@@ -92,10 +77,6 @@ export function DallESettings(props: {
   } = profile;
 
 
-<<<<<<< HEAD
-  const handleResolutionGIChange = (_event: any, value: DalleSizeGI | null) =>
-    value && onUpdateProfile({ dalleSizeGI: value });
-=======
   const handleDalleQualityD3Change = (event: React.ChangeEvent<HTMLInputElement>) =>
     onUpdateProfile({ dalleQualityD3: event.target.checked ? 'hd' : 'standard' });
 
@@ -110,7 +91,6 @@ export function DallESettings(props: {
 
   const handleResolutionGIChange = (_event: any, value: DalleImageSize | null) =>
     value && onUpdateProfile({ dalleSizeGI: value as any });
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const handleCompressionChange = (_event: Event, newValue: number | number[]) =>
     onUpdateProfile({ dalleOutputCompressionGI: newValue as number });
@@ -143,13 +123,8 @@ export function DallESettings(props: {
     <FormSelectControl
       title='Model'
       options={CONF.MODEL_OPTS.map(opt => ({ ...opt, value: opt.value || 'auto', description: opt.description ?? '' }))}
-<<<<<<< HEAD
-      value={modelPickOrAuto(dalleModelId, DALLE_MODEL_IDS) ?? 'auto'}
-      onChange={(value) => onUpdateProfile({ dalleModelId: modelPickOrAuto(value, DALLE_MODEL_IDS) ?? null /* 'auto' is not in the catalog: null */ })}
-=======
       value={dalleModelId || 'auto'}
       onChange={(value) => onUpdateProfile({ dalleModelId: value === 'auto' ? null : value as DalleModelSelection })}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     <FormControl orientation='horizontal' sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
@@ -173,34 +148,6 @@ export function DallESettings(props: {
       </Select>
     </FormControl>
 
-<<<<<<< HEAD
-    <FormChipControl
-      title='Quality'
-      description={effectiveQualityGI !== dalleQualityGI ? `'${dalleQualityGI}' unsupported, using '${effectiveQualityGI}'` : 'Higher quality takes longer'}
-      options={isGI25 ? CONF.QUALITY_GI_25 : CONF.QUALITY_GI}
-      value={effectiveQualityGI} onChange={value => onUpdateProfile({ dalleQualityGI: value })}
-    />
-
-    <FormChipControl
-      title='Background'
-      description={
-        !showTransparencyWarning
-          ? 'Transparency'
-          : <Typography level='body-xs' color='warning'>
-            Transparent background requires PNG or WebP format
-          </Typography>
-      }
-      options={CONF.BACKGROUND_GI}
-      value={dalleBackgroundGI} onChange={value => onUpdateProfile({ dalleBackgroundGI: value })}
-    />
-
-    {advanced.on && <FormChipControl
-      title='File Format'
-      description='File format for the generated image'
-      options={CONF.OUT_FORMAT_GI}
-      value={dalleOutputFormatGI} onChange={value => onUpdateProfile({ dalleOutputFormatGI: value })}
-    />}
-=======
     {/* GPT-Image specific settings */}
     {isGI && <>
       <FormChipControl
@@ -232,7 +179,6 @@ export function DallESettings(props: {
         options={CONF.OUT_FORMAT_GI}
         value={dalleOutputFormatGI} onChange={value => onUpdateProfile({ dalleOutputFormatGI: value })}
       />}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     {advanced.on && (
       <FormControl disabled={!isGICompressible} orientation='horizontal' sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
@@ -249,8 +195,6 @@ export function DallESettings(props: {
           step={5}
           sx={{ width: '180px', mr: 1 }}
         />
-<<<<<<< HEAD
-=======
         <Switch checked={dalleModerationGI === 'auto'} onChange={handleModerationGIChange}
                 startDecorator={dalleModerationGI === 'low' ? 'Less Strict' : 'Standard'} />
       </FormControl>}
@@ -272,7 +216,6 @@ export function DallESettings(props: {
                         description={isD3HD ? 'Detailed' : 'Default'} />
         <Switch checked={isD3HD} onChange={handleDalleQualityD3Change}
                 startDecorator={isD3HD ? 'HD' : 'Standard'} />
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </FormControl>
     )}
 

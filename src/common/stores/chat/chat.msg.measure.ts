@@ -1,9 +1,5 @@
 import { DMessage, messageFragmentsReduceText } from './chat.message';
-<<<<<<< HEAD
-import { isVoidThinkingFragment, type DMessageFragmentVendorStateKnown } from './chat.fragments';
-=======
 import { isVoidThinkingFragment } from './chat.fragments';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -75,32 +71,6 @@ export function messageMeasureSizes(message: DMessage | undefined): MsgMeasureSi
         for (const blob of fragment.part.redactedData)
           reasoningEncBytes += _b64ApproxBytes(blob);
     }
-<<<<<<< HEAD
-    // per-fragment vendor reasoning sidecars (opaque/encrypted): Gemini signature, Responses-dialect reasoning items
-    const vs = 'vendorState' in fragment ? fragment.vendorState : undefined;
-    if (vs) {
-      // exhaustive over the known namespaces: a key added to DMessageFragmentVendorStateKnown fails the never check
-      // below until handled here; keys at rest that are not known (index signature) fall into default and are skipped
-      for (const key of Object.keys(vs)) {
-        const vendor = key as keyof DMessageFragmentVendorStateKnown;
-        switch (vendor) {
-          case 'gemini':
-            if (vs.gemini?.thoughtSignature)
-              reasoningEncBytes += _b64ApproxBytes(vs.gemini.thoughtSignature);
-            break;
-          case 'metaai':
-          case 'openai':
-          case 'sakanaai':
-          case 'xai':
-            if (vs[vendor]?.reasoningItem?.encryptedContent)
-              reasoningEncBytes += _b64ApproxBytes(vs[vendor].reasoningItem.encryptedContent);
-            break;
-          default:
-            const _exhaustiveCheck: never = vendor;
-            break;
-        }
-      }
-=======
     // per-fragment vendor reasoning sidecars (opaque/encrypted): Gemini signature, OpenAI/xAI reasoning items
     const vs = 'vendorState' in fragment ? fragment.vendorState : undefined;
     if (vs) {
@@ -111,7 +81,6 @@ export function messageMeasureSizes(message: DMessage | undefined): MsgMeasureSi
       if (vs.xai?.reasoningItem?.encryptedContent)
         reasoningEncBytes += _b64ApproxBytes(vs.xai.reasoningItem.encryptedContent);
       // NOTE: add more in the future if we have vendor state on a Fragment which contains reasoning
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
   }
 

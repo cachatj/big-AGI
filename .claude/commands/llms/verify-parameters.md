@@ -1,21 +1,13 @@
 ---
 description: Verify model parameterSpecs match API-validated sweep data
-<<<<<<< HEAD
-argument-hint: openai | anthropic | gemini | xai | metaai (or empty for all)
-=======
 argument-hint: openai | anthropic | gemini | xai (or empty for all)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ---
 
 # Verify LLM Parameters
 
 Compare model `parameterSpecs` in definition files against API-validated sweep data.
 
-<<<<<<< HEAD
-If `$ARGUMENTS` provided, verify only that dialect, which includes reading the pair of sweep results and model defintions. Otherwise verify all five, and read the pairs in sequence.
-=======
 If `$ARGUMENTS` provided, verify only that dialect, which includes reading the pair of sweep results and model defintions. Otherwise verify all four, and read the pairs in sequence.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 ## Files
 
@@ -28,10 +20,6 @@ If `$ARGUMENTS` provided, verify only that dialect, which includes reading the p
 - Anthropic: `src/modules/llms/server/anthropic/anthropic.models.ts`
 - Gemini: `src/modules/llms/server/gemini/gemini.models.ts`
 - xAI: `src/modules/llms/server/openai/models/xai.models.ts`
-<<<<<<< HEAD
-- Meta AI: `src/modules/llms/server/openai/models/metaai.models.ts`
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 ## Task
 
@@ -63,11 +51,6 @@ and need to be carefully updated, otherwise thousands of clients may break.
 | Gemini    | `gemini-thinking-level`  | `llmVndGemEffort`            |
 | Gemini    | `gemini-thinking-budget` | `llmVndGeminiThinkingBudget` |
 | xAI       | `xai-web-search`         | `llmVndXaiWebSearch`         |
-<<<<<<< HEAD
-| Meta      | `metaai-reasoning-effort`| `llmVndOaiEffort`            |
-| Meta      | `metaai-web-search`      | `llmVndOaiWebSearchContext`  |
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 ## Function-Calling Capability (`fn`)
 

@@ -74,11 +74,7 @@ const _styles = {
     justifyContent: 'flex-start',
     borderRadius: '18px',
     pointerEvents: 'none',
-<<<<<<< HEAD
-    '[data-joy-color-scheme="light"] &': { bgcolor: 'accent.solidBg' },
-=======
     '[data-joy-color-scheme="light"] &': { bgcolor: '#d5ec31' },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     boxShadow: 'inset 0 2px 4px -1px rgba(0,0,0,0.15)',
     textWrap: 'nowrap',
   } as const,
@@ -198,27 +194,17 @@ function renderSection(nodeId: SettingsNavId, isMobile: boolean, onSelect: (id: 
     case 'voice-out':
       return <VoiceOutputBlock isMobile={isMobile} />;
 
-<<<<<<< HEAD
-    // Tools parent (hub): common search info, then links into Draw / Browsing / Custom Search
-=======
     // Draw: engine Select doubles as active engine + configuration focus (ASRx-style)
     case 'draw':
       return <Box sx={_styles.block}><T2IConfigureEngines isMobile={isMobile} /></Box>;
 
     // Tools parent (hub): common search info, then links into Browsing / Custom Search
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'tools':
       return <>
         <ToolsSearchBanner />
         <ChildNav parentId='tools' onSelect={onSelect} />
         <ToolsDiagnostics />
       </>;
-<<<<<<< HEAD
-    // Draw: engine Select doubles as active engine + configuration focus (ASRx-style)
-    case 'tools-draw':
-      return <Box sx={_styles.block}><T2IConfigureEngines isMobile={isMobile} /></Box>;
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'tools-browse':
       return <Box sx={_styles.block}><BrowseSettings /></Box>;
     case 'tools-search':

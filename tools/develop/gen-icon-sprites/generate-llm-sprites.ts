@@ -6,18 +6,10 @@
  * Template:         tools/develop/gen-icon-sprites/VendorIconSprite.template.tsx
  * Output:           src/modules/llms/components/LLMVendorIconSprite.tsx
  *
-<<<<<<< HEAD
- * Usage:  node tools/develop/gen-icon-sprites/generate-llm-sprites.ts [--check]
- *         --check: exit 1 if the output file is stale, without writing it
- */
-
-import { existsSync, readFileSync, writeFileSync } from 'fs';
-=======
  * Usage:  node tools/develop/gen-icon-sprites/generate-llm-sprites.ts
  */
 
 import { readFileSync, writeFileSync } from 'fs';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { join, resolve } from 'path';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
@@ -75,13 +67,6 @@ function parseIconFile(fileName: string): ParsedIcon {
   const filePath = join(VENDORS_DIR, fileName + '.tsx');
   const src = readFileSync(filePath, 'utf-8');
 
-<<<<<<< HEAD
-  // one icon per file: a second <SvgIcon> would be silently ignored by the match below
-  const iconCount = src.match(/<SvgIcon\b/g)?.length ?? 0;
-  if (iconCount !== 1) throw new Error(`Expected one <SvgIcon> in ${filePath}, found ${iconCount}`);
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Match <SvgIcon [attributes] {...props}> ... </SvgIcon>
   const fullMatch = src.match(/<SvgIcon\s+([\s\S]*?)>([\s\S]*?)<\/SvgIcon>/);
   if (!fullMatch) {
@@ -90,14 +75,7 @@ function parseIconFile(fileName: string): ParsedIcon {
     throw new Error(`Could not parse SvgIcon in ${filePath}`);
   }
 
-<<<<<<< HEAD
-  const children = fullMatch[2].trim();
-  // all symbols share one document: an inner id (gradients, clip paths) or url(#...) ref would collide across icons
-  if (/\bid=|url\(#/.test(children)) throw new Error(`Inner id or url(#...) reference in ${filePath} - not sprite-safe`);
-  return { attrs: parseAttrs(fullMatch[1]), children };
-=======
   return { attrs: parseAttrs(fullMatch[1]), children: fullMatch[2].trim() };
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 /**
@@ -114,12 +92,6 @@ function parseAttrs(raw: string): Record<string, string> {
   let m;
   while ((m = re.exec(cleaned)))
     attrs[m[1]] = m[2];
-<<<<<<< HEAD
-  // anything the pattern did not consume (nested braces like style={{...}}, bare boolean attrs, other spreads) would be dropped
-  const leftover = cleaned.replace(re, '').trim();
-  if (leftover) throw new Error(`Unparsed SvgIcon attributes: ${leftover}`);
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return attrs;
 }
 
@@ -210,18 +182,6 @@ function main(): void {
   }
 
   const output = generateFromTemplate(vendors, symbols);
-<<<<<<< HEAD
-  if (process.argv.includes('--check')) {
-    const current = existsSync(OUTPUT_FILE) ? readFileSync(OUTPUT_FILE, 'utf-8') : '';
-    if (current !== output) {
-      console.error(`\n${OUTPUT_FILE} is stale - run: npm run gen:icon-sprites`);
-      process.exit(1);
-    }
-    console.log(`\n${OUTPUT_FILE} is current`);
-    return;
-  }
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   writeFileSync(OUTPUT_FILE, output, 'utf-8');
   console.log(`\nWrote ${OUTPUT_FILE}`);
 }

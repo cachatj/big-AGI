@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { aixChatGenerateContent_DMessage_FromConversation, AixChatGenerateContent_DMessageGuts, aixOutcomeIsSuccess } from '~/modules/aix/client/aix.client';
-=======
 import { aixChatGenerateContent_DMessage_FromConversation, AixChatGenerateContent_DMessageGuts } from '~/modules/aix/client/aix.client';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { autoChatFollowUps } from '~/modules/aifn/auto-chat-follow-ups/autoChatFollowUps';
 import { autoConversationTitle } from '~/modules/aifn/autotitle/autoTitle';
 
@@ -11,10 +7,7 @@ import type { DLLMId } from '~/common/stores/llms/llms.types';
 import { AudioGenerator } from '~/common/util/audio/AudioGenerator';
 import { ConversationsManager } from '~/common/chat-overlay/ConversationsManager';
 import { DMessage, MESSAGE_FLAG_NOTIFY_COMPLETE, messageWasInterruptedAtStart } from '~/common/stores/chat/chat.message';
-<<<<<<< HEAD
-=======
 import { DMessageContentFragment, isContentFragment } from '~/common/stores/chat/chat.fragments';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { getLabsHighPerformance } from '~/common/stores/store-ux-labs';
 
 import { PersonaChatMessageSpeak } from './persona/PersonaChatMessageSpeak';
@@ -103,12 +96,6 @@ export async function runPersonaOnConversationHead(
     },
   );
 
-<<<<<<< HEAD
-  // final message update (needed only in case of error)
-  const lastDMessage = messageStatus.lastDMessage;
-  if (messageStatus.outcome === 'failed')
-    cHandler.messageEdit(assistantMessageId, lastDMessage, true, false);
-=======
   // final message update
   let lastDMessage = messageStatus.lastDMessage;
   if (messageStatus.outcome === 'failed')
@@ -158,7 +145,6 @@ export async function runPersonaOnConversationHead(
       console.error('[MCP Execution Error]:', toolExecError);
     }
   }
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // special case: if the last message was aborted and had no content, delete it
   if (messageWasInterruptedAtStart(lastDMessage)) {
@@ -195,9 +181,5 @@ export async function runPersonaOnConversationHead(
     cHandler.historyStripThinking(0);
 
   // return true if this succeeded
-<<<<<<< HEAD
-  return aixOutcomeIsSuccess(messageStatus.outcome);
-=======
   return messageStatus.outcome === 'completed';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }

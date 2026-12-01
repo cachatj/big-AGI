@@ -3,19 +3,11 @@ import { ortWebToolsToAixModel } from '~/modules/llms/vendors/openrouter/openrou
 
 import { vertexLinksAutoResolveFragments } from '~/modules/google/vertexai.client';
 
-<<<<<<< HEAD
-import type { Immutable } from '~/common/types/immutable.types';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import type { MaybePromise } from '~/common/types/useful.types';
 import { AIVndAntInlineFilesPolicy, getVndAntInlineFiles } from '~/common/stores/store-ai';
 import { AudioPlayer } from '~/common/util/audio/AudioPlayer';
 import { DLLM, DLLMId, LLM_IF_GEM_Interactions, LLM_IF_HOTFIX_NoTemperature, LLM_IF_OAI_Responses, LLM_IF_Outputs_Audio, LLM_IF_Outputs_Image, LLM_IF_Outputs_NoText } from '~/common/stores/llms/llms.types';
 import { DMessage, DMessageGenerator, createGeneratorAIX_AutoLabel } from '~/common/stores/chat/chat.message';
-<<<<<<< HEAD
-import type { DMessageTerminalOutcome } from '~/common/stores/chat/chat.message.outcome';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { DMetricsChatGenerate_Lg, DMetricsChatGenerate_Md, metricsChatGenerateLgToMd, metricsComputeChatGenerateCostsMd, } from '~/common/stores/metrics/metrics.chatgenerate';
 import { DModelParameterValues, getAllModelParameterValues } from '~/common/stores/llms/llms.parameters';
 import { apiAsync, apiStream } from '~/common/util/trpc.client';
@@ -28,10 +20,6 @@ import { llmChatPricing_adjusted } from '~/common/stores/llms/llms.pricing';
 import { metricsStoreAddChatGenerate } from '~/common/stores/metrics/store-metrics';
 import { stripUndefined } from '~/common/util/objectUtils';
 import { videoPlayObjectUrl } from '~/common/util/video/videoPlayManaged';
-<<<<<<< HEAD
-import { wakeLockHold } from '~/common/util/screenWakeLock';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { webGeolocationCached } from '~/common/util/webGeolocationUtils';
 
 
@@ -88,17 +76,10 @@ export function aixCreateModelFromLLMOptions(
     llmVndAntEffort, llmVndGemEffort, llmVndOaiEffort, llmVndMiscEffort,
     llmVndAnt1MContext, llmVndAntCodeSandbox, llmVndAntInfSpeed, llmVndAntSkills, llmVndAntThinkingBudget, llmVndAntWebDynamic, llmVndAntWebFetch, llmVndAntWebFetchMaxUses, llmVndAntWebSearch, llmVndAntWebSearchMaxUses,
     llmVndBedrockAPI,
-<<<<<<< HEAD
-    llmVndGeminiAgentViz, llmVndGeminiAspectRatio, llmVndGeminiImageSize, llmVndGeminiCodeExecution, llmVndGeminiComputerUse, llmVndGeminiGoogleSearch, llmVndGeminiMediaResolution, llmVndGeminiThinkingBudget, llmVndGeminiUrlContext,
-    // llmVndMoonshotWebSearch,
-    llmVndOaiReasoningMode, llmVndOaiRestoreMarkdown, llmVndOaiServiceTier, llmVndOaiVerbosity, llmVndOaiWebSearchContext, llmVndOaiWebSearchGeolocation, llmVndOaiImageGeneration, llmVndOaiCodeInterpreter,
-    llmVndOrtWebFetch, llmVndOrtWebSearch, llmVndOrtWebToolsAdvanced,
-=======
     llmVndGeminiAgentViz, llmVndGeminiAspectRatio, llmVndGeminiImageSize, llmVndGeminiCodeExecution, llmVndGeminiComputerUse, llmVndGeminiGoogleSearch, llmVndGeminiMediaResolution, llmVndGeminiThinkingBudget,
     // llmVndMoonshotWebSearch,
     llmVndOaiReasoningMode, llmVndOaiRestoreMarkdown, llmVndOaiVerbosity, llmVndOaiWebSearchContext, llmVndOaiWebSearchGeolocation, llmVndOaiImageGeneration, llmVndOaiCodeInterpreter,
     llmVndOrtWebSearch,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     llmVndPerplexityDateFilter, llmVndPerplexitySearchMode,
     llmVndXaiCodeExecution, llmVndXaiSearchInterval, llmVndXaiWebSearch, llmVndXaiXSearch, llmVndXaiXSearchHandles,
   } = {
@@ -179,21 +160,13 @@ export function aixCreateModelFromLLMOptions(
     ...(llmVndGeminiImageSize ? { vndGeminiImageSize: llmVndGeminiImageSize } : {}),
     ...(llmVndGeminiMediaResolution ? { vndGeminiMediaResolution: llmVndGeminiMediaResolution } : {}),
     ...(llmVndGeminiThinkingBudget !== undefined ? { vndGeminiThinkingBudget: llmVndGeminiThinkingBudget } : {}),
-<<<<<<< HEAD
-    ...(llmVndGeminiUrlContext === 'auto' ? { vndGeminiUrlContext: llmVndGeminiUrlContext } : {}),
-=======
     // ...(llmVndGeminiUrlContext === 'auto' ? { vndGeminiUrlContext: llmVndGeminiUrlContext } : {}),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // Moonshot
     // ...(llmVndMoonshotWebSearch === 'auto' ? { vndMoonshotWebSearch: 'auto' } : {}),
 
     // OpenAI
     ...(llmVndOaiReasoningMode ? { vndOaiReasoningMode: llmVndOaiReasoningMode } : {}),
-<<<<<<< HEAD
-    ...(llmVndOaiServiceTier ? { vndOaiServiceTier: llmVndOaiServiceTier } : {}),
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     ...(llmVndOaiResponsesAPI ? { vndOaiResponsesAPI: true } : {}),
     ...(llmVndOaiRestoreMarkdown ? { vndOaiRestoreMarkdown: llmVndOaiRestoreMarkdown } : {}),
     ...(llmVndOaiVerbosity ? { vndOaiVerbosity: llmVndOaiVerbosity } : {}),
@@ -201,13 +174,8 @@ export function aixCreateModelFromLLMOptions(
     ...(llmVndOaiImageGeneration ? { vndOaiImageGeneration: llmVndOaiImageGeneration } : {}), // legacy values are migrated by getAllModelParameterValues
     ...(llmVndOaiCodeInterpreter === 'auto' ? { vndOaiCodeInterpreter: llmVndOaiCodeInterpreter } : {}),
 
-<<<<<<< HEAD
-    // OpenRouter - server tools, or the legacy plugin on endpoints without tool support
-    ...ortWebToolsToAixModel(llmInterfaces, llmVndOrtWebSearch, llmVndOrtWebFetch, llmVndOrtWebToolsAdvanced),
-=======
     // OpenRouter
     ...(llmVndOrtWebSearch === 'auto' ? { vndOrtWebSearch: 'auto' } : {}),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // Perplexity
     ...(llmVndPerplexityDateFilter ? { vndPerplexityDateFilter: llmVndPerplexityDateFilter } : {}),
@@ -262,20 +230,12 @@ interface AixClientOptions {
 
   // LLM parameter configuration layers: full replacement of user params and/or overrides of a set of individual params
   llmUserParametersReplacement?: DModelParameterValues; // can replace the 'global' llm user configuration with an alternate config (e.g. persona, or per-chat)
-<<<<<<< HEAD
-  llmParamsWrite?: Omit<DModelParameterValues, 'llmRef'>; // overrides (sets/replaces) individual LLM parameters
-=======
   llmOptionsOverride?: Omit<DModelParameterValues, 'llmRef'>; // overrides (sets/replaces) individual LLM parameters
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // -- Session State - extract? --
   // Cross-turn sandbox/container handles. Caller may pre-populate; resolver walks chat history to fill any unset slot.
   antContainerId?: string;            // [Anthropic Container] Container ID from a prior turn (caller checks expiry before setting)
   oaiContainerId?: string;            // [OpenAI Responses Container] Code-interpreter container from a prior turn (caller checks expiry before setting)
-<<<<<<< HEAD
-  oaiContainerShare?: AIVndOaiBeamSandboxPolicy; // [OpenAI Responses Container] parallel callers (Beam): which requests reuse the history's container; omitted = 'all'
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   gemEnvironmentId?: string;                  // [Gemini Interactions] Session/sandbox env id from a prior turn (today: Antigravity; no expiry on the wire; best-effort - no auto-fallback if upstream rejects)
 
   // Client-side tools (e.g., persona memory update)
@@ -297,11 +257,7 @@ interface AixClientOptions {
  */
 type _UC = NonNullable<DMessageGenerator['upstreamContainer']>;
 
-<<<<<<< HEAD
-function _findRecentUpstreamContainer<Uct extends _UC['uct']>(history: Immutable<DMessage[]>, uct: Uct, expiryBufferMs = 15_000): Extract<_UC, { uct: Uct }> | null {
-=======
 function _findRecentUpstreamContainer<Uct extends _UC['uct']>(history: readonly DMessage[], uct: Uct, expiryBufferMs = 15_000): Extract<_UC, { uct: Uct }> | null {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   for (let i = history.length - 1; i >= 0; i--) {
     const uc = history[i].generator?.upstreamContainer;
     if (uc?.uct !== uct) continue;
@@ -314,28 +270,6 @@ function _findRecentUpstreamContainer<Uct extends _UC['uct']>(history: readonly 
   return null;
 }
 
-<<<<<<< HEAD
-
-/**
- * [OpenAI Responses Container] Containers reused by OpenAI requests running right now, with their request count. OpenAI runs one
- * request per container at a time: parallel requests on one container stall for minutes and can end in "Container is not
- * running" (#1211). Under the 'first' Beam policy, a request skips a container held here and starts in a fresh one.
- */
-const _oaiContainersInUse = new Map<string, number>();
-
-function _oaiContainerHold(containerId: string): void {
-  _oaiContainersInUse.set(containerId, (_oaiContainersInUse.get(containerId) ?? 0) + 1);
-}
-
-function _oaiContainerRelease(containerId: string): void {
-  const count = (_oaiContainersInUse.get(containerId) ?? 1) - 1;
-  if (count > 0) _oaiContainersInUse.set(containerId, count);
-  else _oaiContainersInUse.delete(containerId);
-}
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // --- L3 - Conversation-level generation (builds chat request, error wrapping) ---
 
 /** L3 return: final DMessage-compatible object + terminal outcome. errorMessage is only set for pre-LL errors. */
@@ -390,11 +324,7 @@ export async function aixChatGenerateContent_DMessage_FromConversation(
     const aixChatContentGenerateRequest: AixAPIChatGenerate_Request = {
       systemMessage: await aixCGR_SystemMessage_FromDMessageOrThrow(chatSystemInstruction),
       chatSequence: await aixCGR_ChatSequence_FromDMessagesOrThrow(chatHistoryWithoutSystemMessages),
-<<<<<<< HEAD
-      ...(clientOptions.tools?.length ? { tools: clientOptions.tools } : undefined),
-=======
       tools: tools.length ? tools : undefined,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       ...(clientOptions.toolsPolicy ? { toolsPolicy: clientOptions.toolsPolicy } : undefined),
     };
 
@@ -406,29 +336,11 @@ export async function aixChatGenerateContent_DMessage_FromConversation(
       const uc = _findRecentUpstreamContainer(chatHistoryWithoutSystemMessages, 'vnd.ant.container');
       if (uc) clientOptions = { ...clientOptions, antContainerId: uc.containerId };
     }
-<<<<<<< HEAD
-
-    if (!clientOptions.oaiContainerId) {
-      // OpenAI Responses: expiresAt is stamped now+20min by the parser; the 15s buffer falls back to auto-create when stale.
-      // Parallel callers (Beam) pass their sharing policy: under 'first', a request skips a container another one holds.
-      const oaiContainerShare = clientOptions.oaiContainerShare ?? 'all';
-      const uc = oaiContainerShare === 'none' ? null : _findRecentUpstreamContainer(chatHistoryWithoutSystemMessages, 'vnd.oai.container');
-      if (uc && !(oaiContainerShare === 'first' && _oaiContainersInUse.has(uc.containerId)))
-        clientOptions = { ...clientOptions, oaiContainerId: uc.containerId };
-    }
-    // An OpenAI request holds its container until it ends, whether found above or passed in. Checked and held in one
-    // synchronous step: parallel requests interleave at every later await (L2), so a later hold would let all of them pass.
-    // Only OpenAI's API runs in the container: other targets get it but ignore it, so they don't hold it.
-    if (clientOptions.oaiContainerId && findLLMOrThrow(llmId).vId === 'openai')
-      _oaiContainerHold(oaiContainerHeld = clientOptions.oaiContainerId);
-
-=======
     if (!clientOptions.oaiContainerId) {
       // OpenAI Responses: expiresAt is stamped now+20min by the parser; the 15s buffer falls back to auto-create when stale.
       const uc = _findRecentUpstreamContainer(chatHistoryWithoutSystemMessages, 'vnd.oai.container');
       if (uc) clientOptions = { ...clientOptions, oaiContainerId: uc.containerId };
     }
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     if (!clientOptions.gemEnvironmentId) {
       const uc = _findRecentUpstreamContainer(chatHistoryWithoutSystemMessages, 'vnd.gem.interactions');
       if (uc) clientOptions = { ...clientOptions, gemEnvironmentId: uc.envId };
@@ -454,11 +366,7 @@ export async function aixChatGenerateContent_DMessage_FromConversation(
     const errorMessage = error.message || (typeof error === 'string' ? error : 'Chat stopped.');
     lastDMessage = {
       fragments: [...lastDMessage.fragments, createErrorContentFragment(`Issue: ${errorMessage}`)],
-<<<<<<< HEAD
-      generator: { ...lastDMessage.generator, tokenStopReason: 'issue', endedAt: Date.now() },
-=======
       generator: { ...lastDMessage.generator, tokenStopReason: 'issue' },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       pendingIncomplete: false,
     }
 
@@ -467,14 +375,6 @@ export async function aixChatGenerateContent_DMessage_FromConversation(
     await onStreamingUpdate(lastDMessage /* last we heard + the error */, true);
 
     return { outcome: 'failed', lastDMessage, outcomeFailedMessage: errorMessage };
-<<<<<<< HEAD
-
-  } finally {
-
-    if (oaiContainerHeld)
-      _oaiContainerRelease(oaiContainerHeld);
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   }
 }
@@ -610,15 +510,6 @@ export async function aixChatGenerateText_Simple(
   if (outcome === 'failed')
     throw new Error('AIX: Generation failed.');
 
-<<<<<<< HEAD
-  // NOTE: a 'truncated' outcome returns the cut text as if complete - the callers (titles, briefings, follow-ups, summaries) cannot tell.
-  // Options, for a later iteration (every one changes the callers' contract):
-  //  1. throw a typed AixTruncatedError carrying the partial text - loud like 'failed', callers that want the partial text catch it
-  //  2. return { text, outcome } - every caller decides, every signature changes
-  //  3. keep returning the text and let callers read state.generator.tokenStopReason from the streaming callback (only the streaming ones can)
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // final update
   await onTextStreamUpdate?.(state.text, true, state.generator);
 
@@ -660,10 +551,6 @@ function _llToL2Simple({ fragments, generator }: AixChatGenerateContent_LL, dest
       case '_pt_sentinel': // impossible
         break;
       default:
-<<<<<<< HEAD
-        // noinspection JSUnusedLocalSymbols
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         const _exhaustiveCheck: never = pt;
     }
   }
@@ -731,11 +618,7 @@ export async function aixChatGenerateContent_DMessage_orThrow<TServiceSettings e
 
   // Aix Model
   const llmParameters = getAllModelParameterValues(llm.initialParameters, clientOptions?.llmUserParametersReplacement ?? llm.userParameters);
-<<<<<<< HEAD
-  const aixModel = aixCreateModelFromLLMOptions(llm.interfaces, llmParameters, clientOptions?.llmParamsWrite, llmId);
-=======
   const aixModel = aixCreateModelFromLLMOptions(llm.interfaces, llmParameters, clientOptions?.llmOptionsOverride, llmId);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   aixDecorateModelFromGlobals(aixModel, {
     vndAntContainerId: clientOptions?.antContainerId,
     vndOaiContainerId: clientOptions?.oaiContainerId,
@@ -797,11 +680,7 @@ export async function aixChatGenerateContent_DMessage_orThrow<TServiceSettings e
   // [#1114] resolve Gemini/Vertex AI grounding redirect links before the final 'done' update, so every
   // caller (chat, Beam scatter/fusion, reattach) gets resolved links atomically with completion.
   // Policy-gated (no-op unless 'resolve') and timeout-capped; failures keep the originals.
-<<<<<<< HEAD
-  if ((outcome === 'completed' || outcome === 'truncated') && dMessage.fragments.length) { // truncated: the partial content is shown, so its links resolve too
-=======
   if (outcome === 'completed' && dMessage.fragments.length) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     const resolvedFragments = await vertexLinksAutoResolveFragments(dMessage.fragments);
     if (resolvedFragments) dMessage.fragments = resolvedFragments;
   }
@@ -828,11 +707,7 @@ function _finalizeLlmMetricsWithCosts(cgMetricsLg: undefined | DMetricsChatGener
 
   // Compute costs
   const logLlmRefId = getAllModelParameterValues(llm.initialParameters, llm.userParameters).llmRef || llm.id;
-<<<<<<< HEAD
-  const adjChatPricing = llmChatPricing_adjusted(llm, cgMetricsLg?.$xPrice); // the served tier (when echoed) wins over the requested one
-=======
   const adjChatPricing = llmChatPricing_adjusted(llm);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const costs = metricsComputeChatGenerateCostsMd(metricsMd, adjChatPricing, logLlmRefId);
   if (!costs) {
     // FIXME: we shall warn that the costs are missing, as the only way to get pricing is through surfacing missing prices
@@ -956,40 +831,12 @@ export interface AixChatGenerateContent_LL_Result extends AixChatGenerateContent
 }
 
 /**
-<<<<<<< HEAD
- * Terminal state of a single LL generation call - why it stopped. The stored message's terminal outcome, which the
- * reassembler derives from the final message (one outcome function, no parallel classification).
- * - 'completed': model responded and stopped cleanly - the only success
- * - 'truncated': model ran out of tokens - an error typed apart (warning, not danger); the partial output is kept, not usable
- * - 'failed':    error occurred (error fragments carry the detail)
- * - 'aborted':   user cancelled
- */
-export type AixChatGenerateTerminal_LL = DMessageTerminalOutcome;
-
-/** Boolean projection of the outcome: a clean completion and nothing else. */
-export function aixOutcomeIsSuccess(outcome: AixChatGenerateTerminal_LL): boolean {
-  return outcome === 'completed';
-}
-
-
-async function _aixChatGenerateContent_LL(...args: Parameters<typeof _aixChatGenerateContent_LL_unlocked>): Promise<AixChatGenerateContent_LL_Result> {
-  // [mobile] hold the screen wake lock for the whole generation - a locked screen kills the stream; ref-counted across parallel generations (Beam)
-  const wakeLockRelease = wakeLockHold(`aix:${args[3].name}` /* aixContext */);
-  try {
-    return await _aixChatGenerateContent_LL_unlocked(...args);
-  } finally {
-    wakeLockRelease();
-  }
-}
-
-=======
  * Terminal state of a single LL generation call - why it stopped.
  * - 'completed': model responded normally (content may have tokenStopReason detail like out-of-tokens or filter)
  * - 'aborted': user cancelled
  * - 'failed': error occurred (error fragments carry the detail)
  */
 export type AixChatGenerateTerminal_LL = 'completed' | 'aborted' | 'failed';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /**
  * LL (Level 1) - Client-side ChatGenerateContent, with optional streaming.
@@ -1085,11 +932,7 @@ async function _aixChatGenerateContent_LL_unlocked(
   // - in tRPC mode the server-side transforms handle everything elegantly - but we still add failsafes in case the server has a transform issue
   const particleTransforms: ReassemblerParticleTransforms[] = [];
   if (aixAccess.dialect === 'anthropic' && aixModel.vndAntTransformInlineFiles /* && clientSideChatGenerate */)
-<<<<<<< HEAD
-    particleTransforms.push(createClientAnthropicFileInlineTransform(aixAccess, aixModel.vndAntTransformInlineFiles));
-=======
     particleTransforms.push(createClientAnthropicFileInlineTransform(aixAccess, aixModel.vndAntTransformInlineFiles === 'inline-file-and-delete'));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // Particles Reassembler - owns the accumulator, reused across Client-side retries

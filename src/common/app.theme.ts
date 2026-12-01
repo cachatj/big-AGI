@@ -3,26 +3,7 @@ import createCache, { StylisElement, StylisPlugin } from '@emotion/cache';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { extendTheme, PaletteRange } from '@mui/joy';
 
-<<<<<<< HEAD
-import { animationEnterBelow, animationOpacityFadeIn } from '~/common/util/animUtils';
-import { joyWindowManagerDefaults } from '~/common/components/dnd-window/joyWindowManager';
-
-
-// TypeScript module augmentation for the custom 'accent' (brand lime) palette
-declare module '@mui/joy/styles' {
-  // noinspection JSUnusedGlobalSymbols
-  interface ColorPalettePropOverrides {
-    accent: true; // enables color='accent' on all Joy UI components
-  }
-
-  // noinspection JSUnusedGlobalSymbols
-  interface Palette {
-    accent: PaletteRange;
-  }
-}
-=======
 import { animationEnterBelow, animationEnterModal, animationOpacityFadeIn } from '~/common/util/animUtils';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Definitions
@@ -59,37 +40,6 @@ export const themeCodeFontFamilyCss = jetBrainsMono.style.fontFamily;
  */
 export const brandLimeExtraBadge = '#d4ff3a';
 
-<<<<<<< HEAD
-
-/**
- * Brand 'accent' (lime) color scale, shared by both color schemes.
- * OKLCH ramp (2026-07-08): brand #d5ec31 at 400, hue ~117 -> 120.5 olive drift, chroma
- * peaking at the anchor, deep darks. Job steps: 100 light soft bg, 400 solid bg (both
- * schemes), 500 hover, 600 active + light borders, 700 light-mode text (5.05:1 AA on
- * white), 900 dark-mode deep surface.
- * This is the source of truth for the brand lime - update website/src/theme.ts to match.
- * Channels auto-derive mainChannel <- 500 (light) / 400 (dark), lightChannel <- 200,
- * darkChannel <- 700; the light scheme OVERRIDES mainChannel to 700 (see palette) since
- * Typography/Link render a variant-less color= as rgba(mainChannel / 1).
- */
-const _accentLimeScale = {
-  50: '#f7fde2',
-  100: '#eff9c7',  // light softBg
-  200: '#e6f5a3',
-  300: '#ddf175',
-  400: '#d5ec31',  // lime - THE primary brand accent (solid bg in both schemes)
-  500: '#c4db28',  // hover
-  600: '#a7bd1e',  // active, light-mode borders
-  700: '#667600',  // light-mode text (5.05:1 on white)
-  800: '#435000',
-  900: '#242c03',  // dark-mode deep soft surface
-} as const;
-
-/** Brand lime (accent 400) as a hex string, for where a CSS variable cannot reach (canvas fills, hex-alpha suffixes); elsewhere use the Joy 'accent' palette */
-export const brandLime = _accentLimeScale[400];
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
   fontFamily: {
@@ -304,20 +254,6 @@ export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
       styleOverrides: {
         backdrop: uiComplexityMinimal ? {
           backdropFilter: 'none', // always un-blur on minimal
-<<<<<<< HEAD
-          // and no animation either, to keep it simple
-        } : {
-          animation: `${animationOpacityFadeIn} 0.16s ease-out`,
-        },
-      },
-    },
-    JoyDrawer: {
-      defaultProps: joyWindowManagerDefaults,
-    },
-    JoyModalDialog: {
-      styleOverrides: {
-        root: ({ theme }) => ({
-=======
         } : {
           backgroundColor: 'rgba(0, 0, 0, 0.45)',
           backdropFilter: 'blur(20px) saturate(180%)',
@@ -332,17 +268,12 @@ export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
           borderRadius: '18px',
           border: '1px solid var(--joy-palette-divider)',
           boxShadow: '0 24px 64px -12px rgba(0, 0, 0, 0.25)',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           [theme.breakpoints.down('sm')]: {
             '--Card-padding': '1rem',
           },
           ...(!uiComplexityMinimal && {
             '& .agi-animate-enter': {
-<<<<<<< HEAD
-              animation: `${animationEnterBelow} 0.16s ease-out`,
-=======
               animation: `${animationEnterModal} 0.22s cubic-bezier(0.16, 1, 0.3, 1)`,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             },
           }),
         }),

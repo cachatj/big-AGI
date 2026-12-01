@@ -43,15 +43,8 @@ export interface DLLM {
   initialParameters: DModelParameterValues;
 
   // references (const, never change)
-<<<<<<< HEAD
-  readonly sId: DModelsServiceId; // could be weak, but they're removed at the same time
-  readonly vId: ModelVendorId; // known hardcoded value
-
-  readonly firstSeen?: string; // when model first appeared in listing, in 'YYYYMMDD' (absent: present before we began tracking)
-=======
   sId: DModelsServiceId; // could be weak, but they're removed at the same time
   vId: ModelVendorId; // known hardcoded value
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // user edited properties - if not undefined/missing, they override the others
   userLabel?: string;
@@ -180,8 +173,6 @@ function _llmPubKey(llm: DLLM | null | undefined): string {
   return p && /^\d{8}$/.test(p) ? p : '';
 }
 
-<<<<<<< HEAD
-=======
 /** Format an epoch-ms instant as a local-time 'YYYYMMDD' string (same local-midnight basis as getLLMPubDate). */
 function _toPubDateStr(ms: number): string {
   const d = new Date(ms);
@@ -189,7 +180,6 @@ function _toPubDateStr(ms: number): string {
   return `${d.getFullYear()}${mm < 10 ? '0' : ''}${mm}${dd < 10 ? '0' : ''}${dd}`;
 }
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 /**
  * Newest accessible models grouped by vendor, ordered most-recent-first: the vendor whose freshest
  * surfaced model has the latest `pubDate` leads - fitting for a "what's new" surface.
@@ -210,11 +200,7 @@ export function getNewestModelsByVendor(llms: ReadonlyArray<DLLM>, options?: {
   onlyVisible?: boolean, // accessible (non-hidden) models only (default true)
 }) {
   const { maxNew = 5, maxFallback = 2, onlyVisible = true } = options ?? {};
-<<<<<<< HEAD
-  const cutoff = toLocalDateYYYYMMDD(Date.now() - LLM_RECENTLY_PUBLISHED_DAYS * 24 * 60 * 60 * 1000); // 'YYYYMMDD' recency threshold, computed once (same local-midnight basis as getLLMPubDate)
-=======
   const cutoff = _toPubDateStr(Date.now() - LLM_RECENTLY_PUBLISHED_DAYS * 24 * 60 * 60 * 1000); // 'YYYYMMDD' recency threshold, computed once
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // group accessible models by vendor (no clones, no symlink aliases), preserving the store's display order
   const byVendor = new Map<ModelVendorId, DLLM[]>();
@@ -266,10 +252,6 @@ export type DModelInterfaceV1 =
   | 'oai-prompt-caching'
   | 'oai-realtime'
   | 'oai-responses'
-<<<<<<< HEAD
-  | 'inputs-video'             // TEMP: ui flag - supports video inputs (URL-referenced or inline), e.g. Gemini video understanding
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   | 'outputs-audio'            // TEMP: ui flag - supports audio output (e.g., text-to-speech)
   | 'outputs-image'            // TEMP: ui flag - supports image output (image generation)
   | 'outputs-no-text'          // disable text outputs (used in conjunction with alt-outputs) - assumed off

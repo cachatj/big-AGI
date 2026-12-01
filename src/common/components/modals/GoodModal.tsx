@@ -10,13 +10,8 @@ export const darkerBackdropSlotProps = {
   backdrop: {
     sx: {
       backgroundColor: 'rgba(var(--joy-palette-neutral-darkChannel, 11 13 14) / 0.5)',
-<<<<<<< HEAD
-      backdropFilter: 'none',
-      // backdropFilter: 'blur(2px)',
-=======
       backdropFilter: 'blur(20px) saturate(180%)',
       WebkitBackdropFilter: 'blur(20px) saturate(180%)',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     },
   },
 };

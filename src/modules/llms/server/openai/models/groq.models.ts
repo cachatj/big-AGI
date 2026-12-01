@@ -16,14 +16,8 @@ const DEV_DEBUG_GROQ_MODELS = Release.IsNodeDevBuild; // not in staging to reduc
 /**
  * Groq models.
  * - models list: https://console.groq.com/docs/models
-<<<<<<< HEAD
- * - pricing: the per-model card PRICING block, e.g. https://console.groq.com/docs/model/openai/gpt-oss-120b (groq.com/pricing is JS-rendered, no table)
- * - deprecations (shutdown dates + replacements): https://console.groq.com/docs/deprecations
- * - updated: 2026-10-11
-=======
  * - pricing: https://groq.com/pricing/
  * - updated: 2026-08-06
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  */
 type _GroqModelDef = (KnownModel & { pubDate: string }) | KnownLink;
 
@@ -32,38 +26,14 @@ const _knownGroqModels = llmsDefineModels<_GroqModelDef>()([
   // Preview Models
   {
     isPreview: true,
-<<<<<<< HEAD
-    idPrefix: 'qwen/qwen3.8-27b',
-    label: 'Qwen 3.8 · 27B (Preview)',
-    pubDate: '20260805', // upstream Qwen3.8-27B weights release (HF repo createdAt 2026-08-05), not the Groq listing date (20260817)
-    description: 'Qwen3.8 27B by Alibaba Cloud. Multimodal (vision + text, max 3 images / 20MB), frontier-level agentic coding for its size, thinking/instruct modes, tool use. 131K context, 16K max output. ~450 t/s on Groq.',
-=======
     idPrefix: 'qwen/qwen3.6-27b',
     label: 'Qwen 3.6 · 27B (Preview)',
     pubDate: '20260509', // from API 'created' (no editorial date available)
     description: 'Qwen3.6 27B by Alibaba Cloud. Multimodal (vision + text, max 3 images / 20MB), flagship-level agentic coding, thinking/non-thinking modes, tool use. 131K context, 16K max output. ~500 t/s on Groq.',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     contextWindow: 131072,
     maxCompletionTokens: 16384,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning],
     parameterSpecs: [
-<<<<<<< HEAD
-      { paramId: 'llmVndOaiEffort', enumValues: ['none', 'low', 'medium', 'high'] }, // full ladder per docs/reasoning + live-accepted
-    ],
-    chatPrice: { input: 0.80, output: 4.00 }, // no cache: prompt caching is gpt-oss-only, despite the list API advertising an input_cache_read rate here
-  },
-  {
-    isPreview: true,
-    idPrefix: 'minimaxai/minimax-m2.7',
-    label: 'MiniMax M2.7 (Preview)',
-    pubDate: '20260318', // upstream MiniMax M2.7 API launch (as in minimax.models.ts); the HF weights followed on 20260409
-    description: 'MiniMax M2.7 MoE (229B total, ~10B active). Interleaved thinking for agentic workflows, tool use, coding. 196K context, 131K max output. ~260 t/s on Groq. Enterprise-only: pricing on request.',
-    contextWindow: 196608,
-    maxCompletionTokens: 131072,
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    benchmark: { cbaElo: 1416 }, // lmarena: minimax-m2.7
-    // Enterprise-only on Groq (contact sales): standard API keys 404 it, so the DEV stale check will flag it
-=======
       { paramId: 'llmVndOaiEffort', enumValues: ['none'] }, // Groq accepts only none|default here; unset = default = thinking on
     ],
     chatPrice: { input: 0.60, output: 3.00 },
@@ -110,7 +80,6 @@ const _knownGroqModels = llmsDefineModels<_GroqModelDef>()([
     maxCompletionTokens: 8192,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
     hidden: true, // Pass-through pricing
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // REMOVED MODELS (no longer returned by API):
@@ -138,12 +107,7 @@ const _knownGroqModels = llmsDefineModels<_GroqModelDef>()([
     parameterSpecs: [
       { paramId: 'llmVndOaiEffort', enumValues: ['low', 'medium', 'high'] }, // Groq rejects 'none' on gpt-oss
     ],
-<<<<<<< HEAD
-    chatPrice: { input: 0.15, output: 0.60, cache: { read: 0.075 } },
-    benchmark: { cbaElo: 1352 }, // lmarena: gpt-oss-120b
-=======
     chatPrice: { input: 0.15, output: 0.60, cache: { cType: 'oai-ac', read: 0.075 } },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     isPreview: true,
@@ -157,11 +121,7 @@ const _knownGroqModels = llmsDefineModels<_GroqModelDef>()([
     parameterSpecs: [
       { paramId: 'llmVndOaiEffort', enumValues: ['low', 'medium', 'high'] }, // Groq rejects 'none' on gpt-oss
     ],
-<<<<<<< HEAD
-    chatPrice: { input: 0.075, output: 0.30, cache: { read: 0.0375 } },
-=======
     chatPrice: { input: 0.075, output: 0.30, cache: { cType: 'oai-ac', read: 0.0375 } },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     idPrefix: 'openai/gpt-oss-20b',
@@ -174,14 +134,6 @@ const _knownGroqModels = llmsDefineModels<_GroqModelDef>()([
     parameterSpecs: [
       { paramId: 'llmVndOaiEffort', enumValues: ['low', 'medium', 'high'] }, // Groq rejects 'none' on gpt-oss
     ],
-<<<<<<< HEAD
-    chatPrice: { input: 0.075, output: 0.30, cache: { read: 0.0375 } },
-    benchmark: { cbaElo: 1318 }, // lmarena: gpt-oss-20b
-  },
-
-  // (Feb 18, 2026) allam-2-7b (SDAIA) removed from docs and pricing, still returned by API -> deny list
-
-=======
     chatPrice: { input: 0.075, output: 0.30, cache: { cType: 'oai-ac', read: 0.0375 } },
   },
 
@@ -213,7 +165,6 @@ const _knownGroqModels = llmsDefineModels<_GroqModelDef>()([
 
   // (Feb 18, 2026) allam-2-7b (SDAIA) removed from docs and pricing, still returned by API -> deny list
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ]);
 
 

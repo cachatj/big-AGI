@@ -35,15 +35,8 @@ const _styles = {
   // wrapper: lets the breadcrumb collapse/ellipsize gracefully inside the centered top bar.
   // Joy Breadcrumbs renders as `nav > ol > li`; keep it on one line and let the crumbs shrink rather than wrap.
   root: {
-<<<<<<< HEAD
-    ml: 1,
-    // same height as the rename editor (md Textarea, 2.25rem), so entering/leaving edit doesn't jump;
-    // the bar center (OptimaBar) owns the rest of the rhythm: rowGap/py vertically, columnGap horizontally
-    minHeight: '2.25rem',
-=======
     minHeight: 'var(--Bar)',
     mr: 1.5,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     minWidth: 0, // allow flex children to shrink so the title can ellipsize
     overflow: 'hidden',
     display: 'flex',
@@ -51,20 +44,6 @@ const _styles = {
     '& nav': { overflow: 'hidden' },
     '& nav > ol': { flexWrap: 'nowrap' },
     '& nav > ol > li': { minWidth: 0 },
-<<<<<<< HEAD
-    // fit the title to the row: the bar breaks lines as if the crumb were 260px (~ a selector's width),
-    // then the crumb grows into the row's free space, up to its own text - so the group stays centered
-    flex: '1 1 260px',
-    maxWidth: 'max-content',
-  },
-
-  // upper bound for a long title; mobile (< md): the bar wraps and the crumb may span its own row
-  titleCap: {
-    maxWidth: { xs: '100%', md: 480 },
-  } as const,
-
-  titleEditable: {
-=======
   },
 
   // the conversation crumb is capped to ~ a selector's width, so a long title never pushes the
@@ -75,7 +54,6 @@ const _styles = {
 
   titleEditable: {
     maxWidth: { xs: 144, sm: 200, md: 260 },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     cursor: 'pointer', // was: 'text'
     borderRadius: 'xs',
     px: 0.25,
@@ -133,11 +111,7 @@ export function ChatBarBreadcrumbs(props: {
     <Box className='agi-ellipsize' sx={_styles.titleCap}>{displayTitle}</Box>
   ) : (
     <TooltipOutlined placement='bottom-start' title='Rename Chat'>
-<<<<<<< HEAD
-      <Box className='agi-ellipsize' sx={[_styles.titleCap, _styles.titleEditable]} onClick={beginEdit}>
-=======
       <Box className='agi-ellipsize' sx={_styles.titleEditable} onClick={beginEdit}>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         {displayTitle}
       </Box>
     </TooltipOutlined>

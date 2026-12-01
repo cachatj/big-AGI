@@ -60,13 +60,8 @@ export function AttachmentDraftMenu(props: {
   isPositionLast: boolean,
   onClose: () => void,
   onDraftAction?: (attachmentDraftId: AttachmentDraftId, actionId: AttachmentDraftsAction) => void,
-<<<<<<< HEAD
-  onViewDocPart: (docPart: DMessageDocPart) => void,
-  onViewImageRefPart: (imageRefPart: DMessageImageRefPart) => void
-=======
   onViewDocPart?: (docPart: DMessageDocPart) => void,
   onViewImageRefPart?: (imageRefPart: DMessageImageRefPart) => void
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }) {
 
   // state

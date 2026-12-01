@@ -177,11 +177,7 @@ function WizardProviderSetup(props: {
     // if the key is empty, remove the models
     if (!newKey) {
       setUpdateError(null);
-<<<<<<< HEAD
-      setServiceLLMs(vendorServiceId, [], true, false, null /* no changelog for the wipe */);
-=======
       setServiceLLMs(vendorServiceId, [], true, false);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       return;
     }
 
@@ -200,11 +196,7 @@ function WizardProviderSetup(props: {
       if (errorText.includes('Incorrect API key'))
         errorText = '[OpenAI issue] Unauthorized: Incorrect API key.';
       setUpdateError(errorText);
-<<<<<<< HEAD
-      setServiceLLMs(vendorServiceId, [], true, false, null /* no changelog for the wipe */);
-=======
       setServiceLLMs(vendorServiceId, [], true, false);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
     setIsLoading(false);
 

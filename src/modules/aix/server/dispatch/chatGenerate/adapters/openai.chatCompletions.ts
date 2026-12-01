@@ -5,11 +5,7 @@ import type { OpenAIDialects } from '~/modules/llms/server/openai/openai.access'
 import { AixAPI_Model, AixAPIChatGenerate_Request, AixMessages_ChatMessage, AixMessages_SystemMessage, AixParts_DocPart, AixParts_InlineAudioPart, AixParts_MetaInReferenceToPart, AixTools_ToolDefinition, AixTools_ToolsPolicy } from '../../../api/aix.wiretypes';
 import { OpenAIWire_API_Chat_Completions, OpenAIWire_ContentParts, OpenAIWire_Messages } from '../../wiretypes/openai.wiretypes';
 
-<<<<<<< HEAD
-import { AIX_MISSING_TOOL_RESULT_TEXT, aixFnv1aHex, aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String, approxMediaUrlPart_To_String } from './adapters.common';
-=======
 import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String } from './adapters.common';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 //
@@ -17,11 +13,7 @@ import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillShallFlush, aixSpillSystemToUser,
 //
 // - only supports N=1, mainly because the whole ecosystem downstream only supports N=1
 // - not implemented: top_p, parallel_tool_calls, seed (deprecated), stop, user (deprecated -> safety_identifier, prompt_cache_key)
-<<<<<<< HEAD
-// - fully ignored at the moment: frequency_penalty, presence_penalty, logit_bias, logprobs, top_logprobs
-=======
 // - fully ignored at the moment: frequency_penalty, presence_penalty, logit_bias, logprobs, top_logprobs, service_tier
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // - impedence mismatch: see the notes in the message conversion function for additional decisions, including:
 //   - doc parts embedded as markdown text
 //   - image parts embedded as base64 data URLs
@@ -60,11 +52,7 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
   // [OpenAI] max_tokens is now fully deprecated in favor of max_completion_tokens for all OpenAI models
   const hotFixUseMaxCompletionTokens = openAIDialect === 'openai' || openAIDialect === 'azure';
 
-<<<<<<< HEAD
-  // [OpenAI] - o-family and reasoning models: strip temperature/top_p (5.2+ take them only at effort 'none'), use developer role instead of system
-=======
   // [OpenAI] - o-family and reasoning models: don't support temperature/top_p, use developer role instead of system
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const hotFixOpenAIOFamily = (openAIDialect === 'openai' || openAIDialect === 'azure')
     && ['gpt-6', 'gpt-5', 'o4', 'o3', 'o1'].some(_id => model.id === _id || model.id.startsWith(_id + '-') || model.id.startsWith(_id + '.'));
 
@@ -93,20 +81,6 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
   if (openAIDialect === 'openrouter')
     _capTrailingCacheBreakpoints(chatMessages, 4);
 
-<<<<<<< HEAD
-  // [OpenRouter -> Anthropic, 2026-09-01] Fable/Mythos 5.x reject forced tool use upstream: _toOpenAIToolChoice degrades
-  // 'required' to 'auto', and this steering hint keeps the call rate at forced level (mirrors the native adapter's downgrade)
-  if (openAIDialect === 'openrouter' && chatGenerate.toolsPolicy?.type === 'any' && chatGenerate.tools?.length && _isOrtForcedToolRejectingAnt(model.id)) {
-    const mustUseHint = 'IMPORTANT: You MUST respond by calling one of the provided tools. Do not respond with text.';
-    const firstMessage = chatMessages[0];
-    if (firstMessage?.role === 'system' && typeof firstMessage.content === 'string')
-      firstMessage.content += '\n\n' + mustUseHint;
-    else
-      chatMessages.unshift({ role: 'system', content: mustUseHint });
-  }
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // [DeepSeek, 2026-04-24] When tools are present and thinking isn't disabled, V4 demands reasoning_content on EVERY assistant message in history
   // Inject '' placeholder where missing; real reasoning is attached by _toOpenAIMessages
   if (openAIDialect === 'deepseek' && chatGenerate.tools?.length)
@@ -188,17 +162,6 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
   if (model.vndOaiReasoningMode && openAIDialect !== 'openrouter')
     throw new Error('OpenAI Chat Completions API does not support the Reasoning Mode parameter (Responses API only)');
 
-<<<<<<< HEAD
-  // [2026-09-03, OpenAI] processing tier (native and OpenRouter - other compatible hosts do not know it)
-  if (model.vndOaiServiceTier && (openAIDialect === 'openai' || openAIDialect === 'openrouter')) {
-    // [2026-09-29] 'ultrafast' is Responses-only on native Chat Completions (400); OpenRouter serves it
-    if (model.vndOaiServiceTier === 'ultrafast' && openAIDialect === 'openai')
-      throw new Error('OpenAI Chat Completions API does not support the Ultrafast service tier (Responses API only)');
-    payload.service_tier = model.vndOaiServiceTier;
-  }
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // [OpenAI] Vendor-specific reasoning effort
   const reasoningEffort = model.reasoningEffort; // ?? model.vndOaiReasoningEffort;
   if (reasoningEffort
@@ -208,27 +171,11 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
     && openAIDialect !== 'nvidianim' // NVIDIA rejects unknown params and gpt-oss strictly validates reasoning_effort - dedicated block below
     && openAIDialect !== 'perplexity' // Perplexity has its own block below with stricter validation
   ) {
-<<<<<<< HEAD
-    // for: 'azure' | 'cerebras' | 'cohere' | 'groq' | 'lmstudio' | 'localai' | 'metaai' | 'mistral' | 'modular' | 'openai' | 'sakanaai' | 'togetherai' | 'xai'
-    // [2026-09-22, OpenAI] GPT-6 here: 'max' 400s, and function tools 400 unless effort is 'none' (Sol, Luna) or always (Astra);
-    // the native defs route GPT-6 over Responses, so only compatible hosts land on this path
-=======
     // for: 'azure' | 'groq' | 'lmstudio' | 'localai' | 'mistral' | 'openai' | 'togetherai' | 'xai'
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     payload.reasoning_effort = reasoningEffort;
   }
 
   // [Moonshot] Kimi reasoning effort -> thinking mode; Kimi Code 'k3' also honors reasoning_effort low/high/max (probe-verified 2026-07-18: primary K2.5/K2.6 tolerate the extra field, 'kimi-for-coding' ignores it)
-<<<<<<< HEAD
-  // [Z.ai] GLM thinking mode: 'none' -> disabled, else enabled - https://docs.z.ai/guides/capabilities/thinking-mode. reasoning_effort rides
-  //   along: honored on GLM-5.2 (none|high|max) and GLM-5.3 (low|high|max, thinking compulsory - 'disabled' 400s), accepted-and-ignored on
-  //   older GLM (live-probed 2026-08-17). Per-model levels are the catalog enumValues, not re-validated here.
-  // [DeepSeek, 2026-04-23] V4 thinking control https://api-docs.deepseek.com/guides/thinking_mode; low/high/max scale the trace
-  //   (on V4 'low' also skipped a hidden agentic preamble; gone on V4.1-Flash, probed 2026-09-12)
-  if (reasoningEffort && (openAIDialect === 'deepseek' || openAIDialect === 'moonshot' || openAIDialect === 'zai')) {
-    payload.thinking = { type: reasoningEffort !== 'none' ? 'enabled' : 'disabled' };
-    if (reasoningEffort !== 'none') // effort takes effect only when thinking is enabled
-=======
   // [Z.ai] GLM thinking mode: binary enabled/disabled (supports GLM-4.5 series and higher) - https://docs.z.ai/guides/capabilities/thinking-mode
   // [DeepSeek, 2026-04-23] V4 thinking control https://api-docs.deepseek.com/guides/thinking_mode
   if (reasoningEffort && (openAIDialect === 'deepseek' || openAIDialect === 'moonshot' || openAIDialect === 'zai')) {
@@ -246,7 +193,6 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
     // [DeepSeek, 2026-04-23] DeepSeek also supports effort control for reasoning-enabled requests - set it here as it was carved from the reasoningEffort setter before
     // [Z.ai, 2026-06-13] GLM-5.2 reasoning_effort takes effect only when thinking is enabled (i.e. effort !== 'none')
     if (supportsEffortLevels && reasoningEffort !== 'none')
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       payload.reasoning_effort = reasoningEffort;
   }
 
@@ -371,8 +317,6 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
   if (openAIDialect === 'openrouter' && orSendStickyClientSessionId && sessionAffinityId)
     payload.session_id = 'bagi-' + aixFnv1aHex(sessionAffinityId);
 
-<<<<<<< HEAD
-=======
 
   // [OpenRouter, 2026-07-11] Sticky client session id: WE mint this (OpenRouter does not issue session ids) and send it
   // purely for provider affinity - a stable per-context id sticky-routes to the same upstream provider, which is what
@@ -381,7 +325,6 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
   if (openAIDialect === 'openrouter' && orSendStickyClientSessionId && sessionAffinityId)
     payload.session_id = 'bagi-' + _fnv1aHex(sessionAffinityId);
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // [Moonshot] Kimi's $web_search builtin function
   if (openAIDialect === 'moonshot' && model.vndMoonshotWebSearch === 'auto' && !skipWebSearchDueToCustomTools)
@@ -422,21 +365,10 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
     if (isTunneledAnt) {
       // Effort -> OpenRouter verbosity -> Anthropic upstream output_config.effort
       // OR verbosity supports low/medium/high/xhigh/max (2026-04-16). 'none'/'minimal' are OpenAI-only.
-<<<<<<< HEAD
-      const antThinkingOff = model.vndAntThinkingBudget === null;
-      let antEffort = model.reasoningEffort; // ?? model.vndAntEffort;
-      if (antEffort) {
-        if (antEffort === 'none' || antEffort === 'minimal') // domain validation
-          throw new Error(`OpenRouter->Anthropic API does not support '${antEffort}' reasoning effort`);
-        // [2026-09-23, probed via OR] Opus 5 with thinking off accepts effort <= 'high' only (xhigh/max -> upstream 400) - clamp
-        if (antThinkingOff && (antEffort === 'xhigh' || antEffort === 'max'))
-          antEffort = 'high';
-=======
       const antEffort = model.reasoningEffort; // ?? model.vndAntEffort;
       if (antEffort) {
         if (antEffort === 'none' || antEffort === 'minimal') // domain validation
           throw new Error(`OpenRouter->Anthropic API does not support '${antEffort}' reasoning effort`);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         payload.verbosity = antEffort;
       }
 
@@ -444,24 +376,14 @@ export function aixToOpenAIChatCompletions(openAIDialect: OpenAIDialects, model:
       // vndAntThinkingBudget's presence indicates a user preference:
       // - 'adaptive': adaptive thinking (4.6+) - reasoning enabled, no explicit budget
       // - a number: explicit token budget (1024-32000)
-<<<<<<< HEAD
-      // - null: thinking off - explicit `enabled: false`; omitting the field lets on-by-default models (Opus 5) think (probed 2026-09-23)
-      // - undefined: no preference (field omitted, the model's default)
-=======
       // - null: disable thinking (don't set reasoning field)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       if (model.vndAntThinkingBudget === 'adaptive') {
         payload.reasoning = { enabled: true };
         delete payload.temperature;
       } else if (typeof model.vndAntThinkingBudget === 'number') {
         payload.reasoning = { enabled: true, max_tokens: model.vndAntThinkingBudget };
         delete payload.temperature;
-<<<<<<< HEAD
-      } else if (antThinkingOff) {
-        payload.reasoning = { enabled: false };
-=======
       } else /* null or undefined */ {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         // NOTE: with thinking disabled (null), we can still use temperature, so we don't delete it
         //       see the note on llms.parameters.ts: 'llmVndAntThinkingBudget'
       }
@@ -921,11 +843,7 @@ function _toOpenAIMessages(openAIDialect: OpenAIDialects, systemMessage: AixMess
             case 'tool_response':
               const toolErrorPrefix = part.error ? (typeof part.error === 'string' ? `[ERROR] ${part.error} - ` : '[ERROR] ') : '';
               if (part.response.type === 'function_call' || part.response.type === 'code_execution')
-<<<<<<< HEAD
-                chatMessages.push(OpenAIWire_Messages.ToolMessage(aixOpenAICallId(part.id), toolErrorPrefix + part.response.result));
-=======
                 chatMessages.push(OpenAIWire_Messages.ToolMessage(part.id, toolErrorPrefix + part.response.result));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               else
                 throw new Error(`Unsupported tool response type in Model message: ${(part as any).pt}`);
               break;
@@ -997,8 +915,6 @@ function _stampTrailingCacheBreakpoint(chatMessages: TRequestMessages): void {
   console.warn('AIX: OpenAI-dispatch: cache breakpoint with no stampable text part in any preceding message');
 }
 
-<<<<<<< HEAD
-=======
 /** FNV-1a 32-bit hex digest - tiny, deterministic, edge-safe; used to mint the OpenRouter sticky client session id. */
 function _fnv1aHex(text: string): string {
   let hash = 0x811c9dc5;
@@ -1009,7 +925,6 @@ function _fnv1aHex(text: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 /** Enforce the Anthropic 4-breakpoint API limit by un-stamping the earliest (prefix-redundant) breakpoints. */
 function _capTrailingCacheBreakpoints(chatMessages: TRequestMessages, maxBreakpoints: number): void {
   const stampedParts: OpenAIWire_ContentParts.TextContentPart[] = [];
@@ -1082,11 +997,7 @@ function _toOpenAIToolChoice(openAIDialect: OpenAIDialects, itp: AixTools_ToolsP
       return 'required';
     // DISABLED 2026-07-17 - forced named tool, see ToolsPolicy_schema. [Moonshot] probe-verified: named tool_choice
     // 400s ("tool_choice 'specified' is incompatible with thinking enabled") on all thinking-mode Kimi requests -
-<<<<<<< HEAD
-    // always, on the K2.7-code/K3 always-thinking models (re-probed 2026-08-17).
-=======
     // always, on the K2.7-code/K3 always-thinking models; 'required' ('any') works.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // case 'function_call':
     //   return { type: 'function' as const, function: { name: itp.function_call.name } };
   }

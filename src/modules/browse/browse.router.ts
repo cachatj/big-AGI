@@ -15,12 +15,6 @@ import { workerPuppeteerDownloadFileOrThrow } from './browse.files';
 const DISABLE_FILE_DOWNLOADS = true;
 const WORKER_TIMEOUT = 20 * 1000; // 20 seconds
 const SCREENSHOT_TIMEOUT = 8 * 1000; // 8 seconds - a thumbnail is never worth the full protocol ceiling (WORKER_TIMEOUT + 2s)
-<<<<<<< HEAD
-const MAX_REQUESTS_PER_CALL = 4; // the client sends 1
-const SCREENSHOT_MIN_SIDE = 16;
-const SCREENSHOT_MAX_SIDE = 2048;
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Input schemas
@@ -355,11 +349,6 @@ function _shortError(error: any): string {
 }
 
 
-<<<<<<< HEAD
-const CLEAN_HTML_MAX_CHARS = 5_000_000;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function cleanHtml(html: string): string {
   // bound parse/serialize cost on attacker-controlled pages
   if (html.length > CLEAN_HTML_MAX_CHARS)

@@ -5,10 +5,6 @@ import { Box, CircularProgress, IconButton, ListDivider, ListItem, ListItemDecor
 import AddCircleOutlineRoundedIcon from '@mui/icons-material/AddCircleOutlineRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-<<<<<<< HEAD
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import ForkRightIcon from '@mui/icons-material/ForkRight';
@@ -18,10 +14,6 @@ import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
 import TelegramIcon from '@mui/icons-material/Telegram';
-<<<<<<< HEAD
-import TextFieldsIcon from '@mui/icons-material/TextFields';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import TextureIcon from '@mui/icons-material/Texture';
 import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottom';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
@@ -31,11 +23,7 @@ import { ModelVendorAnthropic } from '~/modules/llms/vendors/anthropic/anthropic
 import type { DLLMId } from '~/common/stores/llms/llms.types';
 import { AnthropicIcon } from '~/common/components/icons/vendors/AnthropicIcon';
 import { ChatBeamIcon } from '~/common/components/icons/ChatBeamIcon';
-<<<<<<< HEAD
-import { CloseablePopup, joyKeepPopup } from '~/common/components/CloseablePopup';
-=======
 import { CloseablePopup } from '~/common/components/CloseablePopup';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { SubMenuHost, SubMenuItem, useSubMenuHost } from '~/common/components/SubMenu';
 import { DMessageUserFlag, MESSAGE_FLAG_AIX_SKIP, MESSAGE_FLAG_NOTIFY_COMPLETE, MESSAGE_FLAG_STARRED, MESSAGE_FLAG_VND_ANT_CACHE_USER } from '~/common/stores/chat/chat.message';
 import { KeyStroke } from '~/common/components/KeyStroke';
@@ -80,10 +68,6 @@ export function ChatMessageMenu(props: {
   isUserNotifyComplete: boolean,
   userNotifyCompleteLlmId: DLLMId | null,
   isUserStarred: boolean,
-<<<<<<< HEAD
-  isViewMarkdown: boolean,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   isVndAndCacheAuto: boolean,
   isVndAndCacheUser: boolean,
   showVndAntCaching: boolean,
@@ -97,10 +81,6 @@ export function ChatMessageMenu(props: {
   onOpsMessageCopySrc?: (event: React.MouseEvent) => void,
   onOpsMessageEditToggle?: (event: React.MouseEvent) => void,
   onOpsMessageTruncate?: (event: React.MouseEvent) => void,
-<<<<<<< HEAD
-  onOpsMessageViewToggle?: (event: React.MouseEvent) => void,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   onOpsShowInfo?: () => void,
   // onOpsTextChart?: (event: React.MouseEvent) => void,
   onOpsTextDiagram?: (event: React.MouseEvent) => void,
@@ -114,10 +94,6 @@ export function ChatMessageMenu(props: {
   const subMenuHost = useSubMenuHost();
 
   // state
-<<<<<<< HEAD
-  const [armedAction, setArmedAction] = React.useState<'delete' | 'truncate' | null>(null);
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // const [showDiff, setShowDiff] = useChatShowTextDiff();
   // const handleOpsToggleShowDiff = () => setShowDiff(!showDiff);
 
@@ -135,10 +111,6 @@ export function ChatMessageMenu(props: {
     onOpsMessageCopySrc,
     onOpsMessageEditToggle,
     onOpsMessageTruncate,
-<<<<<<< HEAD
-    onOpsMessageViewToggle,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     onOpsShowInfo,
     onOpsTextDiagram,
     onOpsTextImagine,
@@ -147,34 +119,8 @@ export function ChatMessageMenu(props: {
   } = props;
 
 
-<<<<<<< HEAD
-  // [effect] confirmations expire; closing the menu unmounts it and clears the timer
-  React.useEffect(() => {
-    if (!armedAction) return;
-    const timer = setTimeout(() => setArmedAction(null), 5000);
-    return () => clearTimeout(timer);
-  }, [armedAction]);
-
-
   // handlers
 
-  const handleDeleteConfirmed = React.useCallback((event: React.MouseEvent) => {
-    if (armedAction !== 'delete') return;
-    setArmedAction(null);
-    onClose();
-    onMessageDelete?.(event);
-  }, [armedAction, onClose, onMessageDelete]);
-
-  const handleTruncateConfirmed = React.useCallback((event: React.MouseEvent) => {
-    if (armedAction !== 'truncate' || props.isBottom) return;
-    setArmedAction(null);
-    onOpsMessageTruncate?.(event);
-  }, [armedAction, onOpsMessageTruncate, props.isBottom]);
-
-=======
-  // handlers
-
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const handleShowInfo = React.useCallback(() => {
     onClose();
     onOpsShowInfo?.();
@@ -286,41 +232,6 @@ export function ChatMessageMenu(props: {
         </SubMenuItem>
       )}
       {onMessageDelete && (
-<<<<<<< HEAD
-        <MenuItem onClick={joyKeepPopup(() => setArmedAction(action => action === 'delete' ? null : 'delete'))}>
-          <ListItemDecorator>{armedAction === 'delete' ? <CloseRoundedIcon /> : <DeleteOutlineIcon />}</ListItemDecorator>
-          {armedAction === 'delete' ? 'Cancel Delete' : <>Delete <span style={{ opacity: 0.5 }}>message</span></>}
-        </MenuItem>
-      )}
-      {onMessageDelete && armedAction === 'delete' && (
-        <MenuItem color='danger' onClick={handleDeleteConfirmed}>
-          <ListItemDecorator><DeleteForeverIcon /></ListItemDecorator>
-          Confirm Delete
-        </MenuItem>
-      )}
-      {onOpsMessageTruncate && (
-        <MenuItem onClick={joyKeepPopup(() => setArmedAction(action => action === 'truncate' ? null : 'truncate'))} disabled={props.isBottom}>
-          <ListItemDecorator>{armedAction === 'truncate' ? <CloseRoundedIcon /> : <VerticalAlignBottomIcon />}</ListItemDecorator>
-          {armedAction === 'truncate' ? 'Cancel Truncate' : <>Truncate <span style={{ opacity: 0.5 }}>after this</span></>}
-        </MenuItem>
-      )}
-      {onOpsMessageTruncate && armedAction === 'truncate' && (
-        <MenuItem color='danger' onClick={handleTruncateConfirmed} disabled={props.isBottom}>
-          <ListItemDecorator><VerticalAlignBottomIcon /></ListItemDecorator>
-          Confirm Truncate
-        </MenuItem>
-      )}
-
-      {!pending && <ListDivider />}
-      {/* User text: markdown or plain text, for this message only (not saved) */}
-      {!pending && onOpsMessageViewToggle && (
-        <MenuItem onClick={onOpsMessageViewToggle}>
-          <ListItemDecorator><TextFieldsIcon /></ListItemDecorator>
-          {props.isViewMarkdown ? 'View as text' : 'View as markdown'}
-        </MenuItem>
-      )}
-      {/* Aix Skip Message */}
-=======
         <MenuItem onClick={onMessageDelete}>
           <ListItemDecorator><DeleteOutlineIcon /></ListItemDecorator>
           Delete <span style={{ opacity: 0.5 }}>message</span>
@@ -335,7 +246,6 @@ export function ChatMessageMenu(props: {
 
       {/* Aix Skip Message */}
       {!pending && <ListDivider />}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       {!pending && onMessageUserFlagToggle && (
         <MenuItem onClick={() => onMessageUserFlagToggle(MESSAGE_FLAG_AIX_SKIP)}>
           <ListItemDecorator>{props.isUserMessageSkipped ? <VisibilityOffIcon sx={{ color: 'danger.plainColor' }} /> : <VisibilityOffIcon sx={{ color: 'neutral.plainDisabledColor' }} /> /*<VisibilityIcon />*/}</ListItemDecorator>

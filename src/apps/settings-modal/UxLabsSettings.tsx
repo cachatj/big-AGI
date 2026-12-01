@@ -21,61 +21,22 @@ import { useUIPreferencesStore } from '~/common/stores/store-ui';
 import { useUXLabsStore } from '~/common/stores/store-ux-labs';
 
 
-<<<<<<< HEAD
-const _adaptiveRenderingOptions: FormSelectOption<'auto' | 'on' | 'off' | 'debug'>[] = [
-  { value: 'auto', label: 'Auto', description: 'When heavy' },
-  { value: 'on', label: 'On', description: 'Always' },
-  { value: 'off', label: 'Off', description: 'Never' },
-  { value: 'debug', label: 'Auto (Debug)', description: 'Highlight' },
-];
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export function UxLabsSettings() {
 
   // external state
   const isMobile = useIsMobile();
   const {
-<<<<<<< HEAD
-=======
     labsHighPerformance, setLabsHighPerformance,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     labsLosslessImages, setLabsPreserveLosslessImages,
     labsAutoHideComposer, setLabsAutoHideComposer,
     labsShowShortcutBar, setLabsShowShortcutBar,
     labsComposerAttachmentsInline, setLabsComposerAttachmentsInline,
     labsSingleDollarLatex, setLabsSingleDollarLatex,
-<<<<<<< HEAD
-    labsUserMarkdown, setLabsUserMarkdown,
-    labsUngroupedFragments, setLabsUngroupedFragments,
-    labsAdaptiveRendering, setLabsAdaptiveRendering,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   } = useUXLabsStore();
   const [messageFullWidth, setMessageFullWidth] = useUIPreferencesStore(useShallow(state => [state.messageFullWidth, state.setMessageFullWidth]));
 
   return <>
 
-<<<<<<< HEAD
-    <FormSelectControl
-      title={<><SpeedIcon sx={{ fontSize: 'lg', mr: 0.5, mb: 0.25 }} />Adaptive Rendering</>}
-      tooltip='Keeps long replies smooth: the part still being written may show simpler formatting until the reply finishes.'
-      options={_adaptiveRenderingOptions}
-      value={labsAdaptiveRendering}
-      onChange={setLabsAdaptiveRendering}
-    />
-
-    <FormSwitchControl
-      title={<><PhImageSquare sx={{ fontSize: 'lg', mr: 0.5, mb: 0.25 }} />Lossless Images</>} description={labsLosslessImages ? 'Large storage use' : 'Compress'}
-      tooltipWarning={labsLosslessImages}
-      tooltip={<>
-        Preserves the original lossless PNG format for AI-generated images instead of compressing them to WebP/JPEG.
-        <hr />
-        WARNING: PNG images can be very large (e.g. 10-20MB each in high quality modes in Gemini Nano Banana models). This will use significantly more storage.
-      </>}
-      checked={labsLosslessImages} onChange={setLabsPreserveLosslessImages}
-=======
     <FormSwitchControl
       title={<><PhImageSquare sx={{ fontSize: 'lg', mr: 0.5, mb: 0.25 }} />Lossless Images</>} description={labsLosslessImages ? 'Large storage use' : 'Compress'}
       tooltipWarning={labsLosslessImages}
@@ -96,7 +57,6 @@ export function UxLabsSettings() {
         THIS MAY CAUSE HIGH CPU USAGE, BATTERY DRAIN, AND STUTTERING WITH FAST MODELS.
       </>}
       checked={labsHighPerformance} onChange={setLabsHighPerformance}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     {!isMobile && <FormSwitchControl
@@ -105,21 +65,6 @@ export function UxLabsSettings() {
     />}
 
     <FormSwitchControl
-<<<<<<< HEAD
-      title={<><TextFieldsIcon sx={{ fontSize: 'lg', mr: 0.5, mb: 0.25 }} />Markdown in User Messages</>} description={labsUserMarkdown ? 'Markdown' : 'Plain text'}
-      tooltip='Renders your messages as markdown, keeping your line breaks. Any message can switch between text and markdown from its menu.'
-      checked={labsUserMarkdown} onChange={setLabsUserMarkdown}
-    />
-
-    <FormSwitchControl
-      title={<><UnfoldMoreIcon sx={{ fontSize: 'lg', mr: 0.5, mb: 0.25 }} />Ungrouped fragments</>} description={labsUngroupedFragments ? 'Stored order' : 'Grouped'}
-      tooltip='Show every message fragment on its own, in stored order. Disables fusing, tool call pairing and citation hoisting.'
-      checked={labsUngroupedFragments} onChange={setLabsUngroupedFragments}
-    />
-
-    <FormSwitchControl
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       title={<><CodeIcon sx={{ fontSize: 'lg', mr: 0.5, mb: 0.25 }} />Dollar Inline LaTeX</>} description={labsSingleDollarLatex ? 'Enabled' : 'Disabled'}
       tooltipWarning={labsSingleDollarLatex}
       tooltip={<>

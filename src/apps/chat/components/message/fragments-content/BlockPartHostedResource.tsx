@@ -2,14 +2,6 @@ import * as React from 'react';
 import TimeAgo from 'react-timeago';
 import { useQuery } from '@tanstack/react-query';
 
-<<<<<<< HEAD
-import { Checkbox, IconButton, ListItemDecorator, MenuItem, Sheet, Typography } from '@mui/joy';
-import AttachFileRoundedIcon from '@mui/icons-material/AttachFileRounded';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-=======
 import { Box, Checkbox, CircularProgress, Dropdown, IconButton, ListDivider, ListItemDecorator, Menu, MenuButton, MenuItem, Sheet, Typography } from '@mui/joy';
 import AttachFileRoundedIcon from '@mui/icons-material/AttachFileRounded';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -18,15 +10,10 @@ import DownloadIcon from '@mui/icons-material/Download';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottom';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import type { AnthropicAccessSchema } from '~/modules/llms/server/anthropic/anthropic.access';
 import type { GeminiAccessSchema } from '~/modules/llms/server/gemini/gemini.access';
 import type { OpenAIAccessSchema } from '~/modules/llms/server/openai/openai.access';
-<<<<<<< HEAD
-import { extractYoutubeVideoIDFromURL } from '~/modules/youtube/youtube.utils';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { geminiFileDelete, geminiFileDownloadBlob, geminiFileErrorIsGone, geminiFileGetMetadata } from '~/modules/llms/vendors/gemini/geminiFiles.client';
 
 import type { ContentScaling } from '~/common/app.theme';
@@ -34,31 +21,16 @@ import { ConfirmationModal } from '~/common/components/modals/ConfirmationModal'
 import { GoodTooltip } from '~/common/components/GoodTooltip';
 import { apiAsync, apiQuery } from '~/common/util/trpc.client';
 import { convert_Base64_To_UInt8Array } from '~/common/util/blobUtils';
-<<<<<<< HEAD
-import { createHostedResourceContentFragment, createTextContentFragment, DMessageContentFragment, DMessageFragmentId, DMessageHostedResourcePart } from '~/common/stores/chat/chat.fragments';
-=======
 import { createTextContentFragment, DMessageContentFragment, DMessageFragmentId, DMessageHostedResourcePart } from '~/common/stores/chat/chat.fragments';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { copyBlobPromiseToClipboard, copyToClipboard } from '~/common/util/clipboardUtils';
 import { downloadBlob } from '~/common/util/downloadUtils';
 import { videoPlayObjectUrl } from '~/common/util/video/videoPlayManaged';
 import { humanReadableBytes } from '~/common/util/textUtils';
-<<<<<<< HEAD
-import { guessMimeTypeFromFilename, mimeTypeIsPlainText, mimeTypeIsSupportedImage } from '~/common/attachment-drafts/attachment.mimetypes';
-=======
 import { mimeTypeIsPlainText, mimeTypeIsSupportedImage, reverseLookupMimeType } from '~/common/attachment-drafts/attachment.mimetypes';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useAIPreferencesStore } from '~/common/stores/store-ai';
 import { useLlmServiceAccess } from '~/common/stores/llms/hooks/useLlmServiceAccess';
 import { useOverlayComponents } from '~/common/layout/overlays/useOverlayComponents';
 
-<<<<<<< HEAD
-import { useHostedLinkRegister } from '~/modules/blocks/markdown/HostedLinksContext';
-
-import { HostedFileChip, HostedFileChipBusy, HostedFileChipButton } from './HostedFileChip';
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 // -- react-query enrichers - stable select functions --
 
@@ -70,36 +42,6 @@ function _enrichMetadataWithMimeFlags<T extends { mime_type: string }>(meta: T) 
   };
 }
 
-<<<<<<< HEAD
-// The download routes pass the provider's content-type through, 'application/octet-stream' when absent. OpenAI's
-// container files endpoint sends no content-type at all (only a content-disposition with the filename), so a generic
-// header defers to the filename extension, while a specific header wins over it. Parameters ('; charset=utf-8') are
-// dropped: the lookup tables key on the bare type.
-function _resolveDownloadedMimeType(httpMimeType: string, filename: string): string {
-  const headerMimeType = httpMimeType.split(';')[0].trim().toLowerCase();
-  if (headerMimeType && headerMimeType !== 'application/octet-stream') return headerMimeType;
-  return guessMimeTypeFromFilename(filename) || 'application/octet-stream';
-}
-
-type TDownloadedFile = { base64Data: string; mimeType: string };
-
-function _base64ResponseToBlob({ base64Data, mimeType: httpMimeType }: TDownloadedFile, filename: string) {
-  const bytes = convert_Base64_To_UInt8Array(base64Data, 'hosted-resource-ant-file');
-  const mimeType = _resolveDownloadedMimeType(httpMimeType, filename);
-  return {
-    blob: new Blob([bytes], { type: mimeType }),
-    mimeType,
-    mimeIsText: mimeTypeIsPlainText(mimeType),
-    mimeIsImage: mimeTypeIsSupportedImage(mimeType),
-  };
-}
-
-
-// tRPC client error for an upstream 404: the provider no longer has the file (deleted, or its container expired)
-function _errorIsNotFound(error: unknown): boolean {
-  const data = (error as any)?.data;
-  return !!data && (data.httpStatus === 404 || data.aixFHttpStatus === 404);
-=======
 function _base64ResponseToBlob({ base64Data, mimeType }: { base64Data: string; mimeType: string }) {
   const bytes = convert_Base64_To_UInt8Array(base64Data, 'hosted-resource-ant-file');
   return {
@@ -118,7 +60,6 @@ function _filenameLooksTextual(filename: string): boolean {
   if (dot < 0) return false;
   const mimeType = reverseLookupMimeType(filename.slice(dot + 1).toLowerCase());
   return !!mimeType && mimeTypeIsPlainText(mimeType);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 
@@ -131,11 +72,7 @@ function AnthropicFileChip(props: {
 }) {
 
   // state
-<<<<<<< HEAD
-  const [busy, setBusy] = React.useState<HostedFileChipBusy>(false);
-=======
   const [busy, setBusy] = React.useState<false | 'download' | 'copy' | 'delete' | 'inline'>(false);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const [actionError, setActionError] = React.useState<string | null>(null);
   const { showPromisedOverlay } = useOverlayComponents();
 
@@ -148,25 +85,14 @@ function AnthropicFileChip(props: {
     staleTime: Infinity,
     select: _enrichMetadataWithMimeFlags,
   });
-<<<<<<< HEAD
-  const fileName = metadata?.filename || fileId;
-  const selectFileBlob = React.useCallback((response: TDownloadedFile) => _base64ResponseToBlob(response, fileName), [fileName]);
-  const { data: fileContent, refetch: refetchFileContent } = apiQuery.llmAnthropic.fileApiDownload.useQuery({ access, fileId }, {
-    enabled: false, // on-demand only
-    select: selectFileBlob,
-=======
   const { data: fileContent, refetch: refetchFileContent } = apiQuery.llmAnthropic.fileApiDownload.useQuery({ access, fileId }, {
     enabled: false, // on-demand only
     select: _base64ResponseToBlob,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   });
 
 
   // derive display info from typed metadata
-<<<<<<< HEAD
-=======
   const fileName = metadata?.filename || fileId;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const displayName = fileName.length > 40 ? fileName.slice(0, 20) + '...' + fileName.slice(-15) : fileName;
 
 
@@ -191,19 +117,10 @@ function AnthropicFileChip(props: {
     try {
       const data = fileContent || (await refetchFileContent({ cancelRefetch: false, throwOnError: true })).data;
       if (!data) return;
-<<<<<<< HEAD
-      if (data.mimeIsText)
-        copyToClipboard(await data.blob.text(), fileName);
-      else if (data.mimeIsImage)
-        await copyBlobPromiseToClipboard(data.mimeType, Promise.resolve(data.blob), fileName);
-      else
-        setActionError('Cannot copy this file type');
-=======
       if (data.httpMimeIsText)
         copyToClipboard(await data.blob.text(), fileName);
       else
         copyBlobPromiseToClipboard(data.httpMimeType, Promise.resolve(data.blob), fileName);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     } catch (error: any) {
       setActionError(error?.message || 'Copy failed');
     } finally {
@@ -211,10 +128,6 @@ function AnthropicFileChip(props: {
     }
   }, [fileContent, refetchFileContent, fileName]);
 
-<<<<<<< HEAD
-  const handleDelete = React.useCallback(async () => {
-    if (!onFragmentDelete) return;
-=======
   const handleDelete = React.useCallback(async (event: React.MouseEvent) => {
     if (!onFragmentDelete) return;
     if (!event.shiftKey && !await showPromisedOverlay('chat-message-delete-hosted-resource', { rejectWithValue: false }, ({ onResolve, onUserReject }) =>
@@ -224,7 +137,6 @@ function AnthropicFileChip(props: {
         positiveActionText='Delete'
       />,
     )) return;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     setBusy('delete');
     setActionError(null);
     try {
@@ -237,11 +149,7 @@ function AnthropicFileChip(props: {
     } finally {
       setBusy(false);
     }
-<<<<<<< HEAD
-  }, [access, fileId, onFragmentDelete]);
-=======
   }, [access, fileId, fileName, onFragmentDelete, showPromisedOverlay]);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   const handleInline = React.useCallback(async () => {
@@ -253,11 +161,7 @@ function AnthropicFileChip(props: {
       if (!data) return;
 
       // text: inline as fenced code block
-<<<<<<< HEAD
-      if (data.mimeIsText) {
-=======
       if (data.httpMimeIsText) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         const text = await data.blob.text();
 
         // fence with adaptive depth (extra backticks if content contains ```)
@@ -267,11 +171,7 @@ function AnthropicFileChip(props: {
         onFragmentReplace(createTextContentFragment(`${fence}${fileName}\n${text}\n${fence}\n`));
       }
         // image: get dimensions, store in DBlob, and create a Zync asset reference
-<<<<<<< HEAD
-        // else if (data.mimeIsImage) {
-=======
         // else if (data.httpMimeIsImage) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         //
         //   const { width, height } = await imageBlobGetDimensions(data.blob).catch(() => ({ width: 0, height: 0 }));
         //
@@ -287,11 +187,7 @@ function AnthropicFileChip(props: {
         //     'image',
         //     {
         //       pt: 'image_ref',
-<<<<<<< HEAD
-        //       dataRef: createDMessageDataRefDBlob(dblobAssetId, data.mimeType, data.blob.size),
-=======
         //       dataRef: createDMessageDataRefDBlob(dblobAssetId, data.httpMimeType, data.blob.size),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         //       ...(fileName ? { altText: fileName } : {}),
         //       ...(width ? { width } : {}),
         //       ...(height ? { height } : {}),
@@ -338,39 +234,6 @@ function AnthropicFileChip(props: {
   const canInline = !!onFragmentReplace && !!metadata?.mimeIsText; // for images, replace with ... && canCopy
 
   const isBusy = !!busy || metaLoading;
-<<<<<<< HEAD
-  const isFileGone = _errorIsNotFound(metaError);
-
-
-  return (
-    <HostedFileChip
-      title={metaLoading ? 'Loading...' : isFileGone ? `${fileId} - file no longer available` : displayName}
-      subtitle={metadata && <>{humanReadableBytes(metadata.size_bytes)} · <TimeAgo date={metadata.created_at} /> · {metadata.mime_type}</>}
-      error={actionError || (metaError && !isFileGone ? (metaError.message || 'Could not load file info') : null)}
-      busy={busy}
-      disabled={isBusy}
-      gone={isFileGone}
-      onCopy={canCopy ? handleCopy : undefined}
-      onDownload={handleDownload}
-      onInline={onFragmentReplace ? handleInline : undefined}
-      canInline={canInline}
-      menuExtras={!autoEmbedEnabled && (
-        // Auto-embed toggle - shared global preference
-        <MenuItem disabled={!canInline || isBusy} onClick={handleToggleAutoEmbed}>
-          <ListItemDecorator><Checkbox checked={autoEmbedEnabled} readOnly color='neutral' /></ListItemDecorator>
-          <div>
-            Always embed
-            <Typography level='body-xs' sx={{ opacity: 0.6 }}>
-              Change anytime in Settings
-            </Typography>
-          </div>
-        </MenuItem>
-      )}
-      onDelete={onFragmentDelete ? handleDelete : undefined}
-      deleteFrom='Anthropic'
-      onRemove={onFragmentDelete}
-    />
-=======
   const hasError = !!metaError || !!actionError;
   const isFileGone = !!metaError && typeof metaError === 'object' && 'data' in metaError && (metaError.data?.httpStatus === 404 || metaError.data?.aixFHttpStatus === 404);
 
@@ -474,7 +337,6 @@ function AnthropicFileChip(props: {
         </GoodTooltip>
       )}
     </Sheet>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   );
 }
 
@@ -488,32 +350,12 @@ function OpenAIContainerFileChip(props: {
 }) {
 
   // state
-<<<<<<< HEAD
-  const [busy, setBusy] = React.useState<HostedFileChipBusy>(false);
-  const [actionError, setActionError] = React.useState<string | null>(null);
-  const [fileGone, setFileGone] = React.useState(false); // learned from an action's 404: containers expire 20 minutes after their last use
-=======
   const [busy, setBusy] = React.useState<false | 'download' | 'copy' | 'inline'>(false);
   const [actionError, setActionError] = React.useState<string | null>(null);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // props
   const { access, containerId, fileId, filename, onFragmentDelete, onFragmentReplace } = props;
 
-<<<<<<< HEAD
-  // no metadata endpoint: the citation filename is the only pre-download signal, and it names the downloaded blob's type
-  const fileName = filename || fileId;
-  const fileMimeType = guessMimeTypeFromFilename(fileName);
-
-  // external state - download on-demand
-  const selectFileBlob = React.useCallback((response: TDownloadedFile) => _base64ResponseToBlob(response, fileName), [fileName]);
-  const { data: fileContent, refetch: refetchFileContent } = apiQuery.llmOpenAI.containerFileDownload.useQuery({ access, containerId, fileId }, {
-    enabled: false, // on-demand only
-    select: selectFileBlob,
-  });
-
-  // derive display info
-=======
   // external state - download on-demand (no metadata endpoint: filename comes from the citation annotation)
   const { data: fileContent, refetch: refetchFileContent } = apiQuery.llmOpenAI.containerFileDownload.useQuery({ access, containerId, fileId }, {
     enabled: false, // on-demand only
@@ -522,7 +364,6 @@ function OpenAIContainerFileChip(props: {
 
   // derive display info
   const fileName = filename || fileId;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const displayName = fileName.length > 40 ? fileName.slice(0, 20) + '...' + fileName.slice(-15) : fileName;
 
 
@@ -535,11 +376,7 @@ function OpenAIContainerFileChip(props: {
       const data = fileContent || (await refetchFileContent({ cancelRefetch: false, throwOnError: true })).data;
       data && downloadBlob(data.blob, fileName);
     } catch (error: any) {
-<<<<<<< HEAD
-      _errorIsNotFound(error) ? setFileGone(true) : setActionError(error?.message || 'Download failed');
-=======
       setActionError(error?.message || 'Download failed');
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     } finally {
       setBusy(false);
     }
@@ -551,23 +388,12 @@ function OpenAIContainerFileChip(props: {
     try {
       const data = fileContent || (await refetchFileContent({ cancelRefetch: false, throwOnError: true })).data;
       if (!data) return;
-<<<<<<< HEAD
-      if (data.mimeIsText)
-        copyToClipboard(await data.blob.text(), fileName);
-      else if (data.mimeIsImage)
-        await copyBlobPromiseToClipboard(data.mimeType, Promise.resolve(data.blob), fileName);
-      else
-        setActionError('Cannot copy this file type');
-    } catch (error: any) {
-      _errorIsNotFound(error) ? setFileGone(true) : setActionError(error?.message || 'Copy failed');
-=======
       if (data.httpMimeIsText)
         copyToClipboard(await data.blob.text(), fileName);
       else
         copyBlobPromiseToClipboard(data.httpMimeType, Promise.resolve(data.blob), fileName);
     } catch (error: any) {
       setActionError(error?.message || 'Copy failed');
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     } finally {
       setBusy(false);
     }
@@ -581,11 +407,7 @@ function OpenAIContainerFileChip(props: {
       const data = fileContent || (await refetchFileContent({ cancelRefetch: false, throwOnError: true })).data;
       if (!data) return;
       // backstop the extension gate with the real downloaded content-type
-<<<<<<< HEAD
-      if (!data.mimeIsText) {
-=======
       if (!data.httpMimeIsText) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         setActionError('Cannot embed this file type');
         return;
       }
@@ -595,63 +417,13 @@ function OpenAIContainerFileChip(props: {
       while (text.includes(fence) && fence.length < 10) fence += '`';
       onFragmentReplace(createTextContentFragment(`${fence}${fileName}\n${text}\n${fence}\n`));
     } catch (error: any) {
-<<<<<<< HEAD
-      _errorIsNotFound(error) ? setFileGone(true) : setActionError(error?.message || 'Embed failed');
-=======
       setActionError(error?.message || 'Embed failed');
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     } finally {
       setBusy(false);
     }
   }, [fileContent, refetchFileContent, fileName, onFragmentReplace]);
 
 
-<<<<<<< HEAD
-  const handleDelete = React.useCallback(async () => {
-    if (!onFragmentDelete) return;
-    setBusy('delete');
-    setActionError(null);
-    try {
-      // remote deletion (the route reports an expired container as already gone, which is the same outcome)
-      await apiAsync.llmOpenAI.containerFileDelete.mutate({ access, containerId, fileId });
-      // fragment removal
-      onFragmentDelete();
-    } catch (error: any) {
-      setActionError(error?.message || 'Delete failed');
-    } finally {
-      setBusy(false);
-    }
-  }, [access, containerId, fileId, onFragmentDelete]);
-
-
-  // let the message's 'sandbox:/mnt/data/<filename>' links trigger this download, while the file is known by name and alive
-  const registerHostedLink = useHostedLinkRegister();
-  React.useEffect(() => {
-    if (!registerHostedLink || !filename || fileGone) return;
-    return registerHostedLink(filename, handleDownload);
-  }, [fileGone, filename, handleDownload, registerHostedLink]);
-
-
-  const isBusy = !!busy;
-  const canCopy = !!fileMimeType && (mimeTypeIsPlainText(fileMimeType) || mimeTypeIsSupportedImage(fileMimeType));
-  const canInline = !!onFragmentReplace && !!fileMimeType && mimeTypeIsPlainText(fileMimeType);
-
-  return (
-    <HostedFileChip
-      title={fileGone ? <>{displayName} <span style={{ color: 'var(--joy-palette-warning-plainColor)' }}>- container expired</span></> : displayName}
-      tooltip='OpenAI container file'
-      error={actionError}
-      busy={busy}
-      gone={fileGone}
-      onCopy={canCopy ? handleCopy : undefined}
-      onDownload={handleDownload}
-      onInline={onFragmentReplace ? handleInline : undefined}
-      canInline={canInline}
-      onDelete={onFragmentDelete ? handleDelete : undefined}
-      deleteFrom='OpenAI'
-      onRemove={onFragmentDelete}
-    />
-=======
   const isBusy = !!busy;
   const hasError = !!actionError;
   const canInline = !!onFragmentReplace && _filenameLooksTextual(fileName);
@@ -709,7 +481,6 @@ function OpenAIContainerFileChip(props: {
         </GoodTooltip>
       )}
     </Sheet>
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   );
 }
 
@@ -723,14 +494,9 @@ function GeminiFileChip(props: {
 }) {
 
   // state
-<<<<<<< HEAD
-  const [busy, setBusy] = React.useState<HostedFileChipBusy>(false);
-  const [actionError, setActionError] = React.useState<string | null>(null);
-=======
   const [busy, setBusy] = React.useState<false | 'download' | 'play' | 'delete'>(false);
   const [actionError, setActionError] = React.useState<string | null>(null);
   const { showPromisedOverlay } = useOverlayComponents();
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // props
   const { access, fileName, mimeType, isVideo, onFragmentDelete } = props;
@@ -755,10 +521,7 @@ function GeminiFileChip(props: {
   const isFileGone = geminiFileErrorIsGone(metaError);
   const isProcessing = metadata?.state === 'PROCESSING';
   const isBusy = !!busy || metaLoading;
-<<<<<<< HEAD
-=======
   const hasError = !!actionError || (!!metaError && !isFileGone);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // handlers
@@ -792,10 +555,6 @@ function GeminiFileChip(props: {
     }
   }, [getBlob]);
 
-<<<<<<< HEAD
-  const handleDelete = React.useCallback(() => {
-    if (!onFragmentDelete) return;
-=======
   const handleDelete = React.useCallback(async (event: React.MouseEvent) => {
     if (!onFragmentDelete) return;
     // confirm (shift-click to skip) - deletes the video from Google now; it would otherwise auto-expire in ~48h
@@ -806,80 +565,10 @@ function GeminiFileChip(props: {
         positiveActionText='Delete'
       />,
     )) return;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     setBusy('delete');
     // best-effort remote delete (CSF-aware; a 404 just means it already expired), then drop the fragment
     geminiFileDelete(access, fileName).catch(console.error);
     onFragmentDelete();
-<<<<<<< HEAD
-  }, [access, fileName, onFragmentDelete]);
-
-
-  return (
-    <HostedFileChip
-      title={metaLoading ? 'Loading...' : isFileGone ? 'Video no longer available (expired)' : displayName}
-      subtitle={metadata && !isFileGone && <>
-        {humanReadableBytes(metadata.sizeBytes)}
-        {metadata.expirationTime && <> · expires <TimeAgo date={metadata.expirationTime} /></>}
-        {isProcessing && ' · processing…'}
-      </>}
-      error={actionError || (metaError && !isFileGone ? 'Could not load file info' : null)}
-      busy={busy}
-      disabled={isBusy}
-      gone={isFileGone}
-      leading={isVideo && <HostedFileChipButton title='Play' icon={<PlayArrowRoundedIcon sx={{ fontSize: 'lg' }} />} busy={busy === 'play'} disabled={isBusy} onClick={handlePlay} />}
-      onDownload={handleDownload}
-      onDelete={onFragmentDelete ? handleDelete : undefined}
-      deleteFrom='Google'
-      onRemove={onFragmentDelete}
-    />
-  );
-}
-
-
-/** URL-referenced video (user-added, e.g. YouTube): provider-fetched, so no credentials or download - a link-out card. */
-function UrlVideoChip(props: {
-  url: string,
-  muted: boolean,
-  onToggleMuted?: () => void,
-  onFragmentDelete?: () => void,
-}) {
-  const { muted } = props;
-  const youTubeVideoId = extractYoutubeVideoIDFromURL(props.url);
-  return (
-    <Sheet variant='outlined' sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 1, py: 0.5, borderRadius: 'sm', maxWidth: '100%' }}>
-
-      {youTubeVideoId ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={`https://i.ytimg.com/vi/${youTubeVideoId}/default.jpg`} alt='Video' style={{ width: 60, height: 45, objectFit: 'cover', borderRadius: 4, flexShrink: 0, ...(muted && { opacity: 0.4, filter: 'grayscale(1)' }) }} />
-      ) : (
-        <PlayArrowRoundedIcon sx={{ fontSize: 'xl2', color: 'primary.solidBg', ...(muted && { opacity: 0.4 }) }} />
-      )}
-
-      <GoodTooltip title={(muted ? 'Video muted' : 'Video shared with the AI') + ' - open in a new tab'}>
-        <Typography
-          level='body-sm' component='a' href={props.url} target='_blank' rel='noopener noreferrer'
-          sx={{ minWidth: 0, textDecoration: 'none', ...(muted && { opacity: 0.5 }), '&:hover': { textDecoration: 'underline' } }}
-        >
-          {props.url.replace(/^https?:\/\/(www\.)?/, '')}
-        </Typography>
-      </GoodTooltip>
-
-      {!!props.onToggleMuted && (
-        <GoodTooltip title={muted ? 'Muted: not sent to the AI - click to unmute' : 'Sent with every message - click to mute'}>
-          <IconButton size='sm' variant={muted ? 'solid' : 'plain'} color={muted ? 'warning' : undefined} onClick={props.onToggleMuted}>
-            {muted ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
-          </IconButton>
-        </GoodTooltip>
-      )}
-
-      {!!props.onFragmentDelete && (
-        <IconButton size='sm' onClick={props.onFragmentDelete}>
-          <DeleteOutlineIcon />
-        </IconButton>
-      )}
-
-=======
   }, [access, fileName, onFragmentDelete, showPromisedOverlay]);
 
 
@@ -944,7 +633,6 @@ function UrlVideoChip(props: {
           </IconButton>
         </GoodTooltip>
       )}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     </Sheet>
   );
 }
@@ -967,19 +655,11 @@ export function BlockPartHostedResource(props: {
   fragmentId: DMessageFragmentId,
   messageGeneratorLlmId?: string | null,
   contentScaling: ContentScaling,
-<<<<<<< HEAD
-  isEditingMessage?: boolean,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   onFragmentDelete?: (fragmentId: DMessageFragmentId) => void,
   onFragmentReplace?: (fragmentId: DMessageFragmentId, newFragment: DMessageContentFragment) => void,
 }) {
 
-<<<<<<< HEAD
-  const { muted, resource } = props.hostedResourcePart;
-=======
   const { resource } = props.hostedResourcePart;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const { fragmentId, onFragmentDelete, onFragmentReplace } = props;
 
   const handleFragmentDelete = React.useCallback(() => {
@@ -990,34 +670,11 @@ export function BlockPartHostedResource(props: {
     onFragmentReplace?.(fragmentId, newFragment);
   }, [fragmentId, onFragmentReplace]);
 
-<<<<<<< HEAD
-  const handleToggleMuted = React.useCallback(() => {
-    // same-fId replace: identical content, flipped muted state - keeps the fragment identity stable
-    onFragmentReplace?.(fragmentId, { ...createHostedResourceContentFragment(resource, !muted), fId: fragmentId });
-  }, [fragmentId, muted, onFragmentReplace, resource]);
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // reactive service + access resolution (hooks must run unconditionally - gated by the resolved 'via')
   const antAccess = useLlmServiceAccess(resource.via === 'anthropic' ? props.messageGeneratorLlmId : undefined, 'anthropic');
   const oaiAccess = useLlmServiceAccess(resource.via === 'openai-container' ? props.messageGeneratorLlmId : undefined, 'openai');
   const gemAccess = useLlmServiceAccess(resource.via === 'gemini-file' ? props.messageGeneratorLlmId : undefined, 'googleai');
 
-<<<<<<< HEAD
-  // URL-referenced media: public URL, no credentials involved
-  if (resource.via === 'url')
-    return (
-      <UrlVideoChip
-        url={resource.url}
-        muted={!!muted}
-        onToggleMuted={onFragmentReplace ? handleToggleMuted : undefined}
-        // mute is the quick control; delete only while editing the message
-        onFragmentDelete={(onFragmentDelete && props.isEditingMessage) ? handleFragmentDelete : undefined}
-      />
-    );
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   if (resource.via === 'anthropic' && antAccess)
     return (
       <AnthropicFileChip

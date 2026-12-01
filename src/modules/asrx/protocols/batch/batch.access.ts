@@ -12,11 +12,7 @@
  */
 
 
-<<<<<<< HEAD
-export type ASRxAccess = ASRxAccess_Deepgram | ASRxAccess_Gemini | ASRxAccess_OpenAI;
-=======
 export type ASRxAccess = ASRxAccess_Deepgram | ASRxAccess_OpenAI;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 export interface ASRxAccess_Deepgram {
   dialect: 'deepgram';
@@ -24,15 +20,6 @@ export interface ASRxAccess_Deepgram {
   apiHost?: string;   // defaults to api.deepgram.com
 }
 
-<<<<<<< HEAD
-export interface ASRxAccess_Gemini {
-  dialect: 'gemini';
-  apiKey?: string;    // required (geminiAccess throws when empty); comma-separated multi-key supported, one pinned per run
-  apiHost?: string;   // defaults to generativelanguage.googleapis.com (inside geminiAccess)
-}
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export interface ASRxAccess_OpenAI {
   dialect: 'openai';
   apiKey?: string;    // required for hosted openai.com; optional for compat proxies

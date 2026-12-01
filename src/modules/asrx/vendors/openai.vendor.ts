@@ -40,11 +40,7 @@ export const ASRxVendorOpenAI: IASRxVendor<'openai'> = {
 
   getDefaultProfile: () => ({
     dialect: 'openai',
-<<<<<<< HEAD
-    // no asrModel: Auto
-=======
     asrModel: ASRX_DEFAULTS.OPENAI_MODEL,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // language: undefined -> auto-detect
   }),
 };

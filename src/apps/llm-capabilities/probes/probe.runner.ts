@@ -2,10 +2,6 @@ import type { AixAPIChatGenerate_Request } from '~/modules/aix/server/api/aix.wi
 import type { DLLMId } from '~/common/stores/llms/llms.types';
 import { aixCGR_FromSimpleText, aixCGR_SystemMessageText } from '~/modules/aix/client/aix.client.chatGenerateRequest';
 import { aixChatGenerateContent_DMessage_orThrow, aixCreateChatGenerateContext } from '~/modules/aix/client/aix.client';
-<<<<<<< HEAD
-import { abortSignalReason } from '~/common/util/abortUtils';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import { classifyOutcome, inspectFragments, sample } from './probe.inspector';
 import type { ProbeOutcome, ProbeResult, ProbeScenario } from './probe.types';
@@ -40,36 +36,6 @@ function _metricsFields(...ms: _Metrics[]) {
 
 
 /**
-<<<<<<< HEAD
- * A signal that aborts when `parent` aborts (with the parent's reason) or after `timeoutMs` (with
- * `timeoutReason`), whichever comes first: AbortSignal.any + AbortSignal.timeout, which are below the
- * browser floor. Call `dispose()` once the work is over, to release the timer and the parent listener;
- * disposing does not abort. Would be in abortUtils if used more than once.
- */
-function createAbortSignalWithTimeout(parent: AbortSignal | undefined, timeoutMs: number, timeoutReason: unknown): { signal: AbortSignal; dispose: () => void } {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(timeoutReason), timeoutMs);
-  const onParentAbort = () => {
-    clearTimeout(timer);
-    controller.abort(parent && abortSignalReason(parent));
-  };
-  if (parent?.aborted)
-    onParentAbort();
-  else
-    parent?.addEventListener('abort', onParentAbort, { once: true });
-  return {
-    signal: controller.signal,
-    dispose: () => {
-      clearTimeout(timer);
-      parent?.removeEventListener('abort', onParentAbort);
-    },
-  };
-}
-
-
-/**
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * Run a single probe against a single model.
  * - non-streaming (deterministic, simpler to classify)
  * - per-probe AbortController with timeout
@@ -91,9 +57,6 @@ export async function runProbe(
   };
 
   // per-probe abort: either outer signal or timeout aborts the inner call
-<<<<<<< HEAD
-  const { signal: probeSignal, dispose: disposeProbeSignal } = createAbortSignalWithTimeout(outerSignal, timeoutMs, 'timeout');
-=======
   const controller = new AbortController();
   const timerId = setTimeout(() => controller.abort('timeout'), timeoutMs);
   const onOuterAbort = () => controller.abort('outer-abort');
@@ -101,7 +64,6 @@ export async function runProbe(
     if (outerSignal.aborted) controller.abort('outer-abort');
     else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
   }
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   try {
     const aixChatGenerate: AixAPIChatGenerate_Request = {
@@ -115,11 +77,7 @@ export async function runProbe(
       aixChatGenerate,
       aixCreateChatGenerateContext('_DEV_', `llm_cap_probe_${scenario.id}`),
       false /* non-streaming */,
-<<<<<<< HEAD
-      { abortSignal: probeSignal },
-=======
       { abortSignal: controller.signal },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     );
 
     const m1 = generator.metrics as _Metrics;
@@ -131,11 +89,7 @@ export async function runProbe(
         durationMs: Date.now() - ts0,
         outcome: 'aborted',
         emittedSequence: inspected.emittedSequence,
-<<<<<<< HEAD
-        errorMessage: probeSignal.reason === 'timeout' ? `timed out after ${timeoutMs}ms` : 'aborted',
-=======
         errorMessage: controller.signal.reason === 'timeout' ? `timed out after ${timeoutMs}ms` : 'aborted',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         ..._metricsFields(m1),
       };
     }
@@ -192,11 +146,7 @@ export async function runProbe(
       turn2Request,
       aixCreateChatGenerateContext('_DEV_', `llm_cap_probe_${scenario.id}_t2`),
       false,
-<<<<<<< HEAD
-      { abortSignal: probeSignal },
-=======
       { abortSignal: controller.signal },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     );
 
     const m2 = turn2.generator.metrics as _Metrics;
@@ -207,11 +157,7 @@ export async function runProbe(
     let errorMessage: string | undefined;
     if (turn2.outcome === 'aborted') {
       t2Outcome = 'aborted';
-<<<<<<< HEAD
-      errorMessage = probeSignal.reason === 'timeout' ? `turn 2 timed out after ${timeoutMs}ms` : 'aborted';
-=======
       errorMessage = controller.signal.reason === 'timeout' ? `turn 2 timed out after ${timeoutMs}ms` : 'aborted';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     } else if (t2Inspected.firstFunctionCall) {
       t2Outcome = 'roundtrip_loop';
       errorMessage = `turn 2 re-emitted fn call: ${t2Inspected.firstFunctionCall.name}`;
@@ -248,21 +194,13 @@ export async function runProbe(
     // Pre-LL errors (missing service/access/model, assembly errors) surface as thrown exceptions here.
     const message = error?.message || String(error) || 'unknown error';
     // if we or the outer signal were aborted, classify as aborted rather than error
-<<<<<<< HEAD
-    if (probeSignal.aborted || outerSignal?.aborted) {
-=======
     if (controller.signal.aborted || outerSignal?.aborted) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       return {
         ...base,
         durationMs: Date.now() - ts0,
         outcome: 'aborted',
         emittedSequence: [],
-<<<<<<< HEAD
-        errorMessage: probeSignal.reason === 'timeout' ? `timed out after ${timeoutMs}ms` : message,
-=======
         errorMessage: controller.signal.reason === 'timeout' ? `timed out after ${timeoutMs}ms` : message,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       };
     }
     // heuristic: classify "not found" / "no vendor" / "no access" as not_configured
@@ -275,12 +213,8 @@ export async function runProbe(
       errorMessage: message,
     };
   } finally {
-<<<<<<< HEAD
-    disposeProbeSignal();
-=======
     clearTimeout(timerId);
     if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 }
 

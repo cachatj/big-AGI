@@ -7,11 +7,7 @@ import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
 
 import type { DLLMMaxOutputTokens } from '~/common/stores/llms/llms.types';
-<<<<<<< HEAD
-import { DModelParameterId, DModelParameterRegistry, DModelParameterSpec, DModelParameterSpecAny, DModelParameterValue, DModelParameterValues, getAllModelParameterValues, LLMImplicitParametersRuntimeFallback } from '~/common/stores/llms/llms.parameters';
-=======
 import { DModelParameterId, DModelParameterRegistry, DModelParameterSpec, DModelParameterSpecAny, DModelParameterValues, getAllModelParameterValues, LLMImplicitParametersRuntimeFallback } from '~/common/stores/llms/llms.parameters';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { FormSelectControl } from '~/common/components/forms/FormSelectControl';
 import { FormSliderControl } from '~/common/components/forms/FormSliderControl';
 import { FormSwitchControl } from '~/common/components/forms/FormSwitchControl';
@@ -64,23 +60,7 @@ const _miscEffortOptions = [
   { value: _UNSPECIFIED, label: 'Default', description: 'Model Default' } as const,
 ] as const;
 
-<<<<<<< HEAD
-/** Registry values of K absent from an options table - `never` when the table lists them all */
-type _OptionsMissingValues<K extends DModelParameterId, T extends { value: string }> = Exclude<DModelParameterValue<K>, T['value']>;
-
-/**
- * Narrows an options table to the values the model allows (its `enumValues`, else the registry's).
- * Filtering only removes, so every table must list every registry value - typechecked per call site: a value
- * added to the registry fails the build at every picker that lacks it, instead of silently never showing (#1228).
- */
-export function llmParametersFilterEffortOptions<K extends DModelParameterId, T extends { value: string, label: string }>(
-  options: readonly T[] & ([_OptionsMissingValues<K, T>] extends [never] ? unknown : { missingRegistryValues: _OptionsMissingValues<K, T> }),
-  spec: DModelParameterSpecAny | undefined,
-  registryKey: K,
-): T[] | null {
-=======
 export function llmParametersFilterEffortOptions<T extends { value: string, label: string }>(options: readonly T[], spec: DModelParameterSpecAny | undefined, registryKey: keyof typeof DModelParameterRegistry): T[] | null {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   if (!spec) return null;
   const registry = DModelParameterRegistry[registryKey];
   const allowedSet = new Set((spec.enumValues as readonly string[] | undefined) ?? ('values' in registry ? registry.values : []));
@@ -95,26 +75,9 @@ export function llmParametersFilterEffortOptions<T extends { value: string, labe
 
 const _oaiReasoningModeOptions = [
   { value: 'pro', label: 'Pro', description: 'Additional model work for the hardest problems' } as const,
-<<<<<<< HEAD
-  { value: _UNSPECIFIED, label: 'Default', description: 'Standard reasoning (mode omitted)' } as const,
-] as const;
-// 'standard' equals the omitted default and is no longer pickable; kept only so an already-stored value still renders
-const _oaiReasoningModeLegacyOptions = [
-  ..._oaiReasoningModeOptions,
-  { value: 'standard', label: 'Standard', description: 'Regular reasoning' } as const,
-] as const;
-
-const _oaiServiceTierOptions = [
-  { value: _UNSPECIFIED, label: 'Standard', description: 'Standard processing' } as const,
-  { value: 'flex', label: 'Flex', description: 'Slower, half price' } as const,
-  { value: 'fast', label: 'Fast', description: 'Up to 2.5x faster, 2x price' } as const,
-  { value: 'ultrafast', label: 'Ultrafast', description: 'Up to 6x faster, 6x price' } as const,
-] as const;
-=======
   { value: 'standard', label: 'Standard', description: 'Regular reasoning' } as const,
   { value: _UNSPECIFIED, label: 'Default', description: 'Default (Standard)' } as const,
 ] as const;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 const _verbosityOptions = [
   { value: 'high', label: 'Detailed', description: 'Thorough responses, great for audits' } as const,
@@ -180,14 +143,6 @@ const _geminiGoogleSearchOptions = [
   { value: _UNSPECIFIED, label: 'Off', description: 'Default (disabled)' },
 ] as const;
 
-<<<<<<< HEAD
-const _geminiUrlContextOptions = [
-  { value: 'auto', label: 'On', description: 'Read content from URLs' },
-  { value: _UNSPECIFIED, label: 'Off', description: 'Disabled (default)' },
-] as const;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const _geminiAgentVizOptions = [
   { value: _UNSPECIFIED, label: 'Auto', description: 'Default - agent may include charts/images' },
   { value: 'off', label: 'Off', description: 'Text only (better when merging multiple reports)' },
@@ -284,11 +239,7 @@ export function LLMParametersEditor(props: {
 
 
   // enum options: one memo for all vendors, filtered to each model's allowed values (via parameterSpec.enumValues)
-<<<<<<< HEAD
-  const { antEffortOptions, gemEffortOptions, gemAspectRatioOptions, gemImageSizeOptions, oaiEffortOptions, miscEffortOptions, oaiServiceTierOptions, oaiWebSearchOptions } = React.useMemo(() => {
-=======
   const { antEffortOptions, gemEffortOptions, oaiEffortOptions, miscEffortOptions, oaiWebSearchOptions } = React.useMemo(() => {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // web search: filter to the model's allowed levels; when restricted to a single level (e.g. Sakana's
     // bare on/off web_search), relabel that lone level as a plain "On" (the "Off" entry is kept as-is).
     const ws = llmParametersFilterEffortOptions(_webSearchContextOptions, modelParamSpec['llmVndOaiWebSearchContext'], 'llmVndOaiWebSearchContext');
@@ -296,16 +247,8 @@ export function LLMParametersEditor(props: {
     return {
       antEffortOptions: llmParametersFilterEffortOptions(_antEffortOptions, modelParamSpec['llmVndAntEffort'], 'llmVndAntEffort'),
       gemEffortOptions: llmParametersFilterEffortOptions(_gemEffortOptions, modelParamSpec['llmVndGemEffort'], 'llmVndGemEffort'),
-<<<<<<< HEAD
-      gemAspectRatioOptions: llmParametersFilterEffortOptions(_geminiAspectRatioOptions, modelParamSpec['llmVndGeminiAspectRatio'], 'llmVndGeminiAspectRatio'),
-      gemImageSizeOptions: llmParametersFilterEffortOptions(_geminiImageSizeOptions, modelParamSpec['llmVndGeminiImageSize'], 'llmVndGeminiImageSize'),
       oaiEffortOptions: llmParametersFilterEffortOptions(_oaiEffortOptions, modelParamSpec['llmVndOaiEffort'], 'llmVndOaiEffort'),
       miscEffortOptions: llmParametersFilterEffortOptions(_miscEffortOptions, modelParamSpec['llmVndMiscEffort'], 'llmVndMiscEffort'),
-      oaiServiceTierOptions: llmParametersFilterEffortOptions(_oaiServiceTierOptions, modelParamSpec['llmVndOaiServiceTier'], 'llmVndOaiServiceTier'),
-=======
-      oaiEffortOptions: llmParametersFilterEffortOptions(_oaiEffortOptions, modelParamSpec['llmVndOaiEffort'], 'llmVndOaiEffort'),
-      miscEffortOptions: llmParametersFilterEffortOptions(_miscEffortOptions, modelParamSpec['llmVndMiscEffort'], 'llmVndMiscEffort'),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       oaiWebSearchOptions: ws?.map(o => (wsOnOff && o.value !== _UNSPECIFIED) ? { ...o, label: 'On' } : o) ?? null,
     };
   }, [modelParamSpec]);
@@ -336,10 +279,6 @@ export function LLMParametersEditor(props: {
     llmVndGeminiImageSize,
     llmVndGeminiMediaResolution,
     llmVndGeminiThinkingBudget,
-<<<<<<< HEAD
-    llmVndGeminiUrlContext,
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     llmVndMiscEffort,
     // llmVndMoonshotWebSearch,
     llmVndOaiEffort,
@@ -398,10 +337,6 @@ export function LLMParametersEditor(props: {
   const antThinkingEnabled = _antThinkingDefined && !!llmVndAntThinkingBudget; // both mullish mean "off"
   const antThinkingEnabled_Adaptive = antThinkingEnabled && llmVndAntThinkingBudget === -1;
   const antThinkingShown = _antThinkingDefined && !modelParamSpec['llmVndAntThinkingBudget']?.hidden;
-<<<<<<< HEAD
-  const antThinkingAdaptiveOnly = modelParamSpec['llmVndAntThinkingBudget']?.initialValue === -1; // 4.6+ adaptive sentinel: a Thinking switch, not a budget slider
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const antInfSpeedTier = modelParamSpec['llmVndAntInfSpeed']?.enumValues?.[0];
   const antInfSpeedMult = antInfSpeedTier && DModelParameterRegistry['llmVndAntInfSpeed'].enumPriceMultiplier?.[antInfSpeedTier];
 
@@ -472,27 +407,8 @@ export function LLMParametersEditor(props: {
     )}
 
 
-<<<<<<< HEAD
-    {/* pre-Effort: Anthropic [thinking switch (adaptive-only models, e.g. Opus 5, Sonnet 5.5) | thinking budget, effort, ...] */}
-    {antThinkingShown && antThinkingAdaptiveOnly ? (
-      <FormSwitchControl
-        title='Thinking'
-        description={antThinkingEnabled ? 'Adaptive (model decides)' : 'Off'}
-        tooltip='Adaptive: the model decides when and how much to reason. Off: no up-front reasoning, faster first token, effort capped at High.'
-        checked={antThinkingEnabled}
-        onChange={on => {
-          if (on) onRemoveParameter('llmVndAntThinkingBudget'); // back to the model's initial value (-1, adaptive)
-          else {
-            onChangeParameter({ llmVndAntThinkingBudget: null });
-            if (llmVndAntEffort === 'xhigh' || llmVndAntEffort === 'max') onRemoveParameter('llmVndAntEffort'); // not legal with thinking off
-          }
-        }}
-      />
-    ) : antThinkingShown && (
-=======
     {/* pre-Effort: Anthropic [thinking budget, effort, ...] */}
     {antThinkingShown && (
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       <FormSliderControl
         title={antThinkingEnabled ? 'Thinking Budget' : 'Disabled'} ariaLabel='Anthropic Extended Thinking Token Budget'
         description='Tokens'
@@ -523,21 +439,13 @@ export function LLMParametersEditor(props: {
     {showParam('llmVndAntEffort') && antEffortOptions && (
       <FormSelectControl
         title='Effort'
-<<<<<<< HEAD
-        tooltip='Controls thinking depth. Max = deepest reasoning with no constraints. Works alongside thinking budget.'
-=======
         tooltip='Controls thinking depth. Max = deepest reasoning with no constraints, High = default. Works alongside thinking budget.'
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         value={llmVndAntEffort ?? _UNSPECIFIED}
         onChange={(value) => {
           if (value === _UNSPECIFIED || !value) onRemoveParameter('llmVndAntEffort');
           else onChangeParameter({ llmVndAntEffort: value });
         }}
-<<<<<<< HEAD
-        options={antThinkingAdaptiveOnly && !antThinkingEnabled ? antEffortOptions.filter(o => o.value !== 'xhigh' && o.value !== 'max') : antEffortOptions} // xhigh/max need thinking on
-=======
         options={antEffortOptions}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       />
     )}
     {/* Gemini Thinking Level */}
@@ -576,24 +484,7 @@ export function LLMParametersEditor(props: {
           if (value === _UNSPECIFIED || !value) onRemoveParameter('llmVndOaiReasoningMode');
           else onChangeParameter({ llmVndOaiReasoningMode: value });
         }}
-<<<<<<< HEAD
-        options={llmVndOaiReasoningMode === 'standard' ? _oaiReasoningModeLegacyOptions : _oaiReasoningModeOptions}
-      />
-    )}
-    {/* OpenAI Service Tier */}
-    {showParam('llmVndOaiServiceTier') && oaiServiceTierOptions && (
-      <FormSelectControl
-        title='Service Tier'
-        tooltip='Flex: slower at half price. Fast: faster at 2x price. Ultrafast: fastest at 6x price. A downgraded request bills at standard rates.'
-        value={llmVndOaiServiceTier ?? _UNSPECIFIED}
-        onChange={(value) => {
-          if (value === _UNSPECIFIED || !value) onRemoveParameter('llmVndOaiServiceTier');
-          else onChangeParameter({ llmVndOaiServiceTier: value });
-        }}
-        options={oaiServiceTierOptions}
-=======
         options={_oaiReasoningModeOptions}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       />
     )}
     {/* Moonshot/Z.ai Thinking */}
@@ -801,11 +692,7 @@ export function LLMParametersEditor(props: {
     {/*  />*/}
     {/*)}*/}
 
-<<<<<<< HEAD
-    {showParam('llmVndGeminiImageSize') && gemImageSizeOptions && (
-=======
     {showParam('llmVndGeminiImageSize') && (
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       <FormSelectControl
         title='Image Size'
         tooltip='Controls the resolution of generated images'
@@ -814,19 +701,11 @@ export function LLMParametersEditor(props: {
           if (value === _UNSPECIFIED || !value) onRemoveParameter('llmVndGeminiImageSize');
           else onChangeParameter({ llmVndGeminiImageSize: value });
         }}
-<<<<<<< HEAD
-        options={gemImageSizeOptions}
-      />
-    )}
-
-    {showParam('llmVndGeminiAspectRatio') && gemAspectRatioOptions && (
-=======
         options={_geminiImageSizeOptions}
       />
     )}
 
     {showParam('llmVndGeminiAspectRatio') && (
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       <FormSelectControl
         title='Aspect Ratio'
         tooltip='Controls the aspect ratio of generated images'
@@ -835,11 +714,7 @@ export function LLMParametersEditor(props: {
           if (value === _UNSPECIFIED || !value) onRemoveParameter('llmVndGeminiAspectRatio');
           else onChangeParameter({ llmVndGeminiAspectRatio: value });
         }}
-<<<<<<< HEAD
-        options={gemAspectRatioOptions}
-=======
         options={_geminiAspectRatioOptions}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       />
     )}
 
@@ -857,22 +732,6 @@ export function LLMParametersEditor(props: {
       />
     )}
 
-<<<<<<< HEAD
-    {showParam('llmVndGeminiUrlContext') && (
-      <FormSelectControl
-        title='URL Context'
-        tooltip='Read content from URLs independently of Google Search'
-        value={llmVndGeminiUrlContext ?? _UNSPECIFIED}
-        onChange={(value) => {
-          if (value === _UNSPECIFIED || !value) onRemoveParameter('llmVndGeminiUrlContext');
-          else onChangeParameter({ llmVndGeminiUrlContext: value });
-        }}
-        options={_geminiUrlContextOptions}
-      />
-    )}
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     {showParam('llmVndGeminiCodeExecution') && (
       <FormSelectControl
         title='Code Sandbox'
@@ -1040,8 +899,6 @@ export function LLMParametersEditor(props: {
 
 
     {showParam('llmVndPerplexitySearchMode') && (
-<<<<<<< HEAD
-=======
       <FormSelectControl
         title='Search Mode'
         tooltip='Type of sources to prioritize in search results'
@@ -1073,7 +930,6 @@ export function LLMParametersEditor(props: {
 
 
     {showParam('llmVndOrtWebSearch') && (
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       <FormSelectControl
         title='Search Mode'
         tooltip='Type of sources to prioritize in search results'

@@ -17,10 +17,6 @@ import type { AixAPIChatGenerate_Request } from '~/modules/aix/server/api/aix.wi
 import { LLM_IF_OAI_Vision, type DLLMId } from '~/common/stores/llms/llms.types';
 import type { DMetricsChatGenerate_Md } from '~/common/stores/metrics/metrics.chatgenerate';
 import { llmsStoreState } from '~/common/stores/llms/store-llms';
-<<<<<<< HEAD
-import { delayOrAbort } from '~/common/util/abortUtils';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { convert_Blob_To_Base64 } from '~/common/util/blobUtils';
 import { messageFragmentsReduceText } from '~/common/stores/chat/chat.message';
 import { renderSVGToPNGBlob } from '~/common/util/imageUtils';
@@ -124,8 +120,6 @@ async function generateFrameText(llmId: DLLMId, baseReq: AixAPIChatGenerate_Requ
 }
 
 
-<<<<<<< HEAD
-=======
 /** Resolves after `ms`, or immediately when aborted. */
 function abortableDelay(ms: number, abortSignal: AbortSignal): Promise<void> {
   return new Promise<void>((resolve) => {
@@ -137,7 +131,6 @@ function abortableDelay(ms: number, abortSignal: AbortSignal): Promise<void> {
 }
 
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 /**
  * Run the live loop FOREVER - until the user stops it (status leaves 'running') or the signal aborts.
  * A single failed/empty/throwing iteration NEVER stops the loop: it is recorded as a transient error
@@ -157,11 +150,7 @@ export async function runLiveSvgLoop(llmId: DLLMId, abortSignal: AbortSignal): P
     liveSvgActions()._setError(message);
     liveSvgActions().pushLog('error', message);
     // backoff to avoid hammering on a persistent error (e.g. rate limit), capped at 5s; abortable
-<<<<<<< HEAD
-    await delayOrAbort(Math.min(5000, 500 * consecutiveFailures), abortSignal);
-=======
     await abortableDelay(Math.min(5000, 500 * consecutiveFailures), abortSignal);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   };
 
   liveSvgActions().pushLog('info', `▶ started · ${selLlm?.label ?? llmId}${attachImages ? '' : ' (text-only)'}`);
@@ -230,11 +219,7 @@ export async function runLiveSvgLoop(llmId: DLLMId, abortSignal: AbortSignal): P
       liveSvgActions().pushLog('info', `call · ${pushed} frame${pushed === 1 ? '' : 's'} · ${tokensOut} tok · ${tps.toFixed(0)} tok/s`);
 
       // pace generations (rate-friendly, user-adjustable); abortable so Stop stays responsive
-<<<<<<< HEAD
-      await delayOrAbort(liveSvgActions().frameDelayMs, abortSignal);
-=======
       await abortableDelay(liveSvgActions().frameDelayMs, abortSignal);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     } catch (e: any) {
       // never let a single iteration kill the loop - record and retry

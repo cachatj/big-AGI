@@ -4,13 +4,7 @@ import { LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Re
 
 import { serverCapitalizeFirstLetter } from '~/server/wire';
 
-<<<<<<< HEAD
-import type { DModelParameterId } from '~/common/stores/llms/llms.parameters';
-
-import type { ModelDescriptionSchema, OrtVendorLookupResult } from '../../llm.server.types';
-=======
 import type { ModelDescriptionSchema } from '../../llm.server.types';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import { fromManualMapping, llmsDefineManualMappings, llmsLabelUncurated } from '../../models.mappings';
 
@@ -18,11 +12,7 @@ import { fromManualMapping, llmsDefineManualMappings, llmsLabelUncurated } from 
 export type LlmsSakanaAIModelId = typeof _sakanaKnownModels[number]['idPrefix'];
 
 
-<<<<<<< HEAD
-// [Sakana.ai] Models List API schema - observed at https://api.sakana.ai/v1/models.
-=======
 // [Sakana.ai] Models List API schema - observed at https://api.sakana.ai/v1/models (re-verified 2026-08-04).
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // The list returns only id/object/created/owned_by - NO capabilities or pricing - so all caps/pricing
 // come from the manual mappings below; `description` (returned until ~2026-06) is kept as a tolerated
 // field and unknown-model fallback. (`created` now varies per model but does not track launch dates -
@@ -36,35 +26,6 @@ const _wireSakanaAIModelItemSchema = z.object({
 });
 
 
-<<<<<<< HEAD
-// [Sakana.ai] Fugu Ultra tiered PAYG pricing (USD per 1M tokens), boundary at 272K input tokens. Source:
-// https://console.sakana.ai/pricing - one card (headed by the latest version) covers every Ultra version; web search/fetch
-// calls bill $0.007 each (= $7 per 1K). A single rate applies based on the top-tier model involved; orchestration/agent
-// tokens are billed at the same input/output rates (never stacked).
-const _fuguUltraPrice: ModelDescriptionSchema['chatPrice'] = {
-  input: [{ upTo: 272000, price: 5 }, { upTo: null, price: 10 }],
-  output: [{ upTo: 272000, price: 30 }, { upTo: null, price: 45 }],
-  cache: { read: [{ upTo: 272000, price: 0.5 }, { upTo: null, price: 1 }] },
-  tools: { webSearch: 7 },
-};
-
-// [Sakana.ai] Fugu Max flat PAYG pricing (USD per 1M tokens) - no context-size tiers, unlike Ultra.
-// Source: https://console.sakana.ai/pricing, listed as 'fugu-max-v1.0'; web search/fetch $0.007 per call.
-const _fuguMaxPrice: ModelDescriptionSchema['chatPrice'] = {
-  input: 2,
-  output: 6,
-  cache: { read: 0.25 },
-  tools: { webSearch: 7 },
-};
-
-// Fugu params (Responses API). Reasoning effort: validation enumerates 'high' / 'xhigh' / 'max' on every Fugu ('low'
-// 400s); console.sakana.ai/models documents 'max' as an alias of 'xhigh' (defaults: 'xhigh' for fugu-ultra, 'high' for
-// fugu), so it is not offered as a duplicate level. Web search reuses the OpenAI Responses 'web_search' hosted tool
-// ('web_search_preview' and 'code_interpreter' 400 with "Supported values are: 'function' and 'custom'"; a bare
-// `{ type: 'web_fetch' }` is also accepted on the Sep-2026 models, priced like a search call, but not wired): Sakana
-// tolerates the context-size value (effect undocumented) but the responses adapter still emits the bare
-// `{ type: 'web_search' }` for the 'sakanaai' dialect.
-=======
 // [Sakana.ai] Fugu Ultra tiered PAYG pricing (USD per 1M tokens), boundary at 272K input tokens.
 // Source: https://console.sakana.ai/pricing (2026-06-23). A single rate applies based on the top-tier
 // model involved; orchestration/agent tokens are billed at the same input/output rates (never stacked).
@@ -80,7 +41,6 @@ const _fuguUltraPrice: ModelDescriptionSchema['chatPrice'] = {
 // offered as a duplicate level. Web search reuses the OpenAI Responses 'web_search' hosted tool: since
 // ~2026-07 Sakana tolerates the context-size value (effect undocumented) but the responses adapter still
 // emits the bare `{ type: 'web_search' }` for the 'sakanaai' dialect.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const _fuguParamSpecs = [
   { paramId: 'llmVndOaiEffort' as const, enumValues: ['high', 'xhigh'] },
   // Reuse OpenAI's Responses web_search control, restricted to a single value so the UI shows On/Off (Sakana
@@ -92,28 +52,6 @@ const _fuguParamSpecs = [
 const _fuguUltraInterfaces = [LLM_IF_OAI_Responses, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_OAI_PromptCaching];
 
 // [Sakana.ai] Fugu Cyber tiered PAYG pricing (USD per 1M tokens), boundary at 272K input tokens.
-<<<<<<< HEAD
-// Last published rates: https://console.sakana.ai/pricing (2026-07-20) - listed there as 'fugu-cyber-v1.0'.
-// As of 2026-08-17 that page no longer prints Cyber rates ("contact our sales team"), so these are kept as the
-// last public PAYG numbers. The API serves it as 'fugu-cyber' ONLY: console.sakana.ai/models documents a
-// 'fugu-cyber-v1.0' ID but requesting it still returns "Model not found", unlike the
-// Ultra and Max families where the versioned IDs are real. PAYG-only: not included in the subscription tiers.
-const _fuguCyberPrice: ModelDescriptionSchema['chatPrice'] = {
-  input: [{ upTo: 272000, price: 6 }, { upTo: null, price: 12 }],
-  output: [{ upTo: 272000, price: 36 }, { upTo: null, price: 54 }],
-  cache: { read: [{ upTo: 272000, price: 0.6 }, { upTo: null, price: 1.2 }] },
-};
-
-// [Sakana.ai] Sakana Namazu flat PAYG pricing (USD per 1M tokens) - no context-size tiers, unlike Fugu Ultra.
-// Source: https://console.sakana.ai/pricing, listed as 'sakana-namazu-v1.0'. Thinking
-// tokens bill at the output rate; the built-in tools bill on top: $7 / 1K web searches (carried in `tools`), and
-// $0.12 / hour of code execution (no schema slot, not carried).
-const _namazuPrice: ModelDescriptionSchema['chatPrice'] = {
-  input: 0.95,
-  output: 4,
-  cache: { read: 0.15 },
-  tools: { webSearch: 7 },
-=======
 // Source: https://console.sakana.ai/pricing (2026-07-20) - listed there as 'fugu-cyber-v1.0'; the API
 // serves it as 'fugu-cyber' ONLY (2026-07-23: requesting 'fugu-cyber-v1.0' returns "Model not found",
 // unlike the Ultra family where the versioned IDs are real). PAYG-only: not included in the subscription tiers.
@@ -130,46 +68,19 @@ const _namazuPrice: ModelDescriptionSchema['chatPrice'] = {
   input: 0.95,
   output: 4,
   cache: { cType: 'oai-ac', read: 0.15 },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 // Namazu interfaces/params, all empirically verified 2026-08-04 on the Responses API (Chat Completions is also
 // served, but the 'sakanaai' dialect always dispatches to Responses): vision, function calling, the hosted
 // 'web_search' tool, and automatic prompt caching (usage.input_tokens_details.cached_tokens > 0).
-<<<<<<< HEAD
-// Reasoning effort takes the whole OpenAI ladder ('none'|'minimal'|'low'|'medium'|'high'|'xhigh'|'max'; anything
-// else 400s "backend rejected request" - re-probed 2026-08-17), but only 'none' has an observable effect (thinking
-// off, ~250 vs 720-1050 output tokens on a fixed prompt; the other six are indistinguishable and usage carries no
-// reasoning_tokens split), hence the binary none/high.
-=======
 // Reasoning effort is NOT validated here (unknown values pass through) and only 'none' has an observable effect
 // (thinking off; every other level yields indistinguishable reasoning lengths), hence the binary none/high.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const _namazuInterfaces = [LLM_IF_OAI_Responses, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_OAI_PromptCaching];
 const _namazuParamSpecs = [
   { paramId: 'llmVndOaiEffort' as const, enumValues: ['none', 'high'] },
   { paramId: 'llmVndOaiWebSearchContext' as const, enumValues: ['high'] },
 ];
 
-<<<<<<< HEAD
-// Fugu versioning: '-vX.Y' pinned IDs plus a floating alias per family (sakana.ai/fugu: "fugu-ultra-v1.0 (previously
-// fugu-ultra-20260615)"). Alias targets are established by cache-identity probes (a long prompt warmed on the pin, then
-// sent to the alias: a cache hit = same model): 'fugu-ultra' = v2.0 (also stated at console.sakana.ai/models), 'fugu-max'
-// = v1.0, 'fugu-ultra-v1.0' = the 20260615 snapshot. Every Ultra version shares one pricing card. The tokenizers differ
-// per version (the same prompt counts 10372 tokens on Ultra v2.0, 5515 on v1.1, 6144 on Max), so cross-version cache
-// hits are impossible by construction.
-//
-// Array order = display order (matching is longest-prefix, so order is free): the v-pins are the
-// canonical visible entries; the floating aliases and the legacy dated ID are hidden duplicates of the
-// pins; Cyber leads but stays hidden, since its approval is per key. When Sakana repoints a floating
-// alias (next vX.Y), re-verify with the cache-identity probe and move the symLink target.
-const _sakanaKnownModels = llmsDefineManualMappings([
-  // Fugu Cyber - cybersecurity-specialized orchestrator, same interface set/params as Ultra. Access-gated per
-  // key: console.sakana.ai/models still requires an approval form (and pay-as-you-go billing mode), and
-  // non-approved keys see it in the models list but get a permission_error (with the form URL) on use. An
-  // approved key now generates fine (2026-08-17: HTTP 200 on /v1/responses, was permission_error 2026-07-20),
-  // but approval is per key, so this stays hidden by default.
-=======
 // Fugu Ultra versioning: Sakana switched to '-vX.Y' pinned IDs (API-registered 2026-07-23; sakana.ai/fugu:
 // "fugu-ultra-v1.0 (previously fugu-ultra-20260615)"). Cache-identity probes (2026-07-23, cross-model prompt-cache
 // hits/misses): 'fugu-ultra-v1.0' IS the 20260615 snapshot, and the floating 'fugu-ultra' currently IS 'v1.1'.
@@ -183,7 +94,6 @@ const _sakanaKnownModels = llmsDefineManualMappings([
   // Fugu Cyber - cybersecurity-specialized orchestrator, same interface set/params as Ultra. Access-gated:
   // non-approved API keys see it in the models list but get a permission_error (with the request form URL)
   // on use - hence hidden by default; unhide after Sakana approves the key.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     idPrefix: 'fugu-cyber',
     label: 'Sakana Fugu Cyber',
@@ -195,45 +105,11 @@ const _sakanaKnownModels = llmsDefineManualMappings([
     pubDate: '20260721',
     hidden: true,
   },
-<<<<<<< HEAD
-  // Fugu Ultra v2.0 - latest pinned version, launched 2026-09-11 (JST) together with Fugu Max; on OpenRouter as
-  // 'sakana/fugu-ultra-v2' (no '.0'). Deeper expert-agent pool than v1.x; training cutoff 2026-08-28 (console.sakana.ai/models).
-  {
-    idPrefix: 'fugu-ultra-v2.0',
-    label: 'Sakana Fugu Ultra v2.0',
-    description: 'Multi-agent conductor system routing a deeper pool of expert agents for complex, multi-step reasoning - maximum answer quality on hard tasks. Latest pinned version (September 2026 update, training cutoff 2026-08-28). 1M context.',
-    contextWindow: 1000000,
-    interfaces: _fuguUltraInterfaces,
-    parameterSpecs: _fuguParamSpecs,
-    chatPrice: _fuguUltraPrice,
-    pubDate: '20260911',
-  },
-  // Fugu Max v1.0 - cost-optimized orchestrator over Sakana's largest model pool (open-weights and specialized models,
-  // plus the NVIDIA Nemotron family), launched 2026-09-11 alongside Ultra v2.0. Flat pricing, no context tiers, included
-  // in the subscription tiers. Hosted 'web_search' and 'web_fetch' accepted, 'code_interpreter' 400. Context window: not
-  // stated by Sakana; 1M per the OpenRouter listing (max_output_tokens is not validated, so there is no ceiling tell).
-  {
-    idPrefix: 'fugu-max-v1.0',
-    label: 'Sakana Fugu Max v1.0',
-    description: 'Cost-optimized multi-agent orchestrator over Sakana\'s largest model pool - open-weights and specialized models, including the NVIDIA Nemotron family - for strong results at a fraction of Fugu Ultra\'s price. Built-in web search. 1M context.',
-    contextWindow: 1000000,
-    interfaces: _fuguUltraInterfaces,
-    parameterSpecs: _fuguParamSpecs,
-    chatPrice: _fuguMaxPrice,
-    pubDate: '20260911',
-  },
-  // Fugu Ultra v1.1 - previous pinned version (registered 2026-07-22 PT), superseded by v2.0 on 2026-09-11; still served.
-  {
-    idPrefix: 'fugu-ultra-v1.1',
-    label: 'Sakana Fugu Ultra v1.1',
-    description: 'Multi-agent conductor system routing 1-3 expert agents for complex, multi-step reasoning. Pinned version (July 2026 update), superseded by v2.0. 1M context.',
-=======
   // Fugu Ultra v1.1 - latest pinned version (registered 2026-07-22 PT; on the pricing page, not yet announced).
   {
     idPrefix: 'fugu-ultra-v1.1',
     label: 'Sakana Fugu Ultra v1.1',
     description: 'Multi-agent conductor system routing 1-3 expert agents for complex, multi-step reasoning - maximum answer quality on hard tasks. Latest pinned version (July 2026 update). 1M context.',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     contextWindow: 1000000,
     interfaces: _fuguUltraInterfaces,
     parameterSpecs: _fuguParamSpecs,
@@ -287,29 +163,13 @@ const _sakanaKnownModels = llmsDefineManualMappings([
     chatPrice: _namazuPrice,
     pubDate: '20260803',
   },
-<<<<<<< HEAD
-  // Fugu Ultra - floating alias (currently = v2.0): symlinked to the
-=======
   // Fugu Ultra - floating alias (currently = v1.1, cache-identity verified 2026-07-23): symlinked to the
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // pin so the duplicate stays out of the picker but the alias relationship is visible in the models list.
   {
     idPrefix: 'fugu-ultra',
     label: 'Sakana Fugu Ultra',
-<<<<<<< HEAD
-    symLink: 'fugu-ultra-v2.0',
-    description: 'Multi-agent conductor system routing expert agents for complex, multi-step reasoning. Tracks the latest Fugu Ultra version. 1M context.',
-  },
-  // Fugu Max - floating alias, currently = v1.0 (the only published version).
-  {
-    idPrefix: 'fugu-max',
-    label: 'Sakana Fugu Max',
-    symLink: 'fugu-max-v1.0',
-    description: 'Cost-optimized multi-agent orchestrator over Sakana\'s largest model pool. Tracks the latest Fugu Max version. 1M context.',
-=======
     symLink: 'fugu-ultra-v1.1',
     description: 'Multi-agent conductor system routing 1-3 expert agents for complex, multi-step reasoning. Tracks the latest Fugu Ultra version. 1M context.',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   // Sakana Namazu - floating alias, currently = v1.0 (the only published version): symlinked like 'fugu-ultra'.
   {
@@ -321,45 +181,6 @@ const _sakanaKnownModels = llmsDefineManualMappings([
 ]);
 
 
-<<<<<<< HEAD
-// --- OpenRouter inheritance ---
-
-const _ORT_SAK_IF_ALLOWLIST: ReadonlySet<string> = new Set([
-  // no LLM_IF_OAI_Responses: OpenRouter serves these over Chat Completions
-  LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning,
-] as const);
-
-// only the effort spec travels (Sakana's hosted web_search is a Responses-API construct; OR has its own)
-const _ORT_SAK_PARAM_ALLOWLIST: ReadonlySet<string> = new Set([
-  'llmVndOaiEffort',
-] as const satisfies DModelParameterId[]);
-
-/**
- * Lookup for OpenRouter: match an OR Sakana model ID to a known hardcoded model (OR's `created` is the onboarding
- * date, so pubDate must come from here).
- * @param orModelName - The model name after stripping 'sakana/' (e.g. 'fugu-ultra')
- */
-export function llmOrtSakLookup(orModelName: string): OrtVendorLookupResult | undefined {
-
-  // OR lists the floating aliases and drops the '.0' minor from pins ('sakana/fugu-ultra-v2' = 'fugu-ultra-v2.0'):
-  // resolve exact, then '<id>.0', then follow the symLink to the pin, which carries caps/params/pubDate
-  let entry = _sakanaKnownModels.find(m => m.idPrefix === orModelName) ?? _sakanaKnownModels.find(m => m.idPrefix === `${orModelName}.0`);
-  const symLink = entry && 'symLink' in entry ? entry.symLink : undefined;
-  if (symLink) entry = _sakanaKnownModels.find(m => m.idPrefix === symLink);
-  if (!entry?.interfaces) return undefined;
-
-  const interfaces = entry.interfaces.filter(i => _ORT_SAK_IF_ALLOWLIST.has(i));
-
-  const parameterSpecs = entry.parameterSpecs
-    ?.filter(spec => _ORT_SAK_PARAM_ALLOWLIST.has(spec.paramId))
-    .map(spec => ({ ...spec }));
-
-  return { pubDate: entry.pubDate, interfaces, parameterSpecs };
-}
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function _prettyModelId(id: string): string {
   // fallback labeler for unknown models, e.g. "fugu-nano" => "Sakana Fugu Nano"
   const pretty = id

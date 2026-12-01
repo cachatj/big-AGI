@@ -47,10 +47,6 @@ export const aixRouter = createTRPCRouter({
       const _clearWatchdog = _armSlowRequestWatchdog(`model=${input.model.id} dialect=${input.access.dialect} context=${input.context.name}/${input.context.ref}`);
       try {
         const _d = _createDebugConfig(input.access, input.connectionOptions, input.context.name);
-<<<<<<< HEAD
-        const dispatchCreator = () => createChatGenerateDispatch(input.access, input.model, input.chatGenerate, input.streaming, input.context.ref, !!input.connectionOptions?.enableResumability);
-
-=======
         
         // --- MCP Tool Injection ---
         try {
@@ -73,7 +69,6 @@ export const aixRouter = createTRPCRouter({
 
         const dispatchCreator = () => createChatGenerateDispatch(input.access, input.model, input.chatGenerate, input.streaming, input.context.ref, !!input.connectionOptions?.enableResumability);
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         yield* executeChatGenerateWithContinuation(dispatchCreator, ctx.reqSignal, _d);
       } finally {
         _clearWatchdog();

@@ -101,12 +101,7 @@ export function createGeminiGenerateContentResponseParser(requestedModelName: st
     // -> Stats - before candidates to endings won't interfere/block
     if (generationChunk.usageMetadata) {
       const metricsUpdate: AixWire_Particles.CGSelectMetrics = {
-<<<<<<< HEAD
-        // tool-use prompt tokens (code execution) bill as input, outside promptTokenCount
-        TIn: generationChunk.usageMetadata.promptTokenCount + (generationChunk.usageMetadata.toolUsePromptTokenCount ?? 0),
-=======
         TIn: generationChunk.usageMetadata.promptTokenCount,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         TOut: generationChunk.usageMetadata.candidatesTokenCount,
       };
 
@@ -119,34 +114,18 @@ export function createGeminiGenerateContentResponseParser(requestedModelName: st
       // Subtract auto-cached (read) input tokens
       if (generationChunk.usageMetadata.cachedContentTokenCount) {
         metricsUpdate.TCacheRead = generationChunk.usageMetadata.cachedContentTokenCount;
-<<<<<<< HEAD
-        if ((metricsUpdate.TIn ?? 0) >= metricsUpdate.TCacheRead)
-          metricsUpdate.TIn = (metricsUpdate.TIn ?? 0) - metricsUpdate.TCacheRead;
-      }
-
-      // Served tier -> confirmed price multiplier
-      const $xPrice = _gemPriceMultiplier(generationChunk.usageMetadata.serviceTier);
-      if ($xPrice !== undefined)
-        metricsUpdate.$xPrice = $xPrice;
-
-=======
         if ((metricsUpdate.TIn ?? 0) > metricsUpdate.TCacheRead)
           metricsUpdate.TIn = (metricsUpdate.TIn ?? 0) - metricsUpdate.TCacheRead;
       }
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       if (isStreaming && timeToFirstEvent !== undefined)
         metricsUpdate.dtStart = timeToFirstEvent;
 
       // the first end-1 packet will be skipped (when streaming)
       if (!skipComputingTotalsOnce) {
         metricsUpdate.dtAll = Date.now() - parserCreationTimestamp;
-<<<<<<< HEAD
-        // non-streaming: no dtInner - the first event is the whole response, so (dtAll - timeToFirstEvent) is just our parse time
-=======
         if (!isStreaming && metricsUpdate.dtAll > timeToFirstEvent)
           metricsUpdate.dtInner = metricsUpdate.dtAll - timeToFirstEvent;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         if (isStreaming && metricsUpdate.TOut)
           metricsUpdate.vTOutInner = Math.round(100 * 1000 /*ms/s*/ * metricsUpdate.TOut / (metricsUpdate.dtInner || metricsUpdate.dtAll)) / 100;
       }
@@ -263,10 +242,6 @@ export function createGeminiGenerateContentResponseParser(requestedModelName: st
             if (DEV_DEBUG_MISSING_IDS && !mPart.executableCode.id)
               console.log('[DEV] Gemini executableCode missing id');
             pt.addCodeExecutionInvocation(mPart.executableCode.id ?? null, mPart.executableCode.language || '', mPart.executableCode.code || '', 'gemini_auto_inline');
-<<<<<<< HEAD
-            pt.updateMetrics({ nCodeExec: ++nCodeExec }); // counted, not per-call billed
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             break;
 
           // <- CodeExecutionResultPart
@@ -584,22 +559,3 @@ function _geminiJsonSummary(v: unknown, maxLen = 512): string | undefined {
   const half = Math.floor((maxLen - ellipsis.length) / 2);
   return s.slice(0, half) + ellipsis + s.slice(-half);
 }
-<<<<<<< HEAD
-
-
-/** Served tier -> confirmed multiplier: standard 1x, flex and batch 0.5x, priority 1.8x */
-function _gemPriceMultiplier(serviceTier: string | null | undefined): number | undefined {
-  switch (serviceTier) {
-    case 'standard':
-      return 1;
-    case 'flex':
-    case 'batch':
-      return 0.5;
-    case 'priority':
-      return 1.8;
-    default:
-      return undefined;
-  }
-}
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d

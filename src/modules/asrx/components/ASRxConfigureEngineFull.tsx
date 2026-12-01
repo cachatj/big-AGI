@@ -4,37 +4,21 @@ import { Box, Button, FormControl, Link, Textarea, Typography } from '@mui/joy';
 import KeyIcon from '@mui/icons-material/Key';
 import LinkIcon from '@mui/icons-material/Link';
 
-<<<<<<< HEAD
-import { ExpanderSection } from '~/common/components/ExpanderSection';
-import { FormChipControl } from '~/common/components/forms/FormChipControl';
-import { FormChipModelControl, FormChipModelLabels } from '~/common/components/forms/FormChipModelControl';
-=======
 import type { FormRadioOption } from '~/common/components/forms/FormRadioControl';
 import type { Immutable } from '~/common/types/immutable.types';
 import { ExpanderSection } from '~/common/components/ExpanderSection';
 import { FormChipControl } from '~/common/components/forms/FormChipControl';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
 import { FormSecretField } from '~/common/components/forms/FormSecretField';
 import { FormSliderControl } from '~/common/components/forms/FormSliderControl';
 import { FormSwitchControl } from '~/common/components/forms/FormSwitchControl';
 import { FormTextField } from '~/common/components/forms/FormTextField';
 import { GoodModal } from '~/common/components/modals/GoodModal';
-<<<<<<< HEAD
-import { modelPickOrAuto } from '~/common/util/modelPickUtils';
-import { useToggleableBoolean } from '~/common/util/hooks/useToggleableBoolean';
-
-import type { DASRxEngine, DASRxEngineAny, DASRxVendorType, DCredentialsApiKey, DProfileDeepgram, DProfileGemini, DProfileOpenAI } from '../asrx.types';
-import { ASRX_DEFAULTS, ASRX_MODELS } from '../asrx.config';
-import { ASRxVendorDeepgram } from '../vendors/deepgram.vendor';
-import { ASRxVendorGemini } from '../vendors/gemini.vendor';
-=======
 import { useToggleableBoolean } from '~/common/util/hooks/useToggleableBoolean';
 
 import type { DASRxEngine, DASRxEngineAny, DASRxVendorType, DCredentialsApiKey, DProfileDeepgram, DProfileOpenAI } from '../asrx.types';
 import { ASRX_DEFAULTS } from '../asrx.config';
 import { ASRxVendorDeepgram } from '../vendors/deepgram.vendor';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { ASRxVendorOpenAI } from '../vendors/openai.vendor';
 import { asrxAreCredentialsValid } from '../store-module-asrx';
 
@@ -86,11 +70,6 @@ export function ASRxConfigureEngineFull(props: {
         <Box sx={_styles.sectionBody}>
           {engine.vendorType === 'deepgram' ? (
             <DeepgramParameters engine={engine} onUpdate={onUpdate} />
-<<<<<<< HEAD
-          ) : engine.vendorType === 'gemini' ? (
-            <GeminiParameters engine={engine} onUpdate={onUpdate} isMobile={isMobile} />
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           ) : engine.vendorType === 'openai' ? (
             <OpenAIParameters engine={engine} onUpdate={onUpdate} isMobile={isMobile} />
           ) : (
@@ -192,14 +171,7 @@ function ManualCredentials({ engine, credentials, onUpdate, advancedOn }: {
   }, [credentials, onUpdate]);
 
   // const keyDescription = vendorType === 'deepgram' ? 'Deepgram' : 'OpenAI';
-<<<<<<< HEAD
-  const hostDefault =
-    vendorType === 'deepgram' ? 'https://api.deepgram.com'
-      : vendorType === 'gemini' ? 'https://generativelanguage.googleapis.com'
-        : 'https://api.openai.com';
-=======
   const hostDefault = vendorType === 'deepgram' ? 'https://api.deepgram.com' : 'https://api.openai.com';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   return <>
 
@@ -230,85 +202,8 @@ function ManualCredentials({ engine, credentials, onUpdate, advancedOn }: {
 }
 
 
-<<<<<<< HEAD
-// --- Shared panel chrome ---
-
-/** Bottom row shared by every vendor panel: 'Advanced...' toggle left, 'Reset to defaults' right when off-default. */
-function PanelFooter({ advanced, showReset, onReset }: {
-  advanced: { on: boolean; toggle: () => void };
-  showReset: boolean;
-  onReset: () => void;
-}) {
-  return (
-    <Box sx={_styles.bottomRow}>
-      <Typography
-        level='body-xs'
-        onClick={advanced.toggle}
-        sx={{ ..._styles.advancedToggle, mr: 'auto' }}
-      >
-        {advanced.on ? 'Hide Advanced' : 'Advanced...'}
-      </Typography>
-      {showReset && (
-        <Link
-          component='button'
-          color='neutral'
-          level='body-xs'
-          onClick={onReset}
-        >
-          Reset to defaults ...
-        </Link>
-      )}
-    </Box>
-  );
-}
-
-/**
- * 'Personal Dictionary' row + editor modal, shared by every vendor panel.
- * Terms are data, not a parameter: each panel's reset handler preserves them.
- */
-function PersonalDictionaryRow({ show, terms, description, onSave }: {
-  show: boolean;
-  terms: string[];
-  description?: string; // default 'Fix names & jargon'
-  onSave: (terms: string[]) => void;
-}) {
-
-  const [open, setOpen] = React.useState(false);
-
-  if (!show) return null;
-
-  return <>
-    <FormControl orientation='horizontal' sx={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
-      <FormLabelStart title='Personal Dictionary' description={description ?? 'Fix names & jargon'} />
-      <Button variant='outlined' color='neutral' onClick={() => setOpen(true)}>
-        {terms.length ? `${terms.length} term${terms.length === 1 ? '' : 's'}` : 'Add terms...'}
-      </Button>
-    </FormControl>
-    {open && (
-      <DictionaryModal
-        terms={terms}
-        onSave={saved => {
-          onSave(saved);
-          setOpen(false);
-        }}
-        onClose={() => setOpen(false)}
-      />
-    )}
-  </>;
-}
-
-
 // --- Deepgram parameters ---
 
-const _DEEPGRAM_MODEL_LABELS: FormChipModelLabels<typeof ASRX_MODELS.deepgram[number]> = {
-  'nova-3': { label: 'Nova 3', description: 'Latest' },
-  'nova-2': { label: 'Nova 2', description: 'Stable' },
-};
-
-=======
-// --- Deepgram parameters ---
-
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function DeepgramParameters({ engine, onUpdate }: {
   engine: DASRxEngine<'deepgram'>;
   onUpdate: (updates: Partial<DASRxEngine<'deepgram'>>) => void;
@@ -316,12 +211,9 @@ function DeepgramParameters({ engine, onUpdate }: {
 
   const { profile } = engine;
 
-<<<<<<< HEAD
-=======
   // state
   const [dictionaryOpen, setDictionaryOpen] = React.useState(false);
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // advanced starts closed; features off their default stay visible individually below
   const advanced = useToggleableBoolean();
 
@@ -330,11 +222,7 @@ function DeepgramParameters({ engine, onUpdate }: {
     onUpdate({ profile: { ...profile, ...patch } });
   }, [onUpdate, profile]);
 
-<<<<<<< HEAD
-  // any parameter off its default
-=======
   // any parameter off its default (the dictionary is data, not a parameter - reset never touches it)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const hasUserParameters =
     (profile.asrModel !== undefined && profile.asrModel !== ASRX_DEFAULTS.DEEPGRAM_MODEL)
     || (profile.language !== undefined && profile.language !== ASRX_DEFAULTS.DEEPGRAM_LANGUAGE)
@@ -350,14 +238,6 @@ function DeepgramParameters({ engine, onUpdate }: {
   return <>
 
     {/* Model */}
-<<<<<<< HEAD
-    <FormChipModelControl
-      catalog={ASRX_MODELS.deepgram}
-      labels={_DEEPGRAM_MODEL_LABELS}
-      autoModel={ASRX_DEFAULTS.DEEPGRAM_MODEL}
-      value={profile.asrModel}
-      onChange={asrModel => handleProfileUpdate({ asrModel })}
-=======
     <FormChipControl<string>
       title='Model'
       alignEnd
@@ -367,7 +247,6 @@ function DeepgramParameters({ engine, onUpdate }: {
       ]}
       value={profile.asrModel ?? ASRX_DEFAULTS.DEEPGRAM_MODEL}
       onChange={value => handleProfileUpdate({ asrModel: value })}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     {/* Language */}
@@ -420,15 +299,6 @@ function DeepgramParameters({ engine, onUpdate }: {
       />
     )}
 
-<<<<<<< HEAD
-    <PersonalDictionaryRow
-      show={advanced.on || termsCount > 0}
-      terms={profile.keyterms ?? []}
-      onSave={terms => handleProfileUpdate({ keyterms: terms.length ? terms : undefined })}
-    />
-
-    <PanelFooter advanced={advanced} showReset={hasUserParameters} onReset={handleResetParameters} />
-=======
     {/* User Dictionary - the term list lives in a small editor modal */}
     {(advanced.on || termsCount > 0) && (
       <FormControl orientation='horizontal' sx={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -470,17 +340,12 @@ function DeepgramParameters({ engine, onUpdate }: {
         onClose={() => setDictionaryOpen(false)}
       />
     )}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   </>;
 }
 
 
-<<<<<<< HEAD
-/** Minimal one-term-per-line editor for the user dictionary (Deepgram keyterms; OpenAI/Gemini keywords). */
-=======
 /** Minimal one-term-per-line editor for the user dictionary (Deepgram keyterms, OpenAI keywords). */
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function DictionaryModal(props: {
   terms: string[];
   onSave: (terms: string[]) => void;
@@ -534,91 +399,16 @@ function DictionaryModal(props: {
 }
 
 
-<<<<<<< HEAD
-// --- Gemini parameters ---
-
-function GeminiParameters({ engine, onUpdate, isMobile }: {
-  engine: DASRxEngine<'gemini'>;
-  onUpdate: (updates: Partial<DASRxEngineAny>) => void;
-  isMobile: boolean;
-}) {
-
-  const { profile } = engine;
-
-  // advanced starts closed; features off their default stay visible individually below
-  const advanced = useToggleableBoolean();
-
-  const handleProfileUpdate = React.useCallback((patch: Partial<DProfileGemini>) => {
-    onUpdate({ profile: { ...profile, ...patch } });
-  }, [onUpdate, profile]);
-
-  // any parameter off its default (no model picker: gemini-3.5-transcribe is the only batch model)
-  const hasUserParameters = profile.mode === 'verbatim' || !!profile.language;
-
-  const handleResetParameters = React.useCallback(() => {
-    onUpdate({ profile: { ...ASRxVendorGemini.getDefaultProfile(), ...(profile.keywords?.length && { keywords: profile.keywords }) } });
-  }, [onUpdate, profile.keywords]);
-
-  const keywordsCount = profile.keywords?.length ?? 0;
-
-  return <>
-
-    {/* Mode - the model's one big switch: vendor formatting vs literal transcript */}
-    <FormChipControl<Exclude<DProfileGemini['mode'], undefined>>
-      title='Mode'
-      alignEnd
-      options={[
-        { value: 'smart', label: 'Smart', description: 'Formatted', tooltip: 'Punctuation and paragraphs, lightly cleaned up' },
-        { value: 'verbatim', label: 'Verbatim', description: 'Literal', tooltip: 'Word-for-word transcript' },
-      ]}
-      value={profile.mode ?? 'smart'}
-      onChange={value => handleProfileUpdate({ mode: value })}
-    />
-
-    {/* Language(s) */}
-    <FormTextField
-      autoCompleteId='asrx-gemini-language'
-      title='Language'
-      description={isMobile ? undefined : `'en-US' or 'en,it' - blank = auto`}
-      placeholder='(auto-detect)'
-      value={profile.language ?? ''}
-      onChange={text => handleProfileUpdate({ language: text || undefined })}
-      inputSx={{ maxWidth: 210 }}
-    />
-
-    <PersonalDictionaryRow
-      show={advanced.on || keywordsCount > 0}
-      terms={profile.keywords ?? []}
-      onSave={terms => handleProfileUpdate({ keywords: terms.length ? terms : undefined })}
-    />
-
-    <PanelFooter advanced={advanced} showReset={hasUserParameters} onReset={handleResetParameters} />
-
-  </>;
-}
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // --- OpenAI parameters ---
 
 // hourly audio rates on hover, from the OpenAI pricing page (2026-07) - the API bills per minute of audio
 // (the diarize model, swapped in by Label Speakers, matches gpt-4o-transcribe at $0.36/h)
-<<<<<<< HEAD
-const _OPENAI_MODEL_LABELS: FormChipModelLabels<typeof ASRX_MODELS.openai[number]> = {
-  'gpt-transcribe': { label: 'GPT Transcribe', description: 'Latest', tooltip: '$0.27 per hour' },
-  'gpt-4o-transcribe': { label: 'GPT-4o', description: 'Proven', tooltip: '$0.36 per hour' },
-  'gpt-4o-mini-transcribe': { label: 'GPT-4o mini', description: 'Cheap', tooltip: '$0.18 per hour' },
-  'whisper-1': { label: 'Whisper', description: 'Legacy', tooltip: '$0.36 per hour' },
-};
-=======
 const _OPENAI_MODEL_OPTIONS: Immutable<FormRadioOption<Exclude<DProfileOpenAI['asrModel'], undefined>>[]> = [
   { value: 'gpt-transcribe', label: 'GPT Transcribe', description: 'Latest', tooltip: '$0.27 per hour' },
   { value: 'gpt-4o-transcribe', label: 'GPT-4o', description: 'Proven', tooltip: '$0.36 per hour' },
   { value: 'gpt-4o-mini-transcribe', label: 'GPT-4o mini', description: 'Cheap', tooltip: '$0.18 per hour' },
   { value: 'whisper-1', label: 'Whisper', description: 'Legacy', tooltip: '$0.36 per hour' },
 ];
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 function OpenAIParameters({ engine, onUpdate, isMobile }: {
   engine: DASRxEngine<'openai'>;
@@ -627,22 +417,14 @@ function OpenAIParameters({ engine, onUpdate, isMobile }: {
 }) {
 
   const { profile } = engine;
-<<<<<<< HEAD
-  // model-dependent options follow the model that will run: the pick, or what Auto resolves to
-  const asrModel = modelPickOrAuto(profile.asrModel, ASRX_MODELS.openai) ?? ASRX_DEFAULTS.OPENAI_MODEL;
-=======
   const asrModel = profile.asrModel ?? ASRX_DEFAULTS.OPENAI_MODEL;
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const isWhisper = asrModel === 'whisper-1';
   // keywords reach the wire only for gpt-transcribe (keywords[]) and whisper-1 (prompt fold) - see the batch adapter
   const keywordsApply = !profile.diarize && (isWhisper || asrModel === 'gpt-transcribe');
 
-<<<<<<< HEAD
-=======
   // state
   const [dictionaryOpen, setDictionaryOpen] = React.useState(false);
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // advanced starts closed; features off their default stay visible individually below
   const advanced = useToggleableBoolean();
 
@@ -650,11 +432,7 @@ function OpenAIParameters({ engine, onUpdate, isMobile }: {
     onUpdate({ profile: { ...profile, ...patch } });
   }, [onUpdate, profile]);
 
-<<<<<<< HEAD
-  // any parameter off its default (the prompt is data too - reset preserves it)
-=======
   // any parameter off its default (the prompt and dictionary are data, not parameters - reset never touches them)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const hasUserParameters =
     (profile.asrModel !== undefined && profile.asrModel !== ASRX_DEFAULTS.OPENAI_MODEL)
     || !!profile.language || profile.temperature !== undefined || !!profile.diarize;
@@ -668,21 +446,12 @@ function OpenAIParameters({ engine, onUpdate, isMobile }: {
   return <>
 
     {/* Model */}
-<<<<<<< HEAD
-    <FormChipModelControl
-      catalog={ASRX_MODELS.openai}
-      labels={_OPENAI_MODEL_LABELS}
-      autoModel={ASRX_DEFAULTS.OPENAI_MODEL}
-      value={profile.asrModel}
-      onChange={asrModel => handleProfileUpdate({ asrModel })}
-=======
     <FormChipControl<Exclude<DProfileOpenAI['asrModel'], undefined>>
       title='Model'
       alignEnd
       options={_OPENAI_MODEL_OPTIONS}
       value={profile.asrModel ?? ASRX_DEFAULTS.OPENAI_MODEL}
       onChange={value => handleProfileUpdate({ asrModel: value })}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     {/* Language(s) */}
@@ -731,16 +500,6 @@ function OpenAIParameters({ engine, onUpdate, isMobile }: {
       />
     )}
 
-<<<<<<< HEAD
-    <PersonalDictionaryRow
-      show={advanced.on || keywordsCount > 0}
-      terms={profile.keywords ?? []}
-      description={keywordsApply ? undefined : 'Unused by this model'}
-      onSave={terms => handleProfileUpdate({ keywords: terms.length ? terms : undefined })}
-    />
-
-    <PanelFooter advanced={advanced} showReset={hasUserParameters} onReset={handleResetParameters} />
-=======
     {/* User Dictionary - the term list lives in a small editor modal */}
     {(advanced.on || keywordsCount > 0) && (
       <FormControl orientation='horizontal' sx={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -782,7 +541,6 @@ function OpenAIParameters({ engine, onUpdate, isMobile }: {
         onClose={() => setDictionaryOpen(false)}
       />
     )}
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   </>;
 }

@@ -1,11 +1,7 @@
 import type { GeminiWire_API_Models_List } from '~/modules/aix/server/dispatch/wiretypes/gemini.wiretypes';
 
 import type { DModelParameterId } from '~/common/stores/llms/llms.parameters';
-<<<<<<< HEAD
-import { LLM_IF_GEM_CodeExecution, LLM_IF_GEM_Interactions, LLM_IF_HOTFIX_NoStream, LLM_IF_HOTFIX_StripImages, LLM_IF_HOTFIX_StripSys0, LLM_IF_HOTFIX_Sys0ToUsr0, LLM_IF_Inputs_Video, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_Outputs_Audio, LLM_IF_Outputs_Image, LLM_IF_Outputs_NoText } from '~/common/stores/llms/llms.types';
-=======
 import { LLM_IF_GEM_CodeExecution, LLM_IF_GEM_Interactions, LLM_IF_HOTFIX_NoStream, LLM_IF_HOTFIX_StripImages, LLM_IF_HOTFIX_StripSys0, LLM_IF_HOTFIX_Sys0ToUsr0, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_Outputs_Audio, LLM_IF_Outputs_Image, LLM_IF_Outputs_NoText } from '~/common/stores/llms/llms.types';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { Release } from '~/common/app.release';
 
 import type { ModelDescriptionSchema, OrtVendorLookupResult } from '../llm.server.types';
@@ -22,15 +18,7 @@ const GEMINI_DEFAULT_TEMPERATURE = 1.0; // NOTE: Google deprecated the temperatu
 const geminiChatInterfaces: GeminiWire_API_Models_List.Model['supportedGenerationMethods'] = ['generateContent'];
 
 // unsupported interfaces
-<<<<<<< HEAD
-const filterUnallowedNames = [
-  'Legacy',
-  'Lyria', // also drops lyria-3-{clip,pro}-preview (2026-07: music generation via generateContent, audio output unsupported)
-  'Transcribe', // gemini-3.5-transcribe(-live): STT for ASRx via the Interactions transcription surface (see asrx transcribe-gemini.ts) - its generateContent accepts and bills the audio but returns an EMPTY part (verified 2026-08-28), so it must not surface as a chat model
-];
-=======
 const filterUnallowedNames = ['Legacy', 'Lyria']; // 'Lyria' also drops lyria-3-{clip,pro}-preview (2026-07: music generation via generateContent, audio output unsupported)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // const filterUnallowedInterfaces: GeminiWire_API_Models_List.Model['supportedGenerationMethods'] = [
 //   'generateAnswer',     // e.g. removes "models/aqa"
 //   'embedContent',       // e.g. removes "models/embedding-001"
@@ -44,10 +32,6 @@ const filterLyingModelNames: GeminiWire_API_Models_List.Model['name'][] = [
   'models/gemini-flash-latest',
   'models/gemini-flash-latest-high-res-exp', // same displayName as the plain alias, routed to gemini-3.8-flash (2026-09-02); unlisted + 404 as of 2026-10-21
   'models/gemini-flash-lite-latest',
-<<<<<<< HEAD
-  'models/antigravity-preview-latest', // Interactions-only (generateContent 400s); the dated agents are curated, uncurated this would surface as a broken chat model
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ];
 
 // Not-found guards: ids the list API no longer returns and that hard-404 on generateContent (verified
@@ -59,10 +43,6 @@ const filterNotFoundModelNames: GeminiWire_API_Models_List.Model['name'][] = [
   'models/gemini-2.0-flash',
   'models/gemini-2.0-flash-001', // 404 as of 2026-07-22 (June 1, 2026 shutdown finally enforced)
   'models/gemini-3-pro-preview', // 404 as of 2026-07-22 (was silently routed to gemini-3.1-pro-preview since 2026-03-09)
-<<<<<<< HEAD
-  'models/gemini-robotics-er-1.6-preview', // 404 as of 2026-08-31 (shutdown date enforced same-day; stale list replicas still flicker it)
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ];
 
 
@@ -93,29 +73,6 @@ const geminiExpFree: ModelDescriptionSchema['chatPrice'] = {
 };
 
 
-<<<<<<< HEAD
-// Pricing based on https://ai.google.dev/gemini-api/docs/pricing (October 19, 2026)
-
-// NOTE(2026-12-01): Gemini 4 Argon introductory pricing expires November 30, 2026 - flip gemini4ArgonPricing to the list prices in its comments
-// NOTE(2027-01-01): 3.8/3.6 Flash, 3.8 Flash(-Lite) TTS and Robotics-ER 2 introductory pricing expires December 31, 2026 -
-// flip those consts to the list prices in their comments
-
-// Google Search grounding: $14 / 1K queries after 5,000 free per month, shared across the Gemini 3+ models
-const GEM_PRICE_TOOLS: NonNullable<ModelDescriptionSchema['chatPrice']>['tools'] = { webSearch: 14 };
-
-const gemini4ArgonPricing: ModelDescriptionSchema['chatPrice'] = {
-  input: 2.00, // introductory through 2026-11-30, then $4.00; no >200k tier or per-modality split
-  output: 10.00, // including thinking tokens; $20.00 from 2026-12-01
-  cache: { read: 0.10 }, // implicit caching only (explicit not supported); $0.20 from 2026-12-01
-  tools: GEM_PRICE_TOOLS,
-};
-
-const gemini38FlashPricing: ModelDescriptionSchema['chatPrice'] = {
-  input: 0.75, // introductory through 2026-12-31, then $1.50 - same promo as 3.7/3.6 Flash; no per-modality split stated
-  output: 3.75, // including thinking tokens; $7.50 from 2027-01-01
-  cache: { read: 0.075 }, // $0.15 from 2027-01-01; storage $0.50/MTok-hour -> $1.00 (not tracked here)
-  tools: GEM_PRICE_TOOLS,
-=======
 // Pricing based on https://ai.google.dev/gemini-api/docs/pricing (August 13, 2026)
 
 // NOTE(2027-01-01): 3.7/3.6 Flash introductory pricing expires December 31, 2026 - flip both consts
@@ -125,16 +82,11 @@ const gemini37FlashPricing: ModelDescriptionSchema['chatPrice'] = {
   input: 0.75, // introductory through 2026-12-31, then $1.50; no per-modality split stated
   output: 3.75, // including thinking tokens; $7.50 from 2027-01-01
   cache: { cType: 'oai-ac', read: 0.075 }, // $0.15 from 2027-01-01; storage $0.50/MTok-hour -> $1.00 (not tracked here)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 const gemini36FlashPricing: ModelDescriptionSchema['chatPrice'] = {
   input: 0.75, // introductory through 2026-12-31 (extended to 3.6 alongside the 3.7 launch), then $1.50; no per-modality split stated
   output: 3.75, // including thinking tokens; $7.50 from 2027-01-01 - list price stays cheaper than 3.5 Flash's $9.00
-<<<<<<< HEAD
-  cache: { read: 0.075 }, // $0.15 from 2027-01-01; storage $0.50/MTok-hour -> $1.00 (not tracked here)
-  tools: GEM_PRICE_TOOLS,
-=======
   cache: { cType: 'oai-ac', read: 0.075 }, // $0.15 from 2027-01-01; storage $0.50/MTok-hour -> $1.00 (not tracked here)
 };
 
@@ -142,34 +94,20 @@ const gemini35FlashPricing: ModelDescriptionSchema['chatPrice'] = {
   input: 1.50, // text/image/video; cache storage $1.00/MTok-hour (not tracked here)
   output: 9.00, // including thinking tokens
   cache: { cType: 'oai-ac', read: 0.15 },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 const gemini35FlashLitePricing: ModelDescriptionSchema['chatPrice'] = {
   input: 0.30, // all modalities, no per-modality split
   output: 2.50, // including thinking tokens
-<<<<<<< HEAD
-  cache: { read: 0.03 },
-  tools: GEM_PRICE_TOOLS,
-};
-
-// Gemini Omni Flash (video generation), paid-tier only. Official (2026-06/07):
-=======
   cache: { cType: 'oai-ac', read: 0.03 },
 };
 
 // Gemini Omni Flash Preview (video generation), paid-tier only. Official (2026-06/07):
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 //  - input  $1.50/MTok (text / image / video / audio)
 //  - output $9.00/MTok text (incl. thinking) OR $17.50/MTok video (5,792 tok/s of 720p, ~$0.10/s)
 // Our pricing model has a single output rate, not per-modality. A video-gen model's output is ~98%
 // video tokens (verified 2026-07-01: 57,920 of 58,948 output tokens were video), so we price output at
 // the VIDEO rate - the dominant modality. This slightly over-charges the tiny text/thinking slice.
-<<<<<<< HEAD
-// Omni 1.1 (2026-08-27) adds resolution tiers (360p $0.03/s draft, 1080p $0.15/s, 4K $0.30/s); 720p
-// stays $0.10/s, so this single-rate approximation is unchanged at the default resolution.
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const geminiOmniPricing: ModelDescriptionSchema['chatPrice'] = {
   input: 1.50,
   output: 17.50,
@@ -178,19 +116,7 @@ const geminiOmniPricing: ModelDescriptionSchema['chatPrice'] = {
 const gemini31FlashLitePricing: ModelDescriptionSchema['chatPrice'] = {
   input: 0.25, // text/image/video; audio is $0.50 but we don't differentiate yet
   output: 1.50,
-<<<<<<< HEAD
-  cache: { read: 0.025 }, // text/image/video; audio is $0.05 but we don't differentiate yet
-  tools: GEM_PRICE_TOOLS,
-};
-
-const geminiNanoBanana21Pricing: ModelDescriptionSchema['chatPrice'] = {
-  input: 1.50, // text/image input - 3x Nano Banana 2
-  output: 7.50, // text/thinking output
-  // NOTE: Additional image-specific pricing (not yet supported in schema) - half the Nano Banana 2 rate:
-  // - Image output: $30.00/MTok ($0.0336/image 1K, $0.0504/image 2K, $0.113/image 4K)
-=======
   cache: { cType: 'oai-ac', read: 0.025 }, // text/image/video; audio is $0.05 but we don't differentiate yet
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 const gemini31FlashImagePricing: ModelDescriptionSchema['chatPrice'] = {
@@ -268,26 +194,6 @@ const gemini31FlashTTSPricing: ModelDescriptionSchema['chatPrice'] = {
   // output: 20.00, // AUDIO - not ready for audio output yet (as of Apr 22, 2026)
 };
 
-<<<<<<< HEAD
-const gemini38FlashTTSPricing: ModelDescriptionSchema['chatPrice'] = {
-  input: 0.50, // text input; introductory through 2026-12-31, then $1.00
-  output: 9.00, // AUDIO (all output tokens, 25 tok/s of audio); $18.00 from 2027-01-01
-  cache: { read: 0.125 }, // $0.25 from 2027-01-01
-};
-
-const gemini38FlashLiteTTSPricing: ModelDescriptionSchema['chatPrice'] = {
-  input: 0.50, // text input; introductory through 2026-12-31, then $1.00
-  output: 6.00, // AUDIO (all output tokens, 25 tok/s of audio); $12.00 from 2027-01-01
-  cache: { read: 0.125 }, // $0.25 from 2027-01-01
-};
-
-// REMOVED: geminiRoboticsER16Pricing (ER 1.6 shut down August 31, 2026)
-
-const geminiRoboticsER2Pricing: ModelDescriptionSchema['chatPrice'] = {
-  input: 1.00, // introductory through 2026-12-31, then $2.00 (2x over ER 1.6); flat rate for text/image/video/audio (no audio split, unlike ER 1.6)
-  output: 5.00, // including thinking tokens; $10.00 from 2027-01-01
-  cache: { read: 0.10 }, // $0.20 from 2027-01-01; caching is new vs ER 1.6; storage $0.50/MTok-hour -> $1.00 (not tracked here)
-=======
 const geminiRoboticsER16Pricing: ModelDescriptionSchema['chatPrice'] = {
   input: 1.00, // text/image/video; audio is $2.00 but we don't differentiate yet
   output: 5.00,
@@ -297,41 +203,23 @@ const geminiRoboticsER2Pricing: ModelDescriptionSchema['chatPrice'] = {
   input: 2.00, // flat rate for text/image/video/audio (no audio split, unlike ER 1.6); 2x over ER 1.6
   output: 10.00, // including thinking tokens
   cache: { cType: 'oai-ac', read: 0.20 }, // caching is new vs ER 1.6; storage $1.00/MTok-hour (not tracked here)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 // REMOVED: gemini20FlashLivePricing (model shut down December 9, 2025)
 // REMOVED: gemini20FlashPricing, gemini20FlashLitePricing (2.0 Flash family defs expunged 2026-08-13, gone from the list API)
 
 
-<<<<<<< HEAD
-const IF_25 = [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_GEM_CodeExecution, LLM_IF_OAI_PromptCaching, LLM_IF_Inputs_Video];
-const IF_30 = [...IF_25]; // Note: Gemini 3 Developer Guide recommends temperature=1.0, which is now set as the default via initialTemperature
-
-// Image models: the ratios every Gemini image model takes - Nano Banana Pro and Nano Banana (2.5) 400 on the 1:4/4:1/1:8/8:1
-// that only the Nano Banana 2 family accepts (verified 2026-10-06, natively and through OpenRouter)
-export const GEM_IMAGE_AR_NO_EXTREMES: string[] = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
-
-// Gemini Thinking Control (as of 2026-10-21):
-// - Gemini 3+ models use `thinkingLevel` (llmVndGemEffort) - NOT thinkingBudget.
-//   Levels are per-model (docs thinking page table): 4 Argon + 3.8/3.7 Flash=['low','medium','high'] (default 'medium'; 'minimal' 400s),
-=======
 const IF_25 = [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_GEM_CodeExecution, LLM_IF_OAI_PromptCaching];
 const IF_30 = [...IF_25]; // Note: Gemini 3 Developer Guide recommends temperature=1.0, which is now set as the default via initialTemperature
 
 // Gemini Thinking Control (as of 2026-08-13):
 // - Gemini 3 models use `thinkingLevel` (llmVndGemEffort) - NOT thinkingBudget.
 //   Levels are per-model (docs thinking page table): 3.7 Flash=['low','medium','high'] (default 'medium'; 'minimal' 400s),
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 //   3.6/3.5 Flash + 3.5 Flash-Lite=['minimal','low','medium','high'] (Flash default 'medium'), 3.1 Pro/3 Pro=['low','medium','high'] (default 'high').
 //   Pro does not support disabling thinking. Flash's 'minimal' does not guarantee thinking is off.
 // - Gemini 2.5 models use `thinkingBudget` (llmVndGeminiThinkingBudget) - NOT thinkingLevel.
 //   Budget=0 disables thinking (Flash/Flash-Lite only; Pro cannot disable). Undefined = auto.
-<<<<<<< HEAD
-// Note: thinkingBudget is ACCEPTED on-wire by Gemini 3 models (3.6/3.7 verified 2026-08-13, 3.8 on 2026-09-02; 3.6 still 400'd it on
-=======
 // Note: thinkingBudget is ACCEPTED on-wire by Gemini 3 models (3.6/3.7 verified 2026-08-13; 3.6 still 400'd it on
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // 2026-07-22) but NOT honored as a budget: on 3.7, budget=0 does NOT disable thinking (~75 thought tokens) and values
 // bucket to level-like behavior (0/512 -> ~low, 32768 -> ~high) - a compat shim. The docs prescribe thinkingLevel
 // (the thinking page no longer documents thinkingBudget at all; latest-model migration: "Replace thinking_budget with
@@ -353,177 +241,6 @@ type _GeminiModelDef = {
 
 const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
 
-<<<<<<< HEAD
-  /// Generation 4
-
-  // Gemini 4 Argon (Stable) - Announced September 30, 2026 (Fairwind-gated); API GA October 13, 2026
-  // Verified live 2026-10-21: thinkingLevel ['low','medium','high'] ('minimal' 400s; default 'medium' per docs); thinkingBudget
-  // accepted on-wire but not exposed (docs prescribe thinkingLevel); fn/search/url-context/code-exec/media-res/JSON schema/SSE OK;
-  // text output only; implicit caching works, explicit caching 400s. Docs: sampling params ignored; sync output 64K (the list API
-  // says 32K, 131K accepted on-wire); long decode to 1M only via Interactions background.
-  {
-    id: 'models/gemini-4-argon',
-    labelOverride: 'Gemini 4 Argon',
-    pubDate: '20260930', // Fairwind access; API GA 2026-10-13
-    chatPrice: gemini4ArgonPricing,
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['low', 'medium', 'high'] }, // no 'minimal' (live 400); default 'medium' per docs
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: { cbaElo: 1525 }, // gemini-4-argon-high (LMArena 2026-09-30, preliminary, CI +/-9)
-  },
-
-
-  /// Generation 3.8
-
-  // 3.8 Flash (Stable) - Released September 2, 2026; successor to 3.7 Flash at the same price (intro through 2026-12-31)
-  // Verified live 2026-09-02 (+ sweep): thinkingLevel ['low','medium','high'], 'minimal' 400s; thinkingBudget accepted
-  // on-wire but not exposed (budget=0 == 'low', same as 3.7); fn/search/url-context/code-exec/media-res/JSON schema/SSE OK
-  // '3.8 Flash Cyber' sibling: not on the API list (404 by id), Fairwind-gated
-  {
-    id: 'models/gemini-3.8-flash',
-    labelOverride: 'Gemini 3.8 Flash',
-    pubDate: '20260902',
-    chatPrice: gemini38FlashPricing,
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['low', 'medium', 'high'] }, // no 'minimal' (docs + live 400); default 'medium' per docs
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: { cbaElo: 1494 }, // gemini-3.8-flash-high (LMArena 2026-09-30, preliminary, CI +/-5)
-  },
-
-
-  /// Generation 3.7
-
-  // 3.7 Flash (Stable) - Released August 13, 2026; DEPRECATED October 8, 2026 (no shutdown date announced): requests auto-routed to gemini-3.8-flash
-  {
-    hidden: true, // superseded by gemini-3.8-flash (auto-routed)
-    id: 'models/gemini-3.7-flash',
-    labelOverride: 'Gemini 3.7 Flash',
-    pubDate: '20260813',
-    chatPrice: gemini38FlashPricing, // served as 3.8 Flash; 3.7 Flash dropped from the pricing page
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['low', 'medium', 'high'] }, // no 'minimal' (docs + live 400); default 'medium' per docs
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: { cbaElo: 1488 }, // gemini-3.7-flash-high (LMArena 2026-09-30, preliminary, CI +/-5)
-  },
-
-  // REMOVED: models/gemini-3.7-flash-video-understanding-eap - EAP checkpoint of 3.7 Flash tuned for video
-  // understanding, key-gated when surfaced 2026-08-14; unlisted and hard-404 (GET + generateContent) on the same
-  // key as of 2026-08-17. Deliberately NOT deny-listed: a re-listing shows up as a DEV 'unknown model (add)', and
-  // its API surface was identical to base 3.7 Flash, so the def can be re-created by copying the 3.7 Flash entry.
-
-
-  /// Generation 3.6
-
-  // 3.6 Flash (Stable) - Released July 21, 2026
-  // Improved token efficiency and code/agentic planning capabilities, at a lower price point than 3.5 Flash
-  // Verified live 2026-07-22: thinkingLevel all 4 levels ('minimal' disables thinking), fn/search/code-exec/media-res
-  // all work; thinkingBudget 400'd then but is accepted on-wire as of 2026-08-13 (still not exposed - docs prescribe thinkingLevel)
-  {
-    id: 'models/gemini-3.6-flash',
-    labelOverride: 'Gemini 3.6 Flash',
-    pubDate: '20260721',
-    chatPrice: gemini36FlashPricing,
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['minimal', 'low', 'medium', 'high'] },
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: { cbaElo: 1483 }, // gemini-3.6-flash-high (LMArena 2026-09-30)
-  },
-
-
-  /// Generation 3.5
-
-  // 3.5 Flash (Stable) - Released May 19, 2026 (Google I/O 2026); DEPRECATED October 8, 2026 (no shutdown date announced): requests auto-routed to gemini-3.6-flash
-  {
-    hidden: true, // superseded by gemini-3.6-flash (auto-routed)
-    id: 'models/gemini-3.5-flash',
-    labelOverride: 'Gemini 3.5 Flash',
-    pubDate: '20260519',
-    chatPrice: gemini36FlashPricing, // served as 3.6 Flash; 3.5 Flash dropped from the pricing page
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['minimal', 'low', 'medium', 'high'] },
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: { cbaElo: 1477 }, // gemini-3.5-flash-high (LMArena 2026-08-06; arena scores per-effort, 'high' variant)
-  },
-
-  // 3.5 Flash-Lite (Stable) - Released July 21, 2026
-  // Low-latency, cost-effective subagent model for high-volume automation
-  // Verified live 2026-07-22: thinkingLevel all 4 levels, no thinking by default on trivial prompts, thinkingBudget rejected (400), fn/search/code-exec/media-res all work
-  {
-    id: 'models/gemini-3.5-flash-lite',
-    labelOverride: 'Gemini 3.5 Flash-Lite',
-    pubDate: '20260721',
-    chatPrice: gemini35FlashLitePricing,
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['minimal', 'low', 'medium', 'high'] },
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: { cbaElo: 1454 }, // gemini-3.5-flash-lite (LMArena 2026-09-30)
-  },
-
-
-  /// Generation 3.1
-
-  // 3.1 Pro (Preview) - Released February 19, 2026
-  // First "point one" update - introduces 'medium' thinking level, improved agentic coding
-  {
-    id: 'models/gemini-3.1-pro-preview',
-    labelOverride: 'Gemini 3.1 Pro Preview',
-    pubDate: '20260219',
-    isPreview: true,
-    chatPrice: gemini30ProPricing, // same pricing as 3 Pro
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['low', 'medium', 'high'] }, // adds 'medium' vs 3 Pro's ['low', 'high']
-      { paramId: 'llmVndGeminiMediaResolution' },
-      { paramId: 'llmVndGeminiCodeExecution' },
-      { paramId: 'llmVndGeminiGoogleSearch' },
-      { paramId: 'llmVndGeminiUrlContext' },
-      // { paramId: 'llmVndGeminiComputerUse' }, // we don't have the logic to handle this yet
-    ],
-    benchmark: { cbaElo: 1487 }, // gemini-3.1-pro-preview (LMArena 2026-09-30)
-  },
-  // 3.1 Pro (Preview) - Custom Tools variant - Released February 19, 2026
-  // Better at prioritizing custom tools for users building with a mix of bash and tools
-  {
-    hidden: true, // specialized variant for custom tool prioritization
-    id: 'models/gemini-3.1-pro-preview-customtools',
-    labelOverride: 'Gemini 3.1 Pro Preview (Custom Tools)',
-    pubDate: '20260219',
-    isPreview: true,
-    chatPrice: gemini30ProPricing,
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['low', 'medium', 'high'] },
-=======
   /// Generation 3.7
 
   // 3.7 Flash (Stable) - Released August 13, 2026 - Google's "most intelligent workhorse model yet for
@@ -540,28 +257,11 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     interfaces: IF_30,
     parameterSpecs: [
       { paramId: 'llmVndGemEffort', enumValues: ['low', 'medium', 'high'] }, // no 'minimal' (docs + live 400); default 'medium' per docs
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       { paramId: 'llmVndGeminiMediaResolution' },
       { paramId: 'llmVndGeminiCodeExecution' },
       { paramId: 'llmVndGeminiGoogleSearch' },
       { paramId: 'llmVndGeminiUrlContext' },
     ],
-<<<<<<< HEAD
-    benchmark: { cbaElo: 1487 - 1 }, // -1 (deprio this variant) + gemini-3.1-pro-preview
-  },
-
-  // Nano Banana 2.1 (GA) - Released October 6, 2026; successor to Nano Banana 2 (gemini-3.1-flash-image)
-  // Verified live 2026-10-06: thinkingLevel ['minimal','medium','high'] ('low' 400s; default 'medium', thinks by default),
-  // all 14 aspect ratios, sizes 1K/2K/4K ('512' 400s), system instruction + Google Search + function calling OK, code execution 400s
-  {
-    id: 'models/gemini-nano-banana-2.1',
-    labelOverride: 'Nano Banana 2.1',
-    pubDate: '20261006',
-    chatPrice: geminiNanoBanana21Pricing,
-    interfaces: IF_30,
-    parameterSpecs: [
-      { paramId: 'llmVndGemEffort', enumValues: ['minimal', 'medium', 'high'] },
-=======
     benchmark: { cbaElo: 1490 }, // gemini-3.7-flash-high (LMArena 2026-08-13, preliminary, CI +/-8)
   },
 
@@ -814,7 +514,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     parameterSpecs: [
       { paramId: 'llmVndGemEffort', enumValues: ['minimal', 'low', 'medium', 'high'] },
       // { paramId: 'llmVndGeminiShowThoughts' },
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       { paramId: 'llmVndGeminiGoogleSearch' },
       { paramId: 'llmVndGeminiAspectRatio' },
       { paramId: 'llmVndGeminiImageSize' },
@@ -991,10 +690,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
       { paramId: 'llmVndGeminiMediaResolution' },
       { paramId: 'llmVndGeminiCodeExecution' },
       { paramId: 'llmVndGeminiGoogleSearch' },
-<<<<<<< HEAD
-      { paramId: 'llmVndGeminiUrlContext' },
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       // { paramId: 'llmVndGeminiComputerUse' }, // we don't have the logic to handle this yet
     ],
     benchmark: { cbaElo: 1473 }, // gemini-3-flash (LMArena 2026-07-22)
@@ -1002,11 +697,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
 
   /// Generation 2.5
 
-<<<<<<< HEAD
-  // NOTE: since 2026-09-18 Google limits 2.5 access to users who actively used them before (not deprecated, served until further notice)
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // 2.5 Pro (Stable) - Released June 17, 2025; no shutdown date announced (deprecations page, 2026-08-06) - still serving
   {
     hidden: true,
@@ -1051,32 +741,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
 
   // Managed Agents - require the Interactions API (agent path, not generateContent)
 
-<<<<<<< HEAD
-  // Gemini Omni 1.1 Flash - Released August 27, 2026. Video generation, the Omni family upgrade:
-  // scenes extend in 10s increments to a cumulative 40s (was 3-10s), <=3s of style-reference footage
-  // as input, per-resolution rates (360p draft .. 4K). Same Interactions MODEL-path dispatch as the
-  // 1.0 preview below (the adapter's `isModelOmni` gate matches 'omni' in the id).
-  {
-    id: 'models/gemini-omni-1.1-flash',
-    labelOverride: 'Gemini Omni 1.1 Flash (video)',
-    pubDate: '20260827',
-    chatPrice: geminiOmniPricing, // output at the 720p default video rate - see the const note for the 1.1 resolution tiers
-    interfaces: [
-      LLM_IF_HOTFIX_Sys0ToUsr0,
-      LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_GEM_Interactions,
-    ],
-    benchmark: undefined, // video generation, not benchmarkable on standard tests
-  },
-
-  // Gemini Omni Flash Preview - Released June 30, 2026; DEPRECATED: shutdown October 22, 2026 (-> Omni 1.1 Flash). EXPERIMENTAL video generation.
-  // Text/image -> a short 720p video (3-10s, with baked-in audio). Rides the Interactions API but on the
-  // MODEL path (not an agent): the adapter's `isOmni` gate sends `model` + omits store/background, and the
-  // parser emits the inline mp4 as an EPHEMERAL video (played in-memory, NOT saved). Audio/video INPUT are
-  // unsupported (verified 2026-07-01: "Audio input modality is not enabled"). Vision (image) input is used
-  // for image-to-video. Output is billed by tokens (~58k for a short clip). See kb/modules/LLM-gemini-interactions.md.
-  {
-    hidden: true, // superseded by gemini-omni-1.1-flash (2026-08-27) - kept resolvable for users who already selected it
-=======
   // Gemini Omni Flash Preview - Released June 30, 2026. EXPERIMENTAL video generation.
   // Text/image -> a short 720p video (3-10s, with baked-in audio). Rides the Interactions API but on the
   // MODEL path (not an agent): the adapter's `isOmni` gate sends `model` + omits store/background, and the
@@ -1084,15 +748,10 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
   // unsupported (verified 2026-07-01: "Audio input modality is not enabled"). Vision (image) input is used
   // for image-to-video. Output is billed by tokens (~58k for a short clip). See kb/modules/LLM-gemini-interactions.md.
   {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     id: 'models/gemini-omni-flash-preview',
     labelOverride: 'Gemini Omni Flash Preview (video)',
     pubDate: '20260630',
     isPreview: true,
-<<<<<<< HEAD
-    deprecated: '2026-10-22',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     chatPrice: geminiOmniPricing, // paid-tier only: input $1.50, output priced at the video rate $17.50/MTok (~$0.10/s of 720p)
     interfaces: [
       LLM_IF_HOTFIX_Sys0ToUsr0, //
@@ -1106,29 +765,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     benchmark: undefined, // video generation, not benchmarkable on standard tests
   },
 
-<<<<<<< HEAD
-  // Antigravity Agent Preview (09-2026) - Released Sep 17, 2026; replaces 05-2026
-  // General-purpose managed agent: powered by Gemini 3.8 Flash by default (selectable via agent_config.model, which we don't send),
-  // runs inside a Google-hosted Linux sandbox with default tools (code_execution, google_search, url_context) plus file tools with
-  // PascalCase params (write_to_file, replace_file_content, view_file, list_dir, find_by_name, grep_search). Interactions-only
-  // (generateContent 400s). 1M context (compacted at ~135k), 64K output. Sandbox compute is not billed during the preview.
-  // We send `environment: "remote"` (fresh sandbox per run) and `background: false`. See gemini.interactionsCreate.ts for the request shape.
-  // Docs: https://ai.google.dev/gemini-api/docs/antigravity-agent
-  {
-    id: 'models/antigravity-preview-09-2026',
-    labelOverride: 'Antigravity Agent Preview (2026-09)',
-    pubDate: '20260914', // first seen on the list API; announced 2026-09-17
-    isPreview: true,
-    chatPrice: gemini38FlashPricing, // PAYG on underlying tokens - default model is gemini-3.8-flash; tool/compute not billed during preview
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_GEM_Interactions],
-    // No per-model parameters yet - default tool set is enabled implicitly. Future: a tools-allowlist parameter to restrict the default set.
-    benchmark: undefined, // Agent harness, not benchmarkable on standard tests
-  },
-
-  // Antigravity Agent Preview (05-2026) - Released May 19, 2026; DEPRECATED: shutdown October 5, 2026 (replaced by 09-2026; still listed and serving as of 2026-10-21)
-  {
-    hidden: true, // superseded by antigravity-preview-09-2026 - kept resolvable for users who already selected it until shutdown
-=======
   // Antigravity Agent Preview - Released May 19, 2026
   // General-purpose managed agent: powered by Gemini 3.7 Flash by default (docs 2026-08-13; default moved
   // 3.5 -> 3.6 on 2026-07-28, -> 3.7 on 2026-08-13; selectable via agent_config.model, which we don't send),
@@ -1138,21 +774,14 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
   // rejects background=true on this agent). See gemini.interactionsCreate.ts for the request shape.
   // Docs: https://ai.google.dev/gemini-api/docs/antigravity-agent
   {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     id: 'models/antigravity-preview-05-2026',
     labelOverride: 'Antigravity Agent Preview (2026-05)',
     pubDate: '20260519',
     isPreview: true,
-<<<<<<< HEAD
-    deprecated: '2026-10-05',
-    chatPrice: gemini38FlashPricing, // PAYG on underlying tokens - default model is gemini-3.8-flash; tool/compute not billed during preview
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_GEM_Interactions],
-=======
     chatPrice: gemini37FlashPricing, // PAYG on underlying tokens - default model is gemini-3.7-flash as of 2026-08-13; tool/compute not billed during preview
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_GEM_Interactions],
     // No per-model parameters yet - default tool set is enabled implicitly. Future: expose env handle
     // reuse for stateful sessions, or a tools-allowlist parameter to restrict the default set.
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: undefined, // Agent harness, not benchmarkable on standard tests
   },
 
@@ -1182,21 +811,13 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     benchmark: undefined, // Deep research model, not benchmarkable on standard tests
   },
 
-<<<<<<< HEAD
-  // Deep Research Pro Preview - Released December 11, 2025; DEPRECATED: shutdown October 23, 2026 (-> deep-research-preview-04-2026)
-=======
   // Deep Research Pro Preview - Released December 11, 2025
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     hidden: true, // yield to newer 2026-04 models
     id: 'models/deep-research-pro-preview-12-2025',
     labelOverride: 'Deep Research Pro Preview',
     pubDate: '20251211',
     isPreview: true,
-<<<<<<< HEAD
-    deprecated: '2026-10-23',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     chatPrice: gemini25ProPricing,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_GEM_Interactions],
     parameterSpecs: [{ paramId: 'llmVndGeminiAgentViz' }, { paramId: 'llmVndGeminiThinkingBudget' }],
@@ -1208,11 +829,7 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
 
   // 2.5 Flash
   {
-<<<<<<< HEAD
-    hidden: true, // outperformed by 3 Flash Preview (1473 vs 1409) - no shutdown date announced (2026-08-06)
-=======
     hidden: true, // outperformed by 3 Flash Preview (1473 vs 1410) - no shutdown date announced (2026-08-06)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     id: 'models/gemini-2.5-flash',
     labelOverride: 'Gemini 2.5 Flash',
     pubDate: '20250617',
@@ -1223,11 +840,7 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
       { paramId: 'llmVndGeminiGoogleSearch' },
       { paramId: 'llmVndGeminiUrlContext' },
     ],
-<<<<<<< HEAD
-    benchmark: { cbaElo: 1409 }, // gemini-2.5-flash
-=======
     benchmark: { cbaElo: 1410 }, // gemini-2.5-flash
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // REMOVED MODELS (no longer returned by API as of Nov 20, 2025):
@@ -1268,10 +881,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
   // normalized 0-1000 - never returns annotated images, a client-side overlay renderer would make this shine
   // Verified live 2026-07-31: generateContent works (no phantom), thinkingLevel all 4 levels ('minimal' -> 0 thoughts),
   // emits thoughtSignature, code execution + search grounding both work (code exec = its "zoom in" trick for gauges/small print)
-<<<<<<< HEAD
-  // URL Context verified independently with successful retrieval, 2026-10-22.
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // NOTE: sibling endpoint gemini-robotics-er-2-streaming-preview is bidiGenerateContent-only (Live API),
   // auto-excluded by the generateContent filter - do not add a def for it
   {
@@ -1285,14 +894,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
       { paramId: 'llmVndGemEffort', enumValues: ['minimal', 'low', 'medium', 'high'] }, // docs recommend 'medium' for latency/performance balance
       { paramId: 'llmVndGeminiCodeExecution' },
       { paramId: 'llmVndGeminiGoogleSearch' },
-<<<<<<< HEAD
-      { paramId: 'llmVndGeminiUrlContext' },
-    ],
-    benchmark: undefined, // Robotics model, not benchmarkable on standard tests
-  },
-
-  // REMOVED: models/gemini-robotics-er-1.6-preview (shutdown August 31, 2026, enforced same-day: unlisted + hard-404 on generateContent; superseded by Robotics-ER 2)
-=======
     ],
     benchmark: undefined, // Robotics model, not benchmarkable on standard tests
   },
@@ -1311,7 +912,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     benchmark: undefined, // Robotics model, not benchmarkable on standard tests
   },
 
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // REMOVED: models/gemini-robotics-er-1.5-preview (shutdown April 30, 2026; gone from the list API entirely as of 2026-08-13)
 
   // 2.5 Flash Image
@@ -1320,17 +920,10 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     id: 'models/gemini-2.5-flash-image',
     labelOverride: 'Nano Banana',
     pubDate: '20251002',
-<<<<<<< HEAD
-    deprecated: '2027-03-15',
-    chatPrice: { input: 0.30, output: undefined }, // Per pricing page: $0.30 text/image input, $0.039 per image output, but the text output is not stated
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
-    parameterSpecs: [{ paramId: 'llmVndGeminiAspectRatio', enumValues: GEM_IMAGE_AR_NO_EXTREMES }],
-=======
     deprecated: '2026-10-02',
     chatPrice: { input: 0.30, output: undefined }, // Per pricing page: $0.30 text/image input, $0.039 per image output, but the text output is not stated
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
     parameterSpecs: [{ paramId: 'llmVndGeminiAspectRatio' }],
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: undefined, // Non-benchmarkable because generates images
   },
   // 2.5 Flash Image Preview - SHUT DOWN January 15, 2026
@@ -1341,32 +934,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
   // - models/gemini-2.5-flash-preview-04-17-thinking (Cursor variant, superseded)
 
 
-<<<<<<< HEAD
-  // 3.8 Flash TTS / 3.8 Flash-Lite TTS (Stable) - Released September 22, 2026; Flash-Lite TTS replaces 3.1 Flash TTS Preview
-  // Interfaces mirror 3.1 Flash TTS, verified end-to-end on 3.1 only (2026-09-22: audio-only request, no system instruction, PCM -> WAV).
-  // Verified live 2026-10-02: systemInstruction 400s ("Developer instruction is not enabled"); non-streaming returns audio/wav
-  // (3.1 returns audio/l16 PCM); streamGenerateContent works (audio/l16 chunks) but we keep the NoStream path
-  {
-    id: 'models/gemini-3.8-flash-tts',
-    labelOverride: 'Gemini 3.8 Flash TTS',
-    pubDate: '20260922',
-    chatPrice: gemini38FlashTTSPricing,
-    interfaces: [
-      LLM_IF_OAI_Chat, LLM_IF_OAI_Vision,
-      LLM_IF_Outputs_Audio, LLM_IF_Outputs_NoText,
-      LLM_IF_HOTFIX_StripSys0, // TTS: no system instruction
-      LLM_IF_HOTFIX_NoStream, // TTS: no streaming - use generateContent instead
-    ],
-    benchmark: undefined, // TTS models are not benchmarkable
-  },
-  {
-    id: 'models/gemini-3.8-flash-lite-tts',
-    labelOverride: 'Gemini 3.8 Flash-Lite TTS',
-    pubDate: '20260922',
-    chatPrice: gemini38FlashLiteTTSPricing,
-    interfaces: [
-      LLM_IF_OAI_Chat, LLM_IF_OAI_Vision,
-=======
   // 3.1 Flash TTS Preview - Released April 15, 2026
   // Cost-efficient, expressive, and steerable text-to-speech model
   {
@@ -1378,7 +945,6 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     chatPrice: gemini31FlashTTSPricing,
     interfaces: [
       LLM_IF_OAI_Chat, LLM_IF_OAI_Vision,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       LLM_IF_Outputs_Audio, LLM_IF_Outputs_NoText,
       LLM_IF_HOTFIX_StripSys0, // TTS: no system instruction
       LLM_IF_HOTFIX_NoStream, // TTS: no streaming - use generateContent instead
@@ -1386,38 +952,12 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     benchmark: undefined, // TTS models are not benchmarkable
   },
 
-<<<<<<< HEAD
-  // 3.1 Flash TTS Preview - Released April 15, 2026; DEPRECATED: shutdown November 17, 2026 (-> gemini-3.8-flash(-lite)-tts)
-  // Cost-efficient, expressive, and steerable text-to-speech model
-  {
-    hidden: true, // audio outputs are unavailable
-    id: 'models/gemini-3.1-flash-tts-preview',
-    labelOverride: 'Gemini 3.1 Flash TTS Preview',
-    pubDate: '20260415',
-    isPreview: true,
-    deprecated: '2026-11-17',
-    chatPrice: gemini31FlashTTSPricing,
-    interfaces: [
-      LLM_IF_OAI_Chat, LLM_IF_OAI_Vision,
-      LLM_IF_Outputs_Audio, LLM_IF_Outputs_NoText,
-      LLM_IF_HOTFIX_StripSys0, // TTS: no system instruction
-      LLM_IF_HOTFIX_NoStream, // TTS: no streaming - use generateContent instead
-    ],
-    benchmark: undefined, // TTS models are not benchmarkable
-  },
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // 2.5 Flash Preview TTS
   {
     hidden: true, // audio outputs are unavailable as of 2025-05-27
     id: 'models/gemini-2.5-flash-preview-tts',
     pubDate: '20250520',
     isPreview: true,
-<<<<<<< HEAD
-    deprecated: '2026-11-17',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     chatPrice: gemini25FlashPreviewTTSPricing,
     interfaces: [
       LLM_IF_OAI_Chat, LLM_IF_OAI_Vision,
@@ -1429,15 +969,8 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
   },
 
   // REMOVED MODELS - we do not support Native Audio / Live API models:
-<<<<<<< HEAD
-  // - models/gemini-3.8-live, models/gemini-3.8-live-extended-thinking (Live API, released September 15, 2026)
   // - models/gemini-3.5-live-translate-preview (Live API, real-time translation)
   // - models/gemini-3.1-flash-live-preview (Live API, released March 26, 2026)
-  // - models/gemini-robotics-er-2-streaming-preview (bidiGenerateContent only, 400s on generateContent - verified 2026-09-02)
-=======
-  // - models/gemini-3.5-live-translate-preview (Live API, real-time translation)
-  // - models/gemini-3.1-flash-live-preview (Live API, released March 26, 2026)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // - models/gemini-2.5-flash-native-audio-latest / -preview-09-2025 / -preview-12-2025
   // REMOVED MODELS (old dialog models superseded by native audio preview):
   // - models/gemini-2.5-flash-preview-native-audio-dialog
@@ -1529,11 +1062,7 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
     parameterSpecs: [{ paramId: 'llmVndGemEffort', enumValues: ['minimal', 'high'] }],
     chatPrice: geminiExpFree, // Free tier only according to pricing page
-<<<<<<< HEAD
-    benchmark: { cbaElo: 1453 }, // gemma-4-31b
-=======
     benchmark: { cbaElo: 1451 }, // gemma-4-31b
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     hidden: true, // smaller MoE variant
@@ -1543,11 +1072,7 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
     parameterSpecs: [{ paramId: 'llmVndGemEffort', enumValues: ['minimal', 'high'] }],
     chatPrice: geminiExpFree, // Free tier only according to pricing page
-<<<<<<< HEAD
-    benchmark: { cbaElo: 1437 }, // gemma-4-26b-a4b
-=======
     benchmark: { cbaElo: 1438 }, // gemma-4-26b-a4b
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // REMOVED MODELS (no longer returned by API as of June 2026):
@@ -1564,18 +1089,11 @@ const _knownGeminiModels = llmsDefineModels<_GeminiModelDef>()([
 
   /// Media Generation Models - NOTE: THESE ARE FILTERED OUT (!) - but here anyway for reference
 
-<<<<<<< HEAD
-  // LISTED BUT FILTERED (as of 2026-10-02, no generateContent chat path or name-filtered):
-  // - models/veo-3.1-{generate,fast-generate,lite-generate}-preview (predictLongRunning only; shutdown October 22, 2026 -> gemini-omni-1.1-flash)
-  // - models/lyria-3.5, models/lyria-3-{clip,pro}-preview (music generation - DOES expose generateContent, dropped by the 'Lyria' name filter)
-  // - models/gemini-embedding-{001,2,2-preview} (embedContent only)
-=======
   // LISTED BUT FILTERED (as of 2026-07-22, no generateContent chat path or name-filtered):
   // - models/imagen-4.0-{generate,ultra-generate,fast-generate}-001 (predict only)
   // - models/veo-3.1-{generate,fast-generate,lite-generate}-preview (predictLongRunning only)
   // - models/lyria-3-{clip,pro}-preview (music generation - DOES expose generateContent, dropped by the 'Lyria' name filter)
   // - models/gemini-embedding-2, models/gemini-embedding-2-preview (embedContent only)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // REMOVED MODELS (no longer returned by API as of Nov 20, 2025):
   // - models/imagen-3.0-generate-002 (Imagen 3 image generation - replaced by Nano Banana models)
@@ -1635,19 +1153,9 @@ export function geminiFilterModels(geminiModel: GeminiWire_API_Models_List.Model
 
 
 const _sortOderIdPrefix: string[] = [
-<<<<<<< HEAD
-  // Gemini 4 family above everything (both id dialects)
-  'models/gemini-4-argon',
-  'models/gemini-4-',
-  'models/gemini-4.',
-  'models/gemini-3.8-flash',
-  'models/gemini-3.8-',
-  'models/gemini-3.8',
-=======
   // speculative: sort a future Gemini 4 family above everything the day it appears (both id dialects)
   'models/gemini-4-',
   'models/gemini-4.',
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   'models/gemini-3.7-flash',
   'models/gemini-3.7-',
   'models/gemini-3.7',
@@ -1660,14 +1168,7 @@ const _sortOderIdPrefix: string[] = [
   'models/gemini-3.5',
   'models/gemini-3.1-pro-preview',
   'models/gemini-3.1-pro-preview-customtools',
-<<<<<<< HEAD
-  'models/gemini-omni-1.1-flash',
-  'models/gemini-omni-flash-preview',
-  'models/gemini-nano-banana-2.1',
-  'models/gemini-nano-banana-',
-=======
   'models/gemini-omni-flash-preview', // display: after the 3.1 Pro models, before Nano Banana 2 (this list, not the _knownGeminiModels order, drives display sort - geminiSortModels)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   'models/gemini-3.1-flash-image',
   'models/gemini-3.1-flash-image-preview',
   'models/gemini-3.1-flash-lite-image',

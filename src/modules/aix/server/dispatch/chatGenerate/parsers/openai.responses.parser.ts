@@ -13,10 +13,6 @@ import { openAIUpstreamErrorLogLevel } from './openai.error-severity';
 import { stripXAIDefectiveCitations, XAIDefectiveCitationsFilter } from './xai.transform-citationsLeak';
 
 import { OpenAIWire_API_Responses, OpenAIWire_Responses_Tools } from '../../wiretypes/openai.wiretypes';
-<<<<<<< HEAD
-import { OperationRetrySignal } from '../chatGenerate.operation-retry';
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -87,38 +83,9 @@ function _findImageGenToolCfg(tools: TResponse['tools']): TImageGenToolCfg | und
  * parser needs no such check, as it emits content from this same .output.
  * Empirical 2026-07-03 (5/5 GPT-5.5 Pro + web_search repros); same upstream behavior independently hit by
  * vercel/ai#6534 and openai/codex#10055.
-<<<<<<< HEAD
- *
- * Only the LAST output item counts (#1208): a message that completed and was then followed by more items (a
- * hosted code_interpreter_call, a function_call, ...) is an intermediate step, not the answer - the failure cut
- * the turn short, and salvaging it rendered a truncated reply as a clean success with no usage and no error.
- */
-function _isSalvageableFailedOutput(output: TResponse['output']): boolean {
-  if (!OPENAI_RESPONSES_SALVAGE_FAILED || !output.length) return false;
-  const lastItem = output[output.length - 1];
-  return lastItem.type === 'message' && lastItem.status === 'completed';
-}
-
-/**
- * HTTP-equivalent status of a transient in-band error worth an operation retry (like Anthropic's overloaded_error), or undefined.
- * #1210 shape: { type: 'invalid_request_error', code: 'rate_limit_exceeded', message: "We're currently processing too many requests - please try again later." }
- * No denylist: in-band errors on a 200 stream are past admission (auth, quota, size); HTTP-level ones are retried before the parser runs.
- *
- * The name of the failure sits in `code` or in `type` depending on the carrier: the 'response.failed' error object
- * is { code, message } (code: 'server_error'), the 'error' event and the HTTP bodies also have a `type`.
- */
-function _transientErrorToHttpStatus(error: null | undefined | { type?: string | null, code?: string | number | null, message?: string | null }): 429 | 500 | 529 | undefined {
-  const names = [error?.code, error?.type];
-  if (names.includes('rate_limit_exceeded') || /processing too many requests/i.test(error?.message || '')) return 429;
-  // OpenAI's overload pair, documented as an HTTP 503: reported as 529, our status for the 'overloaded' retry class (a bare 503 reads as transient)
-  if (names.includes('server_is_overloaded') || names.includes('service_unavailable_error')) return 529;
-  if (names.includes('server_error')) return 500;
-  return undefined;
-=======
  */
 function _isSalvageableFailedOutput(output: TResponse['output']): boolean {
   return OPENAI_RESPONSES_SALVAGE_FAILED && output.some(item => item.type === 'message' && item.status === 'completed');
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 
@@ -357,34 +324,19 @@ class ResponseParserStateMachine {
 /**
  * OpenAI Responses API Streaming Parser
  *
-<<<<<<< HEAD
- * @param rspVendor the Responses vendor (AixWire_Vendors.RSP_VENDORS) - tags the reasoning continuity handle so it round-trips back
- *   to the SAME provider. The OpenAI Responses wire format is shared with xAI and Meta, but the encrypted_content blob
- *   and the rs_... id are vendor-server-private (different keys, different state). Mixing them produces
- *   "Item with id rs_... not found" or worse silent corruption.
- */
-export function createOpenAIResponsesEventParser(rspVendor: AixWire_Vendors.RspVendor): ChatGenerateParseFunction {
-=======
  * @param vendor 'openai' (default) or 'xai' - tags the reasoning continuity handle so it round-trips back
  *   to the SAME provider. The OpenAI Responses wire format is shared with xAI, but the encrypted_content blob
  *   and the rs_... id are vendor-server-private (different keys, different state). Mixing them produces
  *   "Item with id rs_... not found" or worse silent corruption.
  */
 export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): ChatGenerateParseFunction {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const R = new ResponseParserStateMachine();
 
   // [xAI] grok-4.6 leaks internal citation directives into web_search answer text - strip them (see xai.transform-citationsLeak.ts)
-<<<<<<< HEAD
-  const xaiCitationsFilter = rspVendor === 'xai' ? new XAIDefectiveCitationsFilter() : undefined;
-
-  return function(pt: IParticleTransmitter, eventData: string, _eventName?: string, context?: ChatGenerateParseContext) {
-=======
   const xaiCitationsFilter = vendor === 'xai' ? new XAIDefectiveCitationsFilter() : undefined;
 
   return function(pt: IParticleTransmitter, eventData: string) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // throws on malformed event data
     const chunkData = JSON.parse(eventData);
@@ -455,11 +407,7 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
 
       case 'response.completed':
         // CHANGE of { ..fields.. } expected
-<<<<<<< HEAD
-        R.setResponse(eventType, event.response, ['status', 'output', 'usage', 'service_tier', 'tool_usage' /*, 'completed_at' (not parsed) */]); // service_tier settles ('auto' -> served tier) and tool_usage fills in along the way
-=======
         R.setResponse(eventType, event.response, ['status', 'output', 'usage' /*, 'service_tier', 'completed_at' (not yet parsed) */]);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
         // -> Status: determine stop reason based on streamed content
         pt.setTokenStopReason(R.hasFunctionCalls ? 'ok-tool_invocations' : 'ok');
@@ -468,11 +416,7 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
         // TODO: verify that we correctly captured all the outputs?
 
         // -> Metrics: timing always, tokens only when the usage block carries them (#1149)
-<<<<<<< HEAD
-        pt.updateMetrics(_fromResponseMetrics(event.response, R.parserCreationTimestamp, R.timeToFirstEvent));
-=======
         pt.updateMetrics(_fromResponseMetrics(event.response.usage, R.parserCreationTimestamp, R.timeToFirstEvent));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
         // -> End of the response
         R.markResponseSealed();
@@ -485,11 +429,7 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
         R.markResponseSealed();
 
         // -> Metrics: timing always, even on failure (#1149; wrapped-failed responses carry usage: null)
-<<<<<<< HEAD
-        pt.updateMetrics(_fromResponseMetrics(event.response, R.parserCreationTimestamp, R.timeToFirstEvent));
-=======
         pt.updateMetrics(_fromResponseMetrics(event.response.usage, R.parserCreationTimestamp, R.timeToFirstEvent));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
         // #1149 salvage: completed message + streamed text -> success (see _isSalvageableFailedOutput)
         const failedError = event.response.error;
@@ -500,35 +440,19 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
           break;
         }
 
-<<<<<<< HEAD
-        const failedText = !failedError ? 'Response failed with no error details.'
-          : `${safeErrorString(failedError.code) || 'Error'}: ${safeErrorString(failedError.message) || 'unknown.'}`;
-
-        // Genuine failure: retry if transient (the deferred mid-stream 'error' lands here when the message didn't complete), else surface the error
-        const failedRetryHttpStatus = _transientErrorToHttpStatus(failedError);
-        if (failedRetryHttpStatus && context?.hasRetriesForHttpStatus(failedRetryHttpStatus))
-          throw new OperationRetrySignal(failedText, { causeHttp: failedRetryHttpStatus, causeConn: failedError?.code });
-
-        pt.setTokenStopReason('cg-issue');
-        pt.setDialectTerminatingIssue(failedText, IssueSymbols.Generic, openAIUpstreamErrorLogLevel(failedError));
-=======
         // Genuine failure: surface the error
         pt.setTokenStopReason('cg-issue');
         pt.setDialectTerminatingIssue(!failedError ? 'Response failed with no error details.'
           : `${safeErrorString(failedError.code) || 'Error'}: ${safeErrorString(failedError.message) || 'unknown.'}`, IssueSymbols.Generic, openAIUpstreamErrorLogLevel(failedError));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         break;
       }
 
       case 'response.incomplete':
         R.setResponse(eventType, event.response);
         R.markResponseSealed();
-<<<<<<< HEAD
-=======
 
         // -> Metrics: timing always, tokens when the usage block carries them (#1149)
         pt.updateMetrics(_fromResponseMetrics(event.response.usage, R.parserCreationTimestamp, R.timeToFirstEvent));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
         // -> Metrics: timing always, tokens when the usage block carries them (#1149)
         pt.updateMetrics(_fromResponseMetrics(event.response, R.parserCreationTimestamp, R.timeToFirstEvent));
@@ -558,11 +482,7 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
         if (event.item.type === 'message') {
           const messagePhase = event.item.phase;
           if (messagePhase === 'commentary' || messagePhase === 'final_answer')
-<<<<<<< HEAD
-            pt.sendSetVendorState({ p: 'svs', vendor: rspVendor, state: { messagePhase } });
-=======
             pt.sendSetVendorState({ p: 'svs', vendor: vendor, state: { messagePhase } });
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         }
         break;
 
@@ -589,30 +509,18 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
             // - neither: nothing to round-trip
             // [DEV] surface divergences from this contract
             if (!reasoningId && !reasoningEC)
-<<<<<<< HEAD
-              console.warn(`[DEV] AIX: ${rspVendor} Responses: reasoning item done with neither id nor encrypted_content - no continuity handle captured for this turn`, { doneItem });
-            else if (!reasoningEC)
-              console.log(`[DEV] AIX: ${rspVendor} Responses: reasoning item done has id but no encrypted_content - dropping handle (stateless round-trip requires include:['reasoning.encrypted_content'] on the request)`);
-            else if (!reasoningId)
-              console.log(`[DEV] AIX: ${rspVendor} Responses: reasoning item done has encrypted_content but no id - dropping handle (incomplete reasoning item from upstream)`);
-=======
               console.warn(`[DEV] AIX: ${vendor} Responses: reasoning item done with neither id nor encrypted_content - no continuity handle captured for this turn`, { doneItem });
             else if (!reasoningEC)
               console.log(`[DEV] AIX: ${vendor} Responses: reasoning item done has id but no encrypted_content - dropping handle (stateless round-trip requires include:['reasoning.encrypted_content'] on the request)`);
             else if (!reasoningId)
               console.log(`[DEV] AIX: ${vendor} Responses: reasoning item done has encrypted_content but no id - dropping handle (incomplete reasoning item from upstream)`);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
             if (reasoningEC && reasoningId) {
               // Defensive: ensure an ma fragment exists as the attach target for the svs particle below.
               pt.appendReasoningText('');
               pt.sendSetVendorState({
                 p: 'svs',
-<<<<<<< HEAD
-                vendor: rspVendor,
-=======
                 vendor: vendor,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
                 state: {
                   reasoningItem: {
                     id: reasoningId,
@@ -655,11 +563,7 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
                 _imageGenerationMimeType(doneItem), // infer from output_format echoed in the item
                 igResult,
                 igRevisedPrompt || 'Generated image',
-<<<<<<< HEAD
-                R.imageGenToolCfg?.model || R.responseModel || AIX_OAI_DEFAULT_IMAGE_GEN_MODEL, // generator: the cached tool config, else the responding model ([Meta AI] muse-image-1.0 echoes no tools), else the OpenAI default
-=======
                 R.imageGenToolCfg?.model || AIX_OAI_DEFAULT_IMAGE_GEN_MODEL, // generator: prefer the cached tool config, fallback to current default
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
                 igRevisedPrompt || '', // prompt used
               );
             else
@@ -930,17 +834,8 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
           break;
         }
 
-<<<<<<< HEAD
-        // Transient and retries left: unwind to the operation retrier (#1210)
-        const retryHttpStatus = _transientErrorToHttpStatus(event.error ?? event);
-        if (retryHttpStatus && context?.hasRetriesForHttpStatus(retryHttpStatus))
-          throw new OperationRetrySignal(errorText, { causeHttp: retryHttpStatus, causeConn: errorCode });
-
-        // Nothing to salvage - fail now (and seal, so the trailing 'response.failed' echo doesn't re-report)
-=======
         // Nothing to salvage - fail now (and seal, so the trailing 'response.failed' echo doesn't re-report)
         // FIXME: potential point for throwing OperationRetrySignal
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         R.markResponseSealed();
         pt.updateMetrics(_fromResponseMetrics(undefined, R.parserCreationTimestamp, R.timeToFirstEvent)); // timing even on failure (#1149)
         pt.setTokenStopReason('cg-issue');
@@ -986,17 +881,10 @@ export function createOpenAIResponsesEventParser(vendor: 'openai' | 'xai'): Chat
 /**
  * OpenAI Responses API Non-Streaming Parser
  *
-<<<<<<< HEAD
- * @param rspVendor the Responses vendor (AixWire_Vendors.RSP_VENDORS) - see createOpenAIResponsesEventParser for the rationale on
- *   why each vendor gets its own _vnd namespace (different encryption keys + private item ids).
- */
-export function createOpenAIResponseParserNS(rspVendor: AixWire_Vendors.RspVendor): ChatGenerateParseFunction {
-=======
  * @param vendor 'openai' (default) or 'xai' - see createOpenAIResponsesEventParser for the rationale on
  *   why xAI gets its own _vnd namespace (different encryption keys + private item ids).
  */
 export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGenerateParseFunction {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const parserCreationTimestamp = Date.now();
 
@@ -1006,11 +894,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
     const responseData = JSON.parse(eventData);
 
     // .error: transmits upstream errors pre-parsing (object wouldn't be valid)
-<<<<<<< HEAD
-    if (_forwardResponseErrorNS(responseData, pt, context)) {
-=======
     if (_forwardResponseError(responseData, pt)) {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       pt.updateMetrics({ dtAll: Date.now() - parserCreationTimestamp }); // timing even on failure (#1149)
       return;
     }
@@ -1033,11 +917,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
     // NOTE: we don't do it for full responses, because they're supposed to be 'complete' - i.e. no 'background' execution
 
     // -> Metrics: timing always, tokens only when the usage block carries them (#1149)
-<<<<<<< HEAD
-    pt.updateMetrics(_fromResponseMetrics(response, parserCreationTimestamp, undefined));
-=======
     pt.updateMetrics(_fromResponseMetrics(response.usage, parserCreationTimestamp, undefined));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // -> Status
 
@@ -1148,19 +1028,11 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
 
           // [DEV] surface cases that diverge from our continuity round-trip expectations (see streaming path for rationale)
           if (!reasoningId && !reasoningEC)
-<<<<<<< HEAD
-            console.warn(`[DEV] AIX: ${rspVendor}-Response-NS: reasoning item has neither id nor encrypted_content - no continuity handle captured for this turn`, { oItem });
-          else if (!reasoningEC)
-            console.log(`[DEV] AIX: ${rspVendor}-Response-NS: reasoning item has id but no encrypted_content - dropping handle (stateless round-trip requires include:['reasoning.encrypted_content'] on the request)`);
-          else if (!reasoningId)
-            console.log(`[DEV] AIX: ${rspVendor}-Response-NS: reasoning item has encrypted_content but no id - dropping handle (incomplete reasoning item from upstream)`);
-=======
             console.warn(`[DEV] AIX: ${vendor}-Response-NS: reasoning item has neither id nor encrypted_content - no continuity handle captured for this turn`, { oItem });
           else if (!reasoningEC)
             console.log(`[DEV] AIX: ${vendor}-Response-NS: reasoning item has id but no encrypted_content - dropping handle (stateless round-trip requires include:['reasoning.encrypted_content'] on the request)`);
           else if (!reasoningId)
             console.log(`[DEV] AIX: ${vendor}-Response-NS: reasoning item has encrypted_content but no id - dropping handle (incomplete reasoning item from upstream)`);
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
           // Capture ONLY when both id and encryptedContent are present (canonical, complete handle).
           if (reasoningEC && reasoningId) {
@@ -1168,11 +1040,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
             pt.appendReasoningText('');
             pt.sendSetVendorState({
               p: 'svs',
-<<<<<<< HEAD
-              vendor: rspVendor,
-=======
               vendor: vendor,
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               state: {
                 reasoningItem: {
                   id: reasoningId,
@@ -1200,11 +1068,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
 
           // [gpt-5.4+] forward the message phase before the item's text (mirrors the streaming path)
           if (messagePhase === 'commentary' || messagePhase === 'final_answer')
-<<<<<<< HEAD
-            pt.sendSetVendorState({ p: 'svs', vendor: rspVendor, state: { messagePhase } });
-=======
             pt.sendSetVendorState({ p: 'svs', vendor: vendor, state: { messagePhase } });
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
           // Message
           for (const content of messageContent) {
@@ -1212,11 +1076,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
             switch (contentType) {
               case 'output_text':
                 // [xAI] strip leaked citation directives (see xai.transform-citationsLeak.ts)
-<<<<<<< HEAD
-                pt.appendText(rspVendor === 'xai' ? stripXAIDefectiveCitations(content.text || '') : (content.text || ''));
-=======
                 pt.appendText(vendor === 'xai' ? stripXAIDefectiveCitations(content.text || '') : (content.text || ''));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
                 // -> URL Citations: Parse annotations if present
                 if (content.annotations && Array.isArray(content.annotations))
@@ -1267,11 +1127,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
               _imageGenerationMimeType(oItem), // infer from output_format echoed in the item
               igResult,
               igRevisedPrompt || 'Generated image',
-<<<<<<< HEAD
-              imageGenToolCfg?.model || response.model || AIX_OAI_DEFAULT_IMAGE_GEN_MODEL, // generator: the echoed tools (the API does not echo the model per item), else the responding model ([Meta AI] muse-image-1.0 echoes no tools), else the OpenAI default
-=======
               imageGenToolCfg?.model || AIX_OAI_DEFAULT_IMAGE_GEN_MODEL, // generator: read from echoed tools (API does not echo model per-item), fallback to current default
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               igRevisedPrompt || '', // prompt used
             );
           else
@@ -1311,12 +1167,7 @@ export function createOpenAIResponseParserNS(vendor: 'openai' | 'xai'): ChatGene
 }
 
 
-<<<<<<< HEAD
-function _fromResponseMetrics(response: Pick<OpenAIWire_API_Responses.Response, 'model' | 'usage' | 'service_tier' | 'tool_usage' | 'output'> | undefined, parserCreationTimestamp: number, timeToFirstEvent: number | undefined): AixWire_Particles.CGSelectMetrics {
-  const usage = response?.usage;
-=======
 function _fromResponseMetrics(usage: OpenAIWire_API_Responses.Response['usage'], parserCreationTimestamp: number, timeToFirstEvent: number | undefined): AixWire_Particles.CGSelectMetrics {
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Time Metrics - measured locally (parser-creation -> now), independent of the upstream `usage` block.
   // Emitted UNCONDITIONALLY: long-running Responses models (o-series `-pro`, deep-research, background
@@ -1329,15 +1180,6 @@ function _fromResponseMetrics(usage: OpenAIWire_API_Responses.Response['usage'],
   if (timeToFirstEvent !== undefined)
     metricsUpdate.dtStart = timeToFirstEvent;
 
-<<<<<<< HEAD
-  // Code executions: one code_interpreter_call item per sandbox run (OpenAI and xAI). OpenAI's usage carries no counter
-  // (containers bill per session, not per run), so count the terminal output - also when the event omits usage (#1231)
-  const nCodeExec = response?.output?.filter(item => item.type === 'code_interpreter_call').length ?? 0;
-  if (nCodeExec > 0)
-    metricsUpdate.nCodeExec = nCodeExec;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Token Metrics - only when the upstream usage block carries completion tokens
   if (usage?.output_tokens === undefined) {
     // Warn (dev) when usage is present but lacks completion tokens, so we may adjust for Non-OpenAI APIs
@@ -1381,25 +1223,6 @@ function _fromResponseMetrics(usage: OpenAIWire_API_Responses.Response['usage'],
 
   // TODO: Output breakdown: Audio
 
-<<<<<<< HEAD
-  // per-call server tools: web searches (OpenAI tool_usage, xAI web + X search)
-  const webSearches = (response?.tool_usage?.web_search?.num_requests ?? 0)
-    + (usage.server_side_tool_usage_details?.web_search_calls ?? 0)
-    + (usage.server_side_tool_usage_details?.x_search_calls ?? 0);
-  if (webSearches > 0)
-    metricsUpdate.nWebSearch = webSearches;
-
-  // [xAI] exact charge (1 tick = 1e-10 USD)
-  if (typeof usage.cost_in_usd_ticks === 'number')
-    metricsUpdate.$cReported = usdToCents(usage.cost_in_usd_ticks / 1e10);
-
-  // served tier -> confirmed multiplier; unknown tiers stay on the parameter side
-  const $xPrice = _priceMultiplierFromServiceTier(response?.service_tier, response?.model);
-  if ($xPrice !== undefined)
-    metricsUpdate.$xPrice = $xPrice;
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return metricsUpdate;
 }
 
@@ -1442,21 +1265,9 @@ function _forwardResponseErrorNS(parsedData: any, pt: IParticleTransmitter, cont
   if (Array.isArray(parsedData.output) && _isSalvageableFailedOutput(parsedData.output))
     return false;
 
-<<<<<<< HEAD
-  const errorText = safeErrorString(error) || 'unknown.';
-
-  // Transient and retries left: unwind to the operation retrier (#1210)
-  const retryHttpStatus = _transientErrorToHttpStatus(error);
-  if (retryHttpStatus && context?.hasRetriesForHttpStatus(retryHttpStatus))
-    throw new OperationRetrySignal(errorText, { causeHttp: retryHttpStatus, causeConn: typeof error.code === 'string' ? error.code : undefined });
-
-  // Transmit the error as text - note: throw if you want to transmit as 'error'
-  pt.setDialectTerminatingIssue(errorText, IssueSymbols.Generic, openAIUpstreamErrorLogLevel(error));
-=======
   // Transmit the error as text - note: throw if you want to transmit as 'error'
   // FIXME: potential point for throwing OperationRetrySignal
   pt.setDialectTerminatingIssue(safeErrorString(error) || 'unknown.', IssueSymbols.Generic, openAIUpstreamErrorLogLevel(error));
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return true;
 }
 
@@ -1490,18 +1301,6 @@ function _forwardTextAnnotation(pt: IParticleTransmitter, annotation: Exclude<Ex
         containerId: annotation.container_id,
         ...(annotation.filename ? { filename: annotation.filename } : {}),
       });
-<<<<<<< HEAD
-      break;
-
-    default:
-      const _exhaustiveCheck: never = annotation;
-      // fallthrough
-    case 'file_citation':
-    case 'file_path':
-      // file_search / vector-store file references - not surfaced yet
-      console.log(`[DEV] AIX: OpenAI-Responses - Unhandled annotation:`, { annotation });
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       break;
 
     default:

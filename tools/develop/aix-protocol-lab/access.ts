@@ -20,10 +20,6 @@ const KEY_FILES = ['.env.api-keys', '.env.local', '.env'];
 const FLAVOR_KEY_VAR: Record<LabFlavor, string> = {
   'anthropic-messages': 'ANTHROPIC_API_KEY',
   'openai-responses': 'OPENAI_API_KEY',
-<<<<<<< HEAD
-  'metaai-responses': 'METAAI_API_KEY',
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   'openai-chat': 'OPENAI_API_KEY',
   'gemini-generate': 'GEMINI_API_KEY',
   'gemini-interactions': 'GEMINI_API_KEY',
@@ -79,14 +75,6 @@ export function accessForFlavor(flavor: LabFlavor): { access: AixAPI_Access; key
         keySource: key.source,
         access: { dialect: 'openai', oaiKey: key.value, oaiOrg: '', oaiHost: '' },
       };
-<<<<<<< HEAD
-    case 'metaai-responses':
-      return {
-        keySource: key.source,
-        access: { dialect: 'metaai', oaiKey: key.value, oaiOrg: '', oaiHost: '' },
-      };
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'gemini-generate':
     case 'gemini-interactions':
       return {

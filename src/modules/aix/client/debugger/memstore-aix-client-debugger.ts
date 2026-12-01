@@ -232,28 +232,6 @@ export const useAixClientDebuggerStore = create<AixClientDebuggerStore>((_set) =
 }));
 
 
-<<<<<<< HEAD
-function _flushPendingParticles(): void {
-  if (_pendingFlushTimerId) {
-    clearTimeout(_pendingFlushTimerId);
-    _pendingFlushTimerId = null;
-  }
-  if (!_pendingParticles.size) return;
-  const batch = _pendingParticles;
-  _pendingParticles = new Map();
-
-  // frames evicted by maxFrames or clearHistory drop their particles without a store update
-  useAixClientDebuggerStore.setState(state => !state.frames.some(frame => batch.has(frame.id)) ? state : {
-    frames: state.frames.map(frame => {
-      const particles = batch.get(frame.id);
-      return !particles ? frame : { ...frame, particles: frame.particles.concat(particles) };
-    }),
-  });
-}
-
-
-=======
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export function aixClientDebuggerActions(): AixClientDebuggerActions {
   return useAixClientDebuggerStore.getState();
 }

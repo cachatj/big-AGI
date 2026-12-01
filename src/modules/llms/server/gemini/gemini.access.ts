@@ -17,11 +17,7 @@ import { isBrowser } from '~/common/util/pwaUtils';
 
 import { GeminiWire_Safety } from '~/modules/aix/server/dispatch/wiretypes/gemini.wiretypes';
 
-<<<<<<< HEAD
-import { llmsFixupHost, llmsIsNativeGeminiHost } from '../../shared/llm.isomorphic';
-=======
 import { llmsFixupHost } from '../../shared/llm.isomorphic';
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { llmsRandomKeyFromMultiKey } from '../openai/openai.access';
 
 

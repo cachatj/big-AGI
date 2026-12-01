@@ -190,22 +190,12 @@ export const useASRxStore = create<ASRxStore>()(persist(
 
   }), {
     name: 'app-module-asrx',
-<<<<<<< HEAD
-    version: 3,
-
-    // 2: auto-link now requires a client-side key (CSF-only) - force one re-sync so
-    //    stale keyless auto-linked engines get re-evaluated and soft-deleted
-    // 3: +gemini vendor - force one re-sync so existing Gemini LLM services auto-link
-    migrate: (state: unknown, fromVersion) => {
-      if (fromVersion < 3 && state)
-=======
     version: 2,
 
     // 2: auto-link now requires a client-side key (CSF-only) - force one re-sync so
     //    stale keyless auto-linked engines get re-evaluated and soft-deleted
     migrate: (state: unknown, fromVersion) => {
       if (fromVersion < 2 && state)
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         return { ...state, hasInitializedLlms: false };
       return state;
     },

@@ -12,11 +12,7 @@ export type PreferencesTabId =
   | 'chat' | 'voice' | 'draw' | 'tools' // legacy aliases (still valid; resolved to nav nodes inside SettingsModal)
   | 'appearance' | 'ai' | 'labs' // new top-level leaves
   | 'voice-in' | 'voice-out' // Voice sub-items
-<<<<<<< HEAD
-  | 'tools-draw' | 'tools-browse' | 'tools-search' // Tools sub-items
-=======
   | 'tools-browse' | 'tools-search' // Tools sub-items
->>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   | undefined;
 
 export type ModelOptionsContext = 'full' | 'parameters';
