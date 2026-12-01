@@ -27,7 +27,10 @@ import { LLM_APP_IDENTITY_HEADERS } from '../../shared/llm.appIdentity';
 
 // configuration
 const DEFAULT_BEDROCK_REGION = 'us-east-1'; // default region for Bedrock, used if not provided by client or env
+<<<<<<< HEAD
 const AWS_REGION_REGEX = /^[a-z]{2}(-[a-z]+)+-\d+$/i; // e.g. us-east-1, ap-southeast-2, us-gov-west-1 - any case: hostnames are case-insensitive
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // --- Schema ---
@@ -54,8 +57,11 @@ function _bedrockResolveAuth(access: BedrockAccessSchema): BedrockAuthBearer | B
 
   // 1. Client bearer token (highest priority)
   let region = access.bedrockRegion || DEFAULT_BEDROCK_REGION; // client-provided region
+<<<<<<< HEAD
   if (access.bedrockBearerToken || (access.bedrockAccessKeyId && access.bedrockSecretAccessKey))
     _bedrockValidateRegion(region); // interpolated into hostnames - must not steer requests elsewhere
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   if (access.bedrockBearerToken)
     return { type: 'bearer', bearerToken: access.bedrockBearerToken, region };
 
@@ -78,6 +84,7 @@ function _bedrockResolveAuth(access: BedrockAccessSchema): BedrockAuthBearer | B
   });
 }
 
+<<<<<<< HEAD
 function _bedrockValidateRegion(region: string): void {
   if (!AWS_REGION_REGEX.test(region))
     throw new TRPCError({
@@ -86,6 +93,8 @@ function _bedrockValidateRegion(region: string): void {
     });
 }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 /** Resolve the Bedrock region from access config. */
 export function bedrockResolveRegion(access: BedrockAccessSchema): string {
   return _bedrockResolveAuth(access).region;

@@ -1,8 +1,14 @@
 import { LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision } from '~/common/stores/llms/llms.types';
+<<<<<<< HEAD
 import { Release } from '~/common/app.release';
 
 import type { ModelDescriptionSchema } from '../../llm.server.types';
 import { llmDevCheckModels_DEV, llmsDefineModels, llmsLabelUncurated } from '../../models.mappings';
+=======
+
+import type { ModelDescriptionSchema } from '../../llm.server.types';
+import { llmsDefineModels } from '../../models.mappings';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 // --- MiniMax Model ID inference (auto-derived from _knownMiniMaxModels) ---
 export type LlmsMiniMaxModelId = typeof _knownMiniMaxModels[number]['id'];
@@ -15,6 +21,7 @@ export function minimaxHeuristic(urlOrHost: string | undefined): boolean {
 
 
 /**
+<<<<<<< HEAD
  * MiniMax curated models - /v1/models returns bare ids (no context/pricing/capabilities) and omits still-served ids, so this
  * table stays the catalog and the live list only adds 0-day arrivals (minimaxModelsToModelDescriptions).
  * - Models: https://platform.minimax.io/docs/release-notes/models.md
@@ -22,11 +29,19 @@ export function minimaxHeuristic(urlOrHost: string | undefined): boolean {
  * - Text generation: https://platform.minimax.io/docs/guides/text-generation.md
  * - OpenAI-compatible reference (model enum, max_completion_tokens caps, thinking/service_tier): https://platform.minimax.io/docs/api-reference/text-chat-openai.md
  * - Updated: 2026-10-23
+=======
+ * MiniMax hardcoded models - /v1/models now exists, but returns bare ids (no context/pricing/capabilities), and omits the still-served legacy ids.
+ * - Models: https://platform.minimax.io/docs/release-notes/models.md
+ * - Pricing: https://platform.minimax.io/docs/guides/pricing-paygo.md
+ * - Text generation: https://platform.minimax.io/docs/guides/text-generation.md
+ * - Updated: 2026-08-06
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  */
 type _MiniMaxModelDef = ModelDescriptionSchema & { pubDate: string };
 
 const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
 
+<<<<<<< HEAD
   // M3.1 Flash - efficient open-weight, natively multimodal, 1M context (2026-10-19). The retired 'MiniMax-M3.1-Flash-Preview' name is served as this model
   {
     id: 'MiniMax-M3.1-Flash',
@@ -41,6 +56,8 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     chatPrice: { input: 0.15, output: 0.60, cache: { read: 0.015 } }, // flat; no service_tier
   },
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // M3 - flagship, natively multimodal, 1M context (2026-06-01)
   {
     id: 'MiniMax-M3',
@@ -50,13 +67,17 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 1000000,
     maxCompletionTokens: 131072, // vendor-recommended; live ceiling is 524288 (512K)
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
+<<<<<<< HEAD
     // [MiniMax, 2026-08-24] no reasoning switch anymore: `reasoning_effort` is accepted-and-ignored (probed: 'none' still
     // emits a thinking block, an invalid value doesn't 400), so the none|high spec was inert and is gone. The documented
     // lever is `thinking: {type: 'disabled'|'adaptive'}` (probed, 0 reasoning tokens), which the 'openai' dialect won't send.
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // tiered PAYG pricing: boundary at 512K input tokens, >512K tier doubles. Priority tier (1.5x) not modeled.
     chatPrice: {
       input: [{ upTo: 512000, price: 0.30 }, { upTo: null, price: 0.60 }],
       output: [{ upTo: 512000, price: 1.20 }, { upTo: null, price: 2.40 }],
+<<<<<<< HEAD
       cache: { read: [{ upTo: 512000, price: 0.06 }, { upTo: null, price: 0.12 }] },
     },
     benchmark: { cbaElo: 1444 }, // lmarena: minimax-m3
@@ -64,6 +85,14 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
 
   // M2.7 series - [MiniMax, 2026-10-19] closed to new users (probed: 404 'no longer available'), retires 2026-11-18. Kept hidden while
   // /v1/models still lists the M2.x ids: dropping them would resurface each as a '[?]' 0-day arrival.
+=======
+      cache: { cType: 'oai-ac', read: [{ upTo: 512000, price: 0.06 }, { upTo: null, price: 0.12 }] },
+    },
+    benchmark: { cbaElo: 1445 }, // lmarena: minimax-m3
+  },
+
+  // M2.7 series
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'MiniMax-M2.7',
     label: 'MiniMax M2.7',
@@ -72,9 +101,14 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 131072,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.30, output: 1.20, cache: { read: 0.06 } },
     benchmark: { cbaElo: 1416 }, // lmarena: minimax-m2.7
     hidden: true, // retiring
+=======
+    chatPrice: { input: 0.30, output: 1.20, cache: { cType: 'oai-ac', read: 0.06 } },
+    benchmark: { cbaElo: 1416 }, // lmarena: minimax-m2.7
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     id: 'MiniMax-M2.7-highspeed',
@@ -84,12 +118,20 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 131072,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.60, output: 2.40, cache: { read: 0.06 } },
     benchmark: { cbaElo: 1416 }, // same weights as minimax-m2.7
     hidden: true, // retiring
   },
 
   // M2.5 series - same retirement as M2.7
+=======
+    chatPrice: { input: 0.60, output: 2.40, cache: { cType: 'oai-ac', read: 0.06 } },
+    benchmark: { cbaElo: 1416 }, // same weights as minimax-m2.7
+  },
+
+  // M2.5 series
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'MiniMax-M2.5',
     label: 'MiniMax M2.5',
@@ -98,9 +140,14 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 131072,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.30, output: 1.20, cache: { read: 0.03 } },
     benchmark: { cbaElo: 1390 }, // lmarena: minimax-m2.5
     hidden: true, // retiring
+=======
+    chatPrice: { input: 0.30, output: 1.20, cache: { cType: 'oai-ac', read: 0.03 } },
+    benchmark: { cbaElo: 1390 }, // lmarena: minimax-m2.5
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     id: 'MiniMax-M2.5-highspeed',
@@ -110,12 +157,32 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 131072,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.60, output: 2.40, cache: { read: 0.03 } },
     benchmark: { cbaElo: 1390 }, // same weights as minimax-m2.5
     hidden: true, // retiring
   },
 
   // M2.1 series - retired (probed: 404 'no longer available'), still listed, kept hidden (see M2.7)
+=======
+    chatPrice: { input: 0.60, output: 2.40, cache: { cType: 'oai-ac', read: 0.03 } },
+    benchmark: { cbaElo: 1390 }, // same weights as minimax-m2.5
+  },
+
+  // M2-her - dialogue-first, roleplay and character-driven chat (Jan 2026)
+  {
+    id: 'M2-her', // (!) not 'MiniMax-M2-her': the served id has no vendor prefix
+    label: 'MiniMax M2-her',
+    pubDate: '20260127',
+    description: 'Dialogue-first model for immersive roleplay, character-driven chat, and expressive multi-turn conversations. 64K context.',
+    contextWindow: 65536,
+    maxCompletionTokens: 2048,
+    interfaces: [LLM_IF_OAI_Chat], // no function calling: ignores tools even with tool_choice: 'required'
+    chatPrice: { input: 0.30, output: 1.20 },
+  },
+
+  // M2.1 series (legacy)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'MiniMax-M2.1',
     label: 'MiniMax M2.1',
@@ -124,7 +191,11 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 131072,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.30, output: 1.20, cache: { read: 0.03 } },
+=======
+    chatPrice: { input: 0.30, output: 1.20, cache: { cType: 'oai-ac', read: 0.03 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     hidden: true, // yield to newer
   },
   {
@@ -135,11 +206,19 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 131072,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.60, output: 2.40, cache: { read: 0.03 } },
     hidden: true, // yield to newer
   },
 
   // M2 - retired (probed: 404 'no longer available'), still listed, kept hidden (see M2.7)
+=======
+    chatPrice: { input: 0.60, output: 2.40, cache: { cType: 'oai-ac', read: 0.03 } },
+    hidden: true, // yield to newer
+  },
+
+  // M2
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'MiniMax-M2',
     label: 'MiniMax M2',
@@ -148,11 +227,19 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     contextWindow: 204800,
     maxCompletionTokens: 128000,
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+<<<<<<< HEAD
     chatPrice: { input: 0.30, output: 1.20, cache: { read: 0.03 } },
     hidden: true, // yield to newer
   },
 
   // M1 - 1M context. [MiniMax, 2026-08-17] dropped from the docs model table and the price list, still served (probed).
+=======
+    chatPrice: { input: 0.30, output: 1.20, cache: { cType: 'oai-ac', read: 0.03 } },
+    hidden: true, // yield to newer
+  },
+
+  // M1 - 1M context
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'MiniMax-M1',
     label: 'MiniMax M1',
@@ -165,7 +252,11 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
     hidden: true, // yield to newer
   },
 
+<<<<<<< HEAD
   // MiniMax-Text-01 - legacy. [MiniMax, 2026-08-17] dropped from the docs model table and the price list, still served (probed).
+=======
+  // MiniMax-Text-01 - legacy
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'MiniMax-Text-01', // (!) not 'MiniMax-01', which is not served
     label: 'MiniMax Text 01',
@@ -181,6 +272,7 @@ const _knownMiniMaxModels = llmsDefineModels<_MiniMaxModelDef>()([
 ]);
 
 
+<<<<<<< HEAD
 // Served but never listed by /v1/models (probed 2026-10-23): two still-answering legacy ids. Exempt from the stale-defs drift check.
 const _minimaxUnlistedIds: string[] = ['MiniMax-M1', 'MiniMax-Text-01'] satisfies LlmsMiniMaxModelId[];
 
@@ -209,4 +301,8 @@ export function minimaxModelsToModelDescriptions(maybeModels: { id?: unknown }[]
 
   // table order is the display order; 0-day arrivals sort last
   return [..._knownMiniMaxModels, ...arrivals];
+=======
+export function minimaxHardcodedModelDescriptions(): ReadonlyArray<ModelDescriptionSchema> {
+  return _knownMiniMaxModels;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }

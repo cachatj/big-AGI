@@ -10,7 +10,10 @@
 
 import type { SpeexSpeechParticle, SpeexWire_Access, SpeexWire_ListVoices_Output, SpeexWire_Synthesize_Input, SpeexWire_Voice } from './rpc.wiretypes';
 import { listVoicesElevenLabs, synthesizeElevenLabs } from './synthesize-elevenlabs';
+<<<<<<< HEAD
 import { listVoicesGemini, synthesizeGemini } from './synthesize-gemini';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { listVoicesInworld, synthesizeInworld } from './synthesize-inworld';
 import { listVoicesLocalAIOrThrow, listVoicesOpenAI, synthesizeOpenAIProtocol } from './synthesize-openai';
 
@@ -48,10 +51,13 @@ export async function* speexRpcCoreSynthesize(input: SpeexWire_Synthesize_Input,
         yield* synthesizeElevenLabs({ access, text, voice, streaming, languageCode, priority, signal });
         break;
 
+<<<<<<< HEAD
       case 'gemini':
         yield* synthesizeGemini({ access, text, voice, streaming, languageCode, priority, signal });
         break;
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       case 'inworld':
         yield* synthesizeInworld({ access, text, voice, streaming, languageCode, priority, signal });
         break;
@@ -78,9 +84,12 @@ export async function speexRpcCoreListVoices(access: SpeexWire_Access): Promise<
     case 'elevenlabs':
       return await listVoicesElevenLabs(access);
 
+<<<<<<< HEAD
     case 'gemini':
       return await listVoicesGemini(access);
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'inworld':
       return await listVoicesInworld(access);
 

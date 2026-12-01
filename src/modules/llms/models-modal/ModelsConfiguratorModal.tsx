@@ -3,7 +3,11 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { Box, Button, Checkbox, CircularProgress, Divider, Dropdown, IconButton, ListDivider, ListItemDecorator, Menu, MenuButton, MenuItem, Typography } from '@mui/joy';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+<<<<<<< HEAD
 import HistoryIcon from '@mui/icons-material/History';
+=======
+import LaunchIcon from '@mui/icons-material/Launch';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import RestoreIcon from '@mui/icons-material/Restore';
@@ -17,7 +21,10 @@ import { AppBreadcrumbs } from '~/common/components/AppBreadcrumbs';
 import { BaseProduct } from '~/common/app.release';
 import { ConfirmationModal } from '~/common/components/modals/ConfirmationModal';
 import { GoodModal } from '~/common/components/modals/GoodModal';
+<<<<<<< HEAD
 import { PhBookOpenText } from '~/common/components/icons/phosphor/PhBookOpenText';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { PhGift } from '~/common/components/icons/phosphor/PhGift';
 import { SubMenuHost, SubMenuItem, useSubMenuHost } from '~/common/components/SubMenu';
 import { isLLMChatFree_cached } from '~/common/stores/llms/llms.pricing';
@@ -31,12 +38,19 @@ import { useModelsZeroState } from '~/common/stores/llms/hooks/useModelsZeroStat
 import { useOverlayComponents } from '~/common/layout/overlays/useOverlayComponents';
 import { useUICounter, useUIPreferencesStore } from '~/common/stores/store-ui';
 
+<<<<<<< HEAD
 import { ALL_SERVICES_OPTION_ID, ModelsServiceSelector } from './ModelsServiceSelector';
 import { LLMVendorSetup, VENDOR_DOCS } from '../components/LLMVendorSetup';
 import { ModelsChangelogPanel } from './ModelsChangelogPanel';
+=======
+import { LLMVendorSetup, VENDOR_DOCS } from '../components/LLMVendorSetup';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { ModelsList } from './ModelsList';
 import { ModelsWizard } from './ModelsWizard';
+<<<<<<< HEAD
 import { llmsRefreshAllServices, useModelsRefreshBatchStore } from '../llm.client.refresh';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useLlmUpdateModels } from '../llm.client.hooks';
 
 
@@ -91,6 +105,7 @@ export function ModelsConfiguratorModal(props: {
 
   const activeService = modelsServices.find(s => s.id === activeServiceId);
 
+<<<<<<< HEAD
 
   // external state - refresh state of all services
   const refreshBatch = useModelsRefreshBatchStore(useShallow(state => ({
@@ -104,6 +119,8 @@ export function ModelsConfiguratorModal(props: {
   const { isFetching: isRefreshing, refetch: handleRefreshModels } = useLlmUpdateModels(false, activeService ?? null);
 
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // vendor docs page for the active service; openai in custom-host mode is documented by the custom-endpoints page instead
   const activeServiceDocsUrl = React.useMemo(() => {
     if (!activeService?.vId) return null;
@@ -120,7 +137,10 @@ export function ModelsConfiguratorModal(props: {
   const hasAnyServices = !!modelsServices.length;
   const isTabWizard = tab === 'wizard';
   const isTabSetup = tab === 'setup';
+<<<<<<< HEAD
   const isTabChangelog = tab === 'changelog';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const activeHasFreeLLMs = useHasFreeLLMs(activeServiceId);
   // const isTabDefaults = tab === 'defaults';
 
@@ -195,6 +215,11 @@ export function ModelsConfiguratorModal(props: {
       subMenuHost.closeAll();
   }, [subMenuHost]);
 
+<<<<<<< HEAD
+=======
+  const { isFetching: isRefreshing, refetch: handleRefreshModels } = useLlmUpdateModels(false, activeService ?? null);
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const handleResetAllParameters = React.useCallback(() => {
     showPromisedOverlay('llms-reset-parameters', {}, ({ onResolve, onUserReject }) =>
       <ConfirmationModal
@@ -284,6 +309,7 @@ export function ModelsConfiguratorModal(props: {
     if (isTabSetup && hasLLMs)
       return (
         <SubMenuHost host={subMenuHost}>
+<<<<<<< HEAD
           <Box sx={{ flex: 1, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
             <Dropdown open={mainMenuOpen} onOpenChange={handleMainMenuOpenChange}>
               <MenuButton slots={{ root: IconButton }} /* slotProps={{ root: { variant: 'plain' } }} */>
@@ -398,11 +424,121 @@ export function ModelsConfiguratorModal(props: {
             </Dropdown>
 
           </Box>
+=======
+        <Box sx={{ flex: 1, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
+          <Dropdown open={mainMenuOpen} onOpenChange={handleMainMenuOpenChange}>
+            <MenuButton slots={{ root: IconButton }} /* slotProps={{ root: { variant: 'plain' } }} */>
+              <MoreVertIcon sx={{ fontSize: 'xl' }} />
+            </MenuButton>
+            <Menu placement='bottom-start' disablePortal sx={{ minWidth: 280 }}>
+
+              {/*{dcHasEligible && <Typography level='body-sm' textAlign='center' my={1}>All services</Typography>}*/}
+              {dcHasEligible && (
+                <SubMenuItem label='All Services' minWidth={220} isMobile={isMobile}>
+                  <ListDivider>Direct Connection {dcStatus.enabled}/{dcStatus.eligible}</ListDivider>
+                  <MenuItem disabled={dcAllEnabled} onClick={handleEnableAllDC}>
+                    {/*<ListItemDecorator><VisibilityIcon /></ListItemDecorator>*/}
+                    Enable for all
+                  </MenuItem>
+                  <MenuItem disabled={dcNoneEnabled} onClick={handleDisableAllDC}>
+                    {/*<ListItemDecorator><VisibilityOffIcon /></ListItemDecorator>*/}
+                    Disable for all
+                  </MenuItem>
+                </SubMenuItem>
+              )}
+
+              {/* X Models */}
+              <ListDivider />
+              {/*<Typography level='body-sm' textAlign='center' my={2}>{activeService?.label ?? 'Service'} models</Typography>*/}
+
+              {/* Refresh Models */}
+              <MenuItem disabled={isRefreshing} onClick={handleRefreshModels}>
+                <ListItemDecorator>
+                  {isRefreshing ? <CircularProgress size='sm' /> : <RefreshIcon />}
+                </ListItemDecorator>
+                {isRefreshing ? 'Refreshing...' : <>Update {activeService?.label ?? ''} Models</>}
+              </MenuItem>
+
+              {/* Reset All Parameters */}
+              <MenuItem disabled={!hasServiceCustomizations} onClick={handleResetAllParameters}>
+                <ListItemDecorator><RestoreIcon /></ListItemDecorator>
+                Reset Customizations
+              </MenuItem>
+
+              {/* Remove Cloned Models */}
+              <MenuItem disabled={!hasServiceClones} onClick={handleRemoveClones}>
+                <ListItemDecorator><DeleteOutlineIcon /></ListItemDecorator>
+                Remove Duplicated Models
+              </MenuItem>
+
+              {/* Vendor Setup Guide (big-agi.com/docs) */}
+              {!!activeServiceDocsUrl && (
+                <MenuItem component='a' href={activeServiceDocsUrl} target='_blank'>
+                  {/*<ListItemDecorator><HelpOutlineRoundedIcon /></ListItemDecorator>*/}
+                  <ListItemDecorator />
+                  {activeService?.label ?? 'Service'} setup guide
+                  <LaunchIcon sx={{ ml: 'auto', fontSize: 16, opacity: 0.7 }} />
+                </MenuItem>
+              )}
+
+              <ListDivider />
+
+              {/* View toggles */}
+              <MenuItem onClick={joyKeepPopup(() => setShowModelsFn(!showModelsFn))}>
+                <ListItemDecorator><Checkbox color='neutral' checked={showModelsFn} /></ListItemDecorator>
+                Show Function Support (DEV)
+              </MenuItem>
+              <MenuItem onClick={joyKeepPopup(() => setStarredOnTop(!starredOnTop))}>
+                <ListItemDecorator><Checkbox color='neutral' checked={starredOnTop} /></ListItemDecorator>
+                Show Starred on Top
+              </MenuItem>
+
+              <ListDivider />
+
+              <MenuItem onClick={joyKeepPopup(() => setShowModelsHidden(!showModelsHidden))}>
+                <ListItemDecorator><Checkbox color='neutral' checked={showModelsHidden} /></ListItemDecorator>
+                View Hidden Models
+              </MenuItem>
+
+              <SubMenuItem label='Visibility' minWidth={160} isMobile={isMobile}>
+                <MenuItem onClick={handleShowAllModels}>
+                  <ListItemDecorator><VisibilityIcon /></ListItemDecorator>
+                  Show All
+                </MenuItem>
+                <MenuItem onClick={handleHideAllModels}>
+                  <ListItemDecorator><VisibilityOffIcon /></ListItemDecorator>
+                  Hide All
+                </MenuItem>
+                {activeHasFreeLLMs && <ListDivider />}
+                {activeHasFreeLLMs && <MenuItem onClick={handleShowOnlyFree}>
+                  <ListItemDecorator><PhGift /></ListItemDecorator>
+                  Only Free
+                </MenuItem>}
+                {activeHasFreeLLMs && <MenuItem onClick={handleShowOnlyPaid}>
+                  <ListItemDecorator />
+                  Only Paid
+                </MenuItem>}
+                <ListDivider />
+                <MenuItem onClick={handleResetVisibility}>
+                  <ListItemDecorator><RestoreIcon /></ListItemDecorator>
+                  Reset
+                </MenuItem>
+              </SubMenuItem>
+
+            </Menu>
+          </Dropdown>
+
+        </Box>
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         </SubMenuHost>
       );
 
     return undefined;
+<<<<<<< HEAD
   }, [activeHasFreeLLMs, activeService?.label, activeServiceDocsUrl, dcAllEnabled, dcHasEligible, dcNoneEnabled, dcStatus.eligible, dcStatus.enabled, handleDisableAllDC, handleEnableAllDC, handleHideAllModels, handleMainMenuOpenChange, handleRefreshModels, handleRemoveClones, handleResetAllParameters, handleResetVisibility, handleShowAllModels, handleShowChangelog, handleShowOnlyFree, handleShowOnlyPaid, handleShowWizard, handleUpdateAllModels, hasAnyServices, hasLLMs, hasServiceClones, hasServiceCustomizations, isMobile, isRefreshing, isRefreshingAll, isTabSetup, isTabWizard, mainMenuOpen, setShowModelsFn, setShowModelsHidden, setStarredOnTop, showModelsFn, showModelsHidden, starredOnTop, subMenuHost]);
+=======
+  }, [activeHasFreeLLMs, activeService?.label, activeServiceDocsUrl, dcAllEnabled, dcHasEligible, dcNoneEnabled, dcStatus.eligible, dcStatus.enabled, handleDisableAllDC, handleEnableAllDC, handleHideAllModels, handleMainMenuOpenChange, handleRefreshModels, handleRemoveClones, handleResetAllParameters, handleResetVisibility, handleShowAllModels, handleShowOnlyFree, handleShowOnlyPaid, handleShowWizard, hasAnyServices, hasLLMs, hasServiceClones, hasServiceCustomizations, isMobile, isRefreshing, isTabSetup, isTabWizard, mainMenuOpen, setShowModelsFn, setShowModelsHidden, setStarredOnTop, showModelsFn, showModelsHidden, starredOnTop, subMenuHost]);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // custom done button for wizard mode (combines start and close buttons)
@@ -442,6 +578,7 @@ export function ModelsConfiguratorModal(props: {
       </Box>
     );
   }, [hasLLMs, unsavedWizardProviders, isMobile, isTabWizard, handleShowAdvanced]);
+<<<<<<< HEAD
 
 
   // title control on the setup tab, parked: the selector row's 'Update all models' and the menu item cover it
@@ -466,6 +603,8 @@ export function ModelsConfiguratorModal(props: {
       {refreshBatch.running ? `${Math.min(refreshBatch.done + 1, refreshBatch.total)} of ${refreshBatch.total}...` : 'Update all'}
     </Button>
   ), [handleUpdateAllModels, refreshBatch.done, refreshBatch.running, refreshBatch.total]);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // Explainer section
@@ -588,9 +727,14 @@ export function ModelsConfiguratorModal(props: {
         />
       )}
 
+<<<<<<< HEAD
       {(isTabSetup || isTabChangelog) && <ModelsServiceSelector modelsServices={modelsServices} selectedServiceId={isTabChangelog ? ALL_SERVICES_OPTION_ID : activeServiceId} setSelectedServiceId={handleSelectService} onDeleteService={handleDeleteService} onSwitchToWizard={handleShowWizard} allServicesControl={updateAllButton} />}
       {(isTabSetup || isTabChangelog) && <Divider sx={(activeService || isTabChangelog) ? undefined : { visibility: 'hidden' }} />}
 
+=======
+      {isTabSetup && <ModelsServiceSelector modelsServices={modelsServices} selectedServiceId={activeServiceId} setSelectedServiceId={setConfServiceId} onDeleteService={handleDeleteService} onSwitchToWizard={handleShowWizard} />}
+      {isTabSetup && <Divider sx={activeService ? undefined : { visibility: 'hidden' }} />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       {isTabSetup && (
         <Box sx={{ display: 'grid', gap: 'var(--Card-padding)' }}>
           {activeService
@@ -636,8 +780,11 @@ export function ModelsConfiguratorModal(props: {
         />
       )}
 
+<<<<<<< HEAD
       {isTabChangelog && <ModelsChangelogPanel modelsServices={modelsServices} isMobile={isMobile} onConfigureService={handleSelectService} />}
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     </GoodModal>
   );
 }

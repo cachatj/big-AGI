@@ -30,6 +30,13 @@ export function LMStudioServiceSetup(props: { serviceId: DModelsServiceId }) {
 
   // derived state
   const { clientSideFetch, oaiHost } = serviceAccess;
+<<<<<<< HEAD
+=======
+
+  // advanced mode - initialize open if CSF is enabled, but let user toggle freely
+  const advanced = useToggleableBoolean(!!clientSideFetch);
+  const showAdvanced = advanced.on;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // validate if url is a well formed proper url with zod
   const urlSchema = z.url().startsWith('http');

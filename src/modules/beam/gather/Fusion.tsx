@@ -20,9 +20,13 @@ import { clipboardInterceptCtrlCForCleanup, copyToClipboard } from '~/common/uti
 import { useLLMSelect } from '~/common/components/forms/useLLMSelect';
 
 import { BeamCard, beamCardClasses, beamCardMessageScrollingSx, beamCardMessageSx, beamCardMessageWrapperSx } from '../BeamCard';
+<<<<<<< HEAD
 import { beamStatusColor } from '../beam.status';
 import { BeamUpstreamResume } from '../BeamUpstreamResume';
 import { BeamCardNotice, BeamModelUnavailable } from '../components/BeamCardNotice';
+=======
+import { BeamUpstreamResume } from '../BeamUpstreamResume';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { BeamStoreApi, useBeamStore } from '../store-beam.hooks';
 import { FusionControlsMemo } from './FusionControls';
 import { FusionInputsWait } from './FusionInputsWait';
@@ -209,7 +213,11 @@ export function Fusion(props: {
               isMobile={props.isMobile}
               hideAvatar
               blocksStretch
+<<<<<<< HEAD
               htmlRenderVariant='render'
+=======
+              showUnsafeHtmlCode={true}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               adjustContentScaling={-1}
               onMessageFragmentsReplace={handleFragmentsReplace}
               sx={!cardScrolling ? beamCardMessageSx : beamCardMessageScrollingSx}
@@ -222,7 +230,11 @@ export function Fusion(props: {
       <BeamUpstreamResume
         llmId={fusion?.llmId ?? null}
         generator={fusion?.outputDMessage?.generator}
+<<<<<<< HEAD
         isPending={isFusing || isWaiting}
+=======
+        isPending={isFusing}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         onReattach={handleFusionReattach}
         onClearHandle={handleFusionClearUpstreamHandle}
       />

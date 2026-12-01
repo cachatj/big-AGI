@@ -8,8 +8,11 @@
  */
 
 import { AudioAutoPlayer } from '~/common/util/audio/AudioAutoPlayer';
+<<<<<<< HEAD
 import { addSnackbar } from '~/common/components/snackbar/useSnackbarsStore';
 import { ellipsizeEnd } from '~/common/util/textUtils';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useUIPreferencesStore } from '~/common/stores/store-ui';
 
 import type { DSpeexEngineAny, SpeexSpeakTextOptions, SpeexSpeakTextResult, SpeexSynthesizeOptions, SpeexSynthesizeResult, SpeexVoiceSelector } from './speex.types';
@@ -134,6 +137,7 @@ export async function speakText(
 
 
 /**
+<<<<<<< HEAD
  * Surfaces a speech failure to the user, carrying the vendor's own reason.
  *
  * Speech is a side channel with no visual result, so a failed synthesis (drained key, wrong-vendor key,
@@ -161,6 +165,8 @@ export function speakTextSurfaceFailure(result: SpeexSpeakTextResult, snackbarKe
 
 
 /**
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * Handle returned by speakTextWithHandle() for controlled playback.
  * Allows waiting for playback completion and stopping mid-playback.
  */
@@ -229,7 +235,10 @@ function _speakRawText_withHandle(
   switch (effectiveEngine.vendorType) {
     // RPC providers: route through speex.router RPC
     case 'elevenlabs':
+<<<<<<< HEAD
     case 'gemini':
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'inworld':
     case 'openai':
     case 'localai': {

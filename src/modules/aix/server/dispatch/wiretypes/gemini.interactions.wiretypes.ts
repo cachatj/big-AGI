@@ -96,7 +96,11 @@ export namespace GeminiInteractionsWire_API_Interactions {
   //  - DeepResearchAgentConfig  { type: 'deep-research', ... }
   //    See ./_upstream/gemini.deep-research.guide.md#agent-configuration for defaults and semantics.
   //
+<<<<<<< HEAD
   // Note: the Antigravity Agent (antigravity-preview-*) does NOT use
+=======
+  // Note: the Antigravity Agent (antigravity-preview-05-2026, released 2026-05-19) does NOT use
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // `agent_config` - it is configured via the top-level `environment` and `tools` fields instead.
 
   const _DynamicAgentConfig_schema = z.object({

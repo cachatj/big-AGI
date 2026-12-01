@@ -62,6 +62,7 @@ user demand to warrant a dedicated setup flow.
 - Possibly more files, e.g. wires, etc.
 - See existing providers and commits that added them for full scope
 
+<<<<<<< HEAD
 **Compile-gated surfaces** (the `ModelVendorId` union makes each a build error until filled - measured on the
 `metaai` add, 2026-09-02): `vendors.registry.ts` map, `LLMVendorIcon.tsx` map (+ `npm run gen:icon-sprites`),
 `LLMVendorSetup.tsx` component map and `VENDOR_DOCS` (slug must exist in `src/common/gen/com.site.docs.slug.ts`,
@@ -76,6 +77,8 @@ validator deviations) and, when its reasoning blobs are vendor-private, its own 
 when every model of the vendor is Responses-only. A namespace separates vendors, not model families: within `openai` the
 adapter replays every handle and the API itself drops other families' reasoning (`LLM-openai-responses.md`).
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 **When to use this path**: Only when the provider has a meaningfully different API protocol
 (not OpenAI-compatible), or when there is significant user demand AND the provider offers
 unique capabilities that benefit from dedicated UI (e.g., Ollama's local model management).

@@ -11,8 +11,11 @@ import { convert_Base64_To_UInt8Array, convert_UInt8Array_To_Base64 } from '~/co
 import { OpenAIWire_API_Chat_Completions } from '../../wiretypes/openai.wiretypes';
 import { calculateDurationMs, createWAVFromPCM } from './gemini.audioutils';
 import { openAIUpstreamErrorLogLevel } from './openai.error-severity';
+<<<<<<< HEAD
 
 import { OperationRetrySignal } from '../chatGenerate.operation-retry';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 /**
@@ -48,8 +51,11 @@ export function createOpenAIChatCompletionsChunkParser(): ChatGenerateParseFunct
 
   // [OpenRouter] Provider routing info - extracted from raw JSON before Zod strips it
   let openRouterProviderInfraSent = false;
+<<<<<<< HEAD
   // whether the user has been shown any output: from then on a whole-operation retry would wipe it and bill it twice
   let hasStreamedOutput = false;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Supporting structure to accumulate the assistant message
   const accumulator: {
@@ -530,20 +536,30 @@ export function createOpenAIChatCompletionsParserNS(): ChatGenerateParseFunction
         throw new Error(`unexpected message content type: ${typeof message.content}`);
 
       // [DeepSeek, 2026-04-24] Non-streaming reasoning_content -> 'ma' reasoning part (mirror of streaming path above)
+<<<<<<< HEAD
       let messageHasReasoning = false;
       if (typeof message.reasoning_content === 'string' && message.reasoning_content) {
         pt.appendReasoningText(message.reasoning_content);
         messageHasReasoning = true;
       }
+=======
+      if (typeof message.reasoning_content === 'string' && message.reasoning_content)
+        pt.appendReasoningText(message.reasoning_content);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       // [OpenRouter, 2025-01-20] Handle structured reasoning_details
       if (Array.isArray(message.reasoning_details)) {
         for (const reasoningDetail of message.reasoning_details) {
           if (reasoningDetail.type === 'reasoning.text') {
+<<<<<<< HEAD
             if (typeof reasoningDetail.text === 'string') {
               pt.appendReasoningText(reasoningDetail.text);
               messageHasReasoning = true;
             }
+=======
+            if (typeof reasoningDetail.text === 'string')
+              pt.appendReasoningText(reasoningDetail.text);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             // else: empty reasoning chunk, e.g. "{ type: 'reasoning.text' }", skip
           } else if (reasoningDetail.type === 'reasoning.summary' && typeof reasoningDetail.summary === 'string') {
             // pt.appendReasoningText(`[Summary] ${reasoningDetail.summary}`);
@@ -576,6 +592,19 @@ export function createOpenAIChatCompletionsParserNS(): ChatGenerateParseFunction
         pt.endMessagePart();
       } // .choices.tool_calls[]
 
+<<<<<<< HEAD
+=======
+      // Token Stop Reason - expected to be set
+      // [Z.ai, 2026-02-26] 'network_error' is an upstream error, not a normal stop reason
+      if (finish_reason === 'network_error')
+        pt.setDialectTerminatingIssue('Upstream network error.', IssueSymbols.Generic, 'srv-log');
+      else {
+        const tokenStopReason = _fromOpenAIFinishReason(finish_reason);
+        if (tokenStopReason !== null)
+          pt.setTokenStopReason(tokenStopReason);
+      }
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       // [OpenAI, 2025-03-11] message: Annotations[].url_citation
       if (message.annotations !== undefined) {
 
@@ -674,7 +703,11 @@ function _fromOpenAIFinishReason(finish_reason: string | null | undefined) {
     case 'end_turn': // [OpenRouter] Anthropic Claude 3.5 backend
     case 'COMPLETE': // [OpenRouter] Command R+
     case 'eos': // [OpenRouter] Phind: CodeLlama
+<<<<<<< HEAD
     case 'STOP': // some OpenAI-compatible gateways upper-case it
+=======
+    case 'STOP': // [TLUS?]
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       return 'ok';
 
     // [OpenAI] finished due to requesting tool+ to be called
@@ -777,12 +810,15 @@ function _fromOpenAIMetrics(usage: OpenAIWire_API_Chat_Completions.Response['usa
     }
   }
 
+<<<<<<< HEAD
   // [OpenRouter, 2026-09-08] server tools: searches run by OpenRouter (or by the provider on the 'native' engine),
   // also reported for the legacy 'web' plugin. Fetches have no counter of their own (tool_calls_executed only).
   const ortWebSearches = usage.server_tool_use_details?.web_search_requests;
   if (ortWebSearches)
     metricsUpdate.nWebSearch = ortWebSearches;
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return metricsUpdate;
 }
 
@@ -826,6 +862,10 @@ function _forwardOpenRouterDataError(parsedData: any, pt: IParticleTransmitter, 
     throw new OperationRetrySignal(errorMessage, { causeHttp: retryHttpStatus, causeConn: typeof error.code === 'string' ? error.code : undefined });
 
   // Transmit the error as text - note: throw if you want to transmit as 'error'
+<<<<<<< HEAD
+=======
+  // FIXME: potential point for throwing OperationRetrySignal
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   pt.setDialectTerminatingIssue(errorMessage, IssueSymbols.Generic, openAIUpstreamErrorLogLevel(error));
   return true;
 }

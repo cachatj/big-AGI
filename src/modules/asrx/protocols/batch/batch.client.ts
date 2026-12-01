@@ -12,7 +12,10 @@
  * the key never leaves the browser except to go to the vendor.
  */
 
+<<<<<<< HEAD
 import type { DGeminiServiceSettings } from '~/modules/llms/vendors/gemini/gemini.vendor';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import type { DOpenAIServiceSettings } from '~/modules/llms/vendors/openai/openai.vendor';
 
 import { findModelsServiceOrNull } from '~/common/stores/llms/store-llms';
@@ -164,6 +167,7 @@ function _buildBatchWireAccess(engine: DASRxEngineAny): ASRxAccess | null {
             ...(c.apiHost ? { apiHost: c.apiHost } : {}),
           };
 
+<<<<<<< HEAD
         case 'gemini':
           return {
             dialect: 'gemini',
@@ -171,6 +175,8 @@ function _buildBatchWireAccess(engine: DASRxEngineAny): ASRxAccess | null {
             ...(c.apiHost ? { apiHost: c.apiHost } : {}),
           };
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         case 'openai':
           return {
             dialect: 'openai',
@@ -183,6 +189,7 @@ function _buildBatchWireAccess(engine: DASRxEngineAny): ASRxAccess | null {
           return null;
       }
 
+<<<<<<< HEAD
     case 'llms-service': {
       // Deepgram never links (credentials forced api-key by _TypeMap)
       const service = findModelsServiceOrNull(c.serviceId);
@@ -210,5 +217,19 @@ function _buildBatchWireAccess(engine: DASRxEngineAny): ASRxAccess | null {
           return null;
       }
     }
+=======
+    case 'llms-service':
+      // Only OpenAI supports llms-service linking (Deepgram credentials are forced api-key by _TypeMap)
+      if (engine.vendorType !== 'openai') return null;
+      const service = findModelsServiceOrNull(c.serviceId);
+      if (!service) return null;
+      const oai = (service.setup || {}) as Partial<DOpenAIServiceSettings>;
+      return {
+        dialect: 'openai',
+        ...(oai.oaiKey ? { apiKey: oai.oaiKey } : {}),
+        ...(oai.oaiHost ? { apiHost: oai.oaiHost } : {}),
+        ...(oai.oaiOrg ? { apiOrgId: oai.oaiOrg } : {}),
+      };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 }

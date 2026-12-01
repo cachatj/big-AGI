@@ -14,6 +14,7 @@ export const ASRX_DEFAULTS = {
   // one label per detection span: when a segment carries multiple topics, keep only the top-scoring one
   DEEPGRAM_TOPICS_BEST_PER_SEGMENT: true,
 
+<<<<<<< HEAD
   // Gemini - gemini-3.5-transcribe (2026-08), Interactions API; audio bills at 25 tok/s -> the
   // 98,304-token input cap is ~65 minutes (over-cap fails with a generic 'Invalid input received.')
   // (no GEMINI_HOST here: the default host lives in the shared geminiAccess)
@@ -21,11 +22,14 @@ export const ASRX_DEFAULTS = {
   // inline base64 ceiling (~2 min at 128kbps) - larger audio uploads raw bytes via the Files API
   GEMINI_INLINE_MAX_BYTES: 2 * 1024 * 1024,
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // OpenAI - gpt-transcribe (2026-07) is the newest dedicated STT model, cheaper than gpt-4o-transcribe
   OPENAI_MODEL: 'gpt-transcribe',
   OPENAI_HOST: 'https://api.openai.com',
 
 } as const;
+<<<<<<< HEAD
 
 // pinnable models per vendor: a profile without one is Auto (the defaults above, resolved per call), and a stored
 // model missing here (retired) resolves as Auto too - see modelPickOrAuto
@@ -34,3 +38,5 @@ export const ASRX_MODELS = {
   gemini: ['gemini-3.5-transcribe'],
   openai: ['gpt-transcribe', 'gpt-4o-transcribe', 'gpt-4o-mini-transcribe', 'whisper-1'],
 } as const;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d

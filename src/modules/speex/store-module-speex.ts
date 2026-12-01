@@ -3,7 +3,11 @@ import { persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 
 import { findModelVendor } from '~/modules/llms/vendors/vendors.registry';
+<<<<<<< HEAD
 import { vendorHasServerConf } from '~/modules/llms/vendors/vendor.helpers';
+=======
+import { vendorHasBackendCap } from '~/modules/llms/vendors/vendor.helpers';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import { agiUuidV4 } from '~/common/util/idUtils';
 import { useModelsStore } from '~/common/stores/llms/store-llms';
@@ -368,7 +372,11 @@ export function speexAreCredentialsValid(credentials: DSpeexCredentialsAny): boo
       if (isClientSideConfigured) return true;
 
       // is vendor server-side configured? great
+<<<<<<< HEAD
       return vendorHasServerConf(vendor);
+=======
+      return vendorHasBackendCap(vendor);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     case 'none':
       return true;

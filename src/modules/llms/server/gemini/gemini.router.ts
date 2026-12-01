@@ -4,6 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { createTRPCRouter, edgeProcedure } from '~/server/trpc/trpc.server';
 import { fetchJsonOrTRPCThrow, fetchResponseOrTRPCThrow } from '~/server/trpc/trpc.router.fetchers';
 
+<<<<<<< HEAD
 import { GeminiWire_API_Generate_Content, GeminiWire_ContentParts } from '~/modules/aix/server/dispatch/wiretypes/gemini.wiretypes';
 import { geminiSafetySettings } from '~/modules/aix/server/dispatch/chatGenerate/adapters/gemini.generateContent';
 import { heartbeatsWhileAwaiting } from '~/modules/aix/server/dispatch/heartbeatsWhileAwaiting';
@@ -11,6 +12,9 @@ import { getImageInformationFromBytes, type T2ICreateImageAsyncStreamOp } from '
 import { T2I_CONTEXT_NAMES } from '~/modules/t2i/t2i.types';
 
 import { convert_Base64_To_UInt8Array, convert_UInt8Array_To_Base64 } from '~/common/util/blobUtils';
+=======
+import { convert_UInt8Array_To_Base64 } from '~/common/util/blobUtils';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import { ListModelsResponse_schema } from '../llm.server.types';
 import { listModelsRunDispatch } from '../listModels.dispatch';
@@ -52,6 +56,7 @@ const GeminiFileGetResponse_schema = z.looseObject({
   state: z.string().optional(),
 });
 
+<<<<<<< HEAD
 // Image generation (T2I) input - reference images are a copy of AixWire_Parts.InlineImagePart_schema (kept separate, as in openai.router)
 const createImagesInputSchema = z.object({
   access: geminiAccessSchema,
@@ -71,6 +76,8 @@ const createImagesInputSchema = z.object({
   t2iContextName: z.enum(T2I_CONTEXT_NAMES),
 });
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // Normalized metadata we return to the client chip.
 const GeminiFileMetadata_schema = z.object({
   name: z.string(),
@@ -99,6 +106,7 @@ export const llmGeminiRouter = createTRPCRouter({
       return { models };
     }),
 
+<<<<<<< HEAD
 
   // --- [Gemini] Image generation (T2I) ---
 
@@ -207,6 +215,15 @@ export const llmGeminiRouter = createTRPCRouter({
    */
   fileApiDownload: edgeProcedure
     .input(z.object({ access: geminiAccessSchema, fileName: geminiFileNameSchema }))
+=======
+  /* [Gemini] Files API - download bytes. The media URL rejects unregistered callers (403), so we proxy
+     it through the key. Used by the hosted-video chip to download or re-play an Omni artifact within its 48h TTL. */
+  fileApiDownload: edgeProcedure
+    .input(z.object({
+      access: geminiAccessSchema,
+      fileName: geminiFileNameSchema,
+    }))
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     .query(async ({ input: { access, fileName } }) => {
       const { headers, url } = geminiAccess(access, null, `/v1beta/${fileName}:download?alt=media`, false);
       const response = await fetchResponseOrTRPCThrow({ url, headers, name: 'Gemini' });
@@ -227,12 +244,22 @@ export const llmGeminiRouter = createTRPCRouter({
       };
     }),
 
+<<<<<<< HEAD
   /**
    * Metadata (files.get): size, mime, expiry (createTime + 48h), state. A 404 means the
    * file has expired/been deleted - the chip surfaces that as 'no longer available'.
    */
   fileApiGetMetadata: edgeProcedure
     .input(z.object({ access: geminiAccessSchema, fileName: geminiFileNameSchema }))
+=======
+  /* [Gemini] Files API - metadata (files.get): size, mime, expiry (createTime + 48h), state. A 404 means the
+     file has expired/been deleted - the chip surfaces that as 'no longer available'. */
+  fileApiGetMetadata: edgeProcedure
+    .input(z.object({
+      access: geminiAccessSchema,
+      fileName: geminiFileNameSchema,
+    }))
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     .output(GeminiFileMetadata_schema)
     .query(async ({ input: { access, fileName } }) => {
       const { headers, url } = geminiAccess(access, null, `/v1beta/${fileName}`, false);
@@ -248,6 +275,7 @@ export const llmGeminiRouter = createTRPCRouter({
       };
     }),
 
+<<<<<<< HEAD
   /**
    * Resumable upload START for CSF-off services: the server holds the key, performs the start
    * (forwarding the browser Origin - Google binds the upload session's CORS grant at start time,
@@ -290,6 +318,15 @@ export const llmGeminiRouter = createTRPCRouter({
    */
   fileApiDelete: edgeProcedure
     .input(z.object({ access: geminiAccessSchema, fileName: geminiFileNameSchema }))
+=======
+  /* [Gemini] Files API - delete a file from Google now (before its 48h TTL): DELETE /v1beta/files/{id} -> 200.
+     Used when the user removes a generated-video chip, so the artifact doesn't linger server-side. */
+  fileApiDelete: edgeProcedure
+    .input(z.object({
+      access: geminiAccessSchema,
+      fileName: geminiFileNameSchema,
+    }))
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     .mutation(async ({ input: { access, fileName } }) => {
       const { headers, url } = geminiAccess(access, null, `/v1beta/${fileName}`, false);
       await fetchResponseOrTRPCThrow({ url, method: 'DELETE', headers, name: 'Gemini' });

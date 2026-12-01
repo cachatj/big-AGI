@@ -8,7 +8,10 @@ import { ExpanderSection } from '~/common/components/ExpanderSection';
 
 import type { DT2IEngineAny, DT2IEngineId } from '../t2i.types';
 import { DallESettings } from '../dalle/DallESettings';
+<<<<<<< HEAD
 import { GeminiT2ISettings } from '../gemini/GeminiT2ISettings';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { OpenRouterT2ISettings } from '../openrouter/OpenRouterT2ISettings';
 import { useT2IStore } from '../store-module-t2i';
 
@@ -42,6 +45,7 @@ function T2IEngineProfilePanel(props: {
           onUpdateProfile={update => onUpdate({ profile: { ...profile, ...update } })}
         />
       );
+<<<<<<< HEAD
     case 'gemini':
       return (
         <GeminiT2ISettings
@@ -50,6 +54,8 @@ function T2IEngineProfilePanel(props: {
           onUpdateProfile={update => onUpdate({ profile: { ...profile, ...update } })}
         />
       );
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     default:
       return <Typography level='body-sm' color='warning'>Unknown engine type {(engine as any)?.vendorType}</Typography>;
   }

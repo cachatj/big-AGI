@@ -95,7 +95,10 @@ export function aixToXAIResponses(
   }
 
   // Reasoning
+<<<<<<< HEAD
   // - grok-4.7:                  low/medium/high/xhigh (always-on reasoning, 'none' rejected; vendor default high)
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // - grok-4.6:                  low/medium/high/xhigh (always-on reasoning, 'none' rejected; vendor default high)
   // - grok-4.5:                  low/medium/high/xhigh (always-on reasoning, 'none' rejected)
   // - grok-4.3:                  none/low(default)/medium/high

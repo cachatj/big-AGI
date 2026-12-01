@@ -10,11 +10,16 @@ import { persist } from 'zustand/middleware';
 //  - Chat Mode: Follow-Ups; moved to Chat Advanced UI
 interface UXLabsStore {
 
+<<<<<<< HEAD
   labsAdaptiveRendering: 'auto' | 'on' | 'off' | 'debug'; // lighter rendering of streaming blocks: when heavy, always, never, as auto + highlight + log
   setLabsAdaptiveRendering: (labsAdaptiveRendering: 'auto' | 'on' | 'off' | 'debug') => void;
 
   labsUnlockRefresh: boolean; // ex 'labsHighPerformance' (Labs toggle, removed) - renamed to reset it; switch in the AI Inspector, commented out
   setLabsUnlockRefresh: (labsUnlockRefresh: boolean) => void;
+=======
+  labsHighPerformance: boolean;
+  setLabsHighPerformance: (labsHighPerformance: boolean) => void;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   labsAutoHideComposer: boolean;
   setLabsAutoHideComposer: (labsAutoHideComposer: boolean) => void;
@@ -33,12 +38,15 @@ interface UXLabsStore {
 
   labsSingleDollarLatex: boolean;
   setLabsSingleDollarLatex: (labsSingleDollarLatex: boolean) => void;
+<<<<<<< HEAD
 
   labsUserMarkdown: boolean; // user messages render as markdown (user text flavor), not plain text
   setLabsUserMarkdown: (labsUserMarkdown: boolean) => void;
 
   labsUngroupedFragments: boolean; // messages render every fragment on its own, in stored order (render tree `ungrouped`)
   setLabsUngroupedFragments: (labsUngroupedFragments: boolean) => void;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 }
 
@@ -46,11 +54,16 @@ export const useUXLabsStore = create<UXLabsStore>()(
   persist(
     (set) => ({
 
+<<<<<<< HEAD
       labsAdaptiveRendering: 'auto', // lighter rendering of the block being written, once streaming gets heavy
       setLabsAdaptiveRendering: (labsAdaptiveRendering: 'auto' | 'on' | 'off' | 'debug') => set({ labsAdaptiveRendering }),
 
       labsUnlockRefresh: false,
       setLabsUnlockRefresh: (labsUnlockRefresh: boolean) => set({ labsUnlockRefresh }),
+=======
+      labsHighPerformance: false,
+      setLabsHighPerformance: (labsHighPerformance: boolean) => set({ labsHighPerformance }),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       labsAutoHideComposer: false,
       setLabsAutoHideComposer: (labsAutoHideComposer: boolean) => set({ labsAutoHideComposer }),
@@ -69,12 +82,15 @@ export const useUXLabsStore = create<UXLabsStore>()(
 
       labsSingleDollarLatex: false,
       setLabsSingleDollarLatex: (labsSingleDollarLatex: boolean) => set({ labsSingleDollarLatex }),
+<<<<<<< HEAD
 
       labsUserMarkdown: false,
       setLabsUserMarkdown: (labsUserMarkdown: boolean) => set({ labsUserMarkdown }),
 
       labsUngroupedFragments: false,
       setLabsUngroupedFragments: (labsUngroupedFragments: boolean) => set({ labsUngroupedFragments }),
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     }),
     {
@@ -82,6 +98,7 @@ export const useUXLabsStore = create<UXLabsStore>()(
 
       // Migrations:
       // - 1: turn on the screen capture by default (subsequently removed)
+<<<<<<< HEAD
       // - 2: turn on adaptive rendering by default ('off' was the Labs default, so it moves to 'auto' once)
       version: 2,
       migrate: (state: any, fromVersion: number): UXLabsStore => {
@@ -90,17 +107,25 @@ export const useUXLabsStore = create<UXLabsStore>()(
           return { ...state, labsAdaptiveRendering: 'auto' };
         return state;
       },
+=======
+      version: 1,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     },
   ),
 );
 
 export function getLabsHighPerformance() {
+<<<<<<< HEAD
   return useUXLabsStore.getState().labsUnlockRefresh;
+=======
+  return useUXLabsStore.getState().labsHighPerformance;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 export function getLabsLosslessImages() {
   return useUXLabsStore.getState().labsLosslessImages;
+<<<<<<< HEAD
 }
 
 export function getLabsScreenWakeLock() {
@@ -109,4 +134,6 @@ export function getLabsScreenWakeLock() {
 
 export function useLabsAdaptiveRendering() {
   return useUXLabsStore((s) => s.labsAdaptiveRendering);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }

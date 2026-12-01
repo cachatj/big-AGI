@@ -15,6 +15,12 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded';
 
 import type { DConversationId } from '~/common/stores/chat/chat.conversation';
+<<<<<<< HEAD
+=======
+import { ChatBeamIcon } from '~/common/components/icons/ChatBeamIcon';
+import { CloseablePopup } from '~/common/components/CloseablePopup';
+import { DFolder, useFolderStore } from '~/common/stores/folders/store-chat-folders';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { DebouncedInputMemo } from '~/common/components/DebouncedInput';
 import { FolderChangeRequest, FoldersSelectPopup } from '~/common/components/folders/FoldersSelectPopup';
 import { FoldersToggleOff } from '~/common/components/icons/FoldersToggleOff';
@@ -29,7 +35,11 @@ import { themeScalingMap, themeZIndexOverMobileDrawer } from '~/common/app.theme
 import { useChatFolderActive } from '~/common/stores/folders/hooks/useChatFolderActive';
 import { useUIPreferencesStore } from '~/common/stores/store-ui';
 
+<<<<<<< HEAD
 import { ChatDrawerItemMemo } from './ChatDrawerItem';
+=======
+import { ChatDrawerItemMemo, FolderChangeRequest } from './ChatDrawerItem';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { ChatDrawerStorageWarning } from './ChatDrawerStorageWarning';
 import { ChatFolderList } from './folders/ChatFolderList';
 import { ChatNavGrouping, ChatSearchDepth, ChatSearchSorting, isDrawerSearching, useChatDrawerRenderItems } from './useChatDrawerRenderItems';
@@ -77,7 +87,11 @@ function ChatDrawer(props: {
   // external state
   const {
     clearFilters,
+<<<<<<< HEAD
     filterHasBeamOpen,
+=======
+    filterHasBeamOpen, toggleFilterHasBeamOpen,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     filterHasDocFragments, toggleFilterHasDocFragments,
     filterHasImageAssets, toggleFilterHasImageAssets,
     filterHasStars, toggleFilterHasStars,
@@ -88,7 +102,11 @@ function ChatDrawer(props: {
   } = useChatDrawerFilters();
   const { activeFolder, allFolders, enableFolders, toggleEnableFolders } = useChatFolderActive(props.activeFolderId);
   const { filteredChatsCount, filteredChatIDs, filteredChatsAreEmpty, filteredChatsBarBasis, filteredChatsIncludeActive, renderNavItems } = useChatDrawerRenderItems(
+<<<<<<< HEAD
     props.activeConversationId, props.chatPanesConversationIds, debouncedSearchQuery, activeFolder, allFolders, filterHasBeamOpen, filterHasStars, filterHasImageAssets, filterHasDocFragments, filterIsArchived, filterOlderThanDays, navGrouping, searchSorting, showRelativeSize, searchDepth, searchInArchived,
+=======
+    props.activeConversationId, props.chatPanesConversationIds, debouncedSearchQuery, activeFolder, allFolders, filterHasBeamOpen, filterHasStars, filterHasImageAssets, filterHasDocFragments, filterIsArchived, navGrouping, searchSorting, showRelativeSize, searchDepth,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   );
   const [uiComplexityMode, contentScaling] = useUIPreferencesStore(useShallow((state) => [state.complexityMode, state.contentScaling]));
   const zenMode = uiComplexityMode === 'minimal';
@@ -218,6 +236,7 @@ function ChatDrawer(props: {
             <ListItemDecorator>{filterHasDocFragments && <CheckRoundedIcon />}</ListItemDecorator>
             Has Attachments <AttachFileRoundedIcon />
           </MenuItem>
+<<<<<<< HEAD
           {/* Age filter (compact chip row for mobile) */}
           <ListDivider />
           <ListItem sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
@@ -234,6 +253,12 @@ function ChatDrawer(props: {
               </Chip>
             ))}
           </ListItem>
+=======
+          <MenuItem onClick={toggleFilterHasBeamOpen}>
+            <ListItemDecorator>{filterHasBeamOpen && <CheckRoundedIcon />}</ListItemDecorator>
+            Beam Open <ChatBeamIcon />
+          </MenuItem>
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
           <ListDivider />
           <ListItem>
@@ -286,8 +311,13 @@ function ChatDrawer(props: {
       )}
     </Dropdown>
   ), [
+<<<<<<< HEAD
     filterHasDocFragments, filterHasImageAssets, filterHasStars, isSearching, navGrouping, searchSorting, searchDepth, searchInArchived, filterIsArchived, showPersonaIcons, showRelativeSize, filterOlderThanDays,
     toggleFilterHasDocFragments, toggleFilterHasImageAssets, toggleFilterHasStars, toggleFilterIsArchived, toggleShowPersonaIcons, toggleShowRelativeSize, setFilterOlderThanDays,
+=======
+    filterHasBeamOpen, filterHasDocFragments, filterHasImageAssets, filterHasStars, isSearching, navGrouping, searchSorting, searchDepth, filterIsArchived, showPersonaIcons, showRelativeSize,
+    toggleFilterHasBeamOpen, toggleFilterHasDocFragments, toggleFilterHasImageAssets, toggleFilterHasStars, toggleFilterIsArchived, toggleShowPersonaIcons, toggleShowRelativeSize,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   ]);
 
   const displayNavItems = React.useMemo(() => {
@@ -306,7 +336,11 @@ function ChatDrawer(props: {
   // when filters/search transition from active to inactive, the active chat may end up
   // submerged below the fold of a much longer list - scroll it back into view
   const chatsListRef = React.useRef<HTMLDivElement>(null);
+<<<<<<< HEAD
   const isFiltering = isSearching || filterHasBeamOpen || filterHasDocFragments || filterHasImageAssets || filterHasStars || filterIsArchived || filterOlderThanDays !== null;
+=======
+  const isFiltering = isSearching || filterHasBeamOpen || filterHasDocFragments || filterHasImageAssets || filterHasStars || filterIsArchived;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   React.useLayoutEffect(() => {
     if (isFiltering) return;
     const activeEl = chatsListRef.current?.querySelector('[aria-current="true"]') as HTMLElement | null;
@@ -433,7 +467,11 @@ function ChatDrawer(props: {
                 {filterHasStars && <StarOutlineRoundedIcon sx={{ color: 'primary.softColor', fontSize: 'xl', mb: -0.5, mr: 1 }} />}
                 {item.message}
               </Typography>
+<<<<<<< HEAD
               {(filterHasBeamOpen || filterHasStars || filterHasImageAssets || filterHasDocFragments || filterIsArchived || filterOlderThanDays !== null) && (
+=======
+              {(filterHasBeamOpen || filterHasStars || filterHasImageAssets || filterHasDocFragments || filterIsArchived) && (
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
                 <Tooltip title='Clear Filters'>
                   <IconButton size='sm' color='primary' onClick={clearFilters}>
                     <ClearIcon />

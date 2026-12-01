@@ -24,8 +24,13 @@ if (!buildHash) throw new Error('Big-AGI build: missing build identity. Build fr
 process.env.NEXT_PUBLIC_BUILD_HASH = buildHash.slice(0, 10);
 process.env.NEXT_PUBLIC_BUILD_PKGVER = JSON.parse('' + readFileSync(new URL('./package.json', import.meta.url))).version;
 process.env.NEXT_PUBLIC_BUILD_TIMESTAMP = new Date().toISOString();
+<<<<<<< HEAD
 process.env.NEXT_PUBLIC_DEPLOYMENT_TYPE ||= (process.env.VERCEL_ENV ? `vercel-${process.env.VERCEL_ENV}` : 'local'); // Docker or custom, Vercel
 log(`\x1b[1mBig-AGI\x1b[0m v${process.env.NEXT_PUBLIC_BUILD_PKGVER} (\x1b[2m@\x1b[0m${process.env.NEXT_PUBLIC_BUILD_HASH}, \x1b[2mN:\x1b[0m${process.env.NODE_ENV}${process.env.VERCEL_ENV ? `, \x1b[2mV:\x1b[0m${process.env.VERCEL_ENV}` : ''})`);
+=======
+process.env.NEXT_PUBLIC_DEPLOYMENT_TYPE = process.env.NEXT_PUBLIC_DEPLOYMENT_TYPE || (process.env.VERCEL_ENV ? `vercel-${process.env.VERCEL_ENV}` : 'local'); // Docker or custom, Vercel
+console.log(` 🧠 \x1b[1mbig-AGI\x1b[0m v${process.env.NEXT_PUBLIC_BUILD_PKGVER} (@${process.env.NEXT_PUBLIC_BUILD_HASH}${process.env.VERCEL_ENV ? `, \x1b[2mV:\x1b[0m${process.env.VERCEL_ENV}` : ''}, \x1b[2mN:\x1b[0m${process.env.NODE_ENV})`);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Handle non-default build types
@@ -133,12 +138,15 @@ let nextConfig: NextConfig = {
       // Inspect: standalone static dev tools under /public/dev/inspect/*.html (clean URLs, no .html)
       // The (\w+) constraint excludes paths with a dot, so '/dev/inspect/storage.html' is still served directly.
       { source: '/dev/inspect/:tool(\\w+)', destination: '/dev/inspect/:tool.html' },
+<<<<<<< HEAD
     ];
   },
   async redirects() {
     return [
       // /preview: 2025 dark-launch marketing page (prod-only [PROD] commit) - Google indexed it, keep the 301 to preserve searchers
       { source: '/preview', destination: 'https://big-agi.com/', permanent: true },
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     ];
   },
 

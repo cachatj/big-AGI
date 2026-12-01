@@ -110,12 +110,31 @@ export type DMessageFragmentVendorStateKnown = {
   gemini?: {
     thoughtSignature?: string; // Gemini 3+ - echoed back to maintain reasoning context
   };
+<<<<<<< HEAD
   // Responses-API vendors (AixWire_Vendors.RSP_VENDORS in aix.wiretypes.ts): one namespace each, same shape. The handles are
   // vendor-server-private (encryption keys + item ids): OpenAI's never go to xAI or Meta, and vice versa.
   metaai?: _DMessageFragmentRspState;
   openai?: _DMessageFragmentRspState;
   sakanaai?: _DMessageFragmentRspState;
   xai?: _DMessageFragmentRspState;
+=======
+  openai?: {
+    // Responses API reasoning item continuity handle.
+    // IMPORTANT: OpenAI-private encryption + server-side item id; never round-trip to xAI.
+    reasoningItem?: { id?: string; encryptedContent?: string; };
+    // Responses API message phase (on text fragments): 'commentary' (preamble/progress) vs 'final_answer'.
+    // gpt-5.4+ set it on every assistant message; replayed on follow-up requests.
+    phase?: 'commentary' | 'final_answer';
+  };
+  xai?: {
+    // xAI Responses API reasoning item continuity handle.
+    // IMPORTANT: xAI-private encryption + server-side item id; never round-trip to OpenAI.
+    reasoningItem?: { id?: string; encryptedContent?: string; };
+    // message phase - captured via the shared Responses parser; not replayed to xAI yet
+    phase?: 'commentary' | 'final_answer';
+  };
+  // Future: anthropic?: { ... }
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 // Responses-API continuity state, one namespace per vendor (mirrors AixWire_Parts._vnd.<AixWire_Vendors.RspVendor>)
@@ -255,6 +274,7 @@ type DMessageToolEnvironment = 'upstream' | 'server' | 'client';
 type DMessageToolCodeExecutor = 'gemini_auto_inline' | 'code_interpreter';
 
 
+<<<<<<< HEAD
 /**
  * Hosted resource - any externally-resolvable resource referenced by handle: provider-hosted files
  * (Anthropic Skills/code-exec, Gemini Files, OpenAI containers) and public URLs (user-added video).
@@ -287,6 +307,15 @@ export type DMessageHostedResourcePart = {
       // clipEndSec?: number,                     // trim end -> Gemini videoMetadata.endOffset
       // fps?: number,                            // sampling override -> Gemini videoMetadata.fps (default: 1)
     };
+=======
+/** Hosted resource - a provider-hosted resource (e.g. Anthropic container file from Skills/code execution). */
+export type DMessageHostedResourcePart = {
+  pt: 'hosted_resource';
+  resource:
+    | { via: 'anthropic', fileId: string, containerId?: string }
+    | { via: 'gemini-file', fileName: string, mimeType: string, isVideo?: boolean /* NOTE: more metadata incl expiration time can be fetched by fileName */ } // [Gemini] Files-API artifact (e.g. Omni video via delivery:uri) - re-fetchable for ~48h via the key-proxied Gemini download route
+    | { via: 'openai-container', fileId: string, containerId: string, filename?: string }; // OpenAI code-interpreter container file
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 
@@ -318,6 +347,7 @@ export type DVoidModelAuxPart = {
 export type DVoidPlaceholderPart = {
   pt: 'ph',
   pText: string,
+<<<<<<< HEAD
   pDetail?: string,        // extra detail for the render (e.g. tooltip)
 
   // render type
@@ -326,6 +356,12 @@ export type DVoidPlaceholderPart = {
     | 'notice',              // neutral dismissible notice (e.g. earlier reasoning dropped): survives generation, deleted by the user
   pNoticeKind?: 'input-transform' | 'hres-discarded' | 'flow-cont' | 'no-stop-reason' | 'late-issue', // for 'notice': the AIX notice type it came from, for per-kind UI policy (e.g. input-transform yields to errors, flow-cont renders as a divider, no-stop-reason: clean end without a finish reason, completeness unknown, late-issue: an issue after the vendor's stop reason)
   pNoticeLevel?: 'warn', // for 'notice': the sender judged it unexpected (e.g. a reasoning reset inside a paused turn); absent = informational
+=======
+
+  // render type
+  pType?:
+    | 'chat-gen-follow-up',  // a follow-up is being generated
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // operation history for stacked progress UI
   opLog?: readonly DVoidPlaceholderMOp[],
@@ -509,6 +545,7 @@ export function create_CodeExecutionResponse_ContentFragment(id: string, error: 
   return _createContentFragment(_create_CodeExecutionResponse_Part(id, error, result, executor, environment));
 }
 
+<<<<<<< HEAD
 export function createHostedResourceContentFragment(resource: DMessageHostedResourcePart['resource'], muted?: boolean): DMessageContentFragment {
   return _createContentFragment({ pt: 'hosted_resource', ...(muted && { muted: true }), resource });
 }
@@ -516,6 +553,10 @@ export function createHostedResourceContentFragment(resource: DMessageHostedReso
 /** Wire form of a muted URL-referenced media part: the referent survives at ~a dozen tokens, the media isn't re-tokenized. */
 export function hostedResourceMutedText(resource: Extract<DMessageHostedResourcePart['resource'], { via: 'url' }>): string {
   return `[${resource.mediaKind} omitted: ${resource.url}]`;
+=======
+export function createHostedResourceContentFragment(resource: DMessageHostedResourcePart['resource']): DMessageContentFragment {
+  return _createContentFragment({ pt: 'hosted_resource', resource });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 function _createContentFragment(part: DMessageContentFragment['part']): DMessageContentFragment {
@@ -598,8 +639,13 @@ export function createModelAuxVoidFragment(aType: DVoidModelAuxPart['aType'], aT
   return _createVoidFragment(_create_ModelAux_Part(aType, aText, textSignature, redactedData));
 }
 
+<<<<<<< HEAD
 export function createPlaceholderVoidFragment(placeholderText: string, placeholderType?: DVoidPlaceholderPart['pType'], aixControl?: DVoidPlaceholderPart['aixControl'], opLog?: readonly DVoidPlaceholderMOp[], pDetail?: string, pNoticeKind?: DVoidPlaceholderPart['pNoticeKind'], pNoticeLevel?: DVoidPlaceholderPart['pNoticeLevel']): DMessageVoidFragment {
   return _createVoidFragment(_create_Placeholder_Part(placeholderText, placeholderType, aixControl, opLog, pDetail, pNoticeKind, pNoticeLevel));
+=======
+export function createPlaceholderVoidFragment(placeholderText: string, placeholderType?: DVoidPlaceholderPart['pType'], aixControl?: DVoidPlaceholderPart['aixControl'], opLog?: readonly DVoidPlaceholderMOp[]): DMessageVoidFragment {
+  return _createVoidFragment(_create_Placeholder_Part(placeholderText, placeholderType, aixControl, opLog));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 function _createVoidFragment(part: DMessageVoidFragment['part']): DMessageVoidFragment {
@@ -730,8 +776,13 @@ function _create_ModelAux_Part(aType: DVoidModelAuxPart['aType'], aText: string,
   };
 }
 
+<<<<<<< HEAD
 function _create_Placeholder_Part(placeholderText: string, pType?: DVoidPlaceholderPart['pType'], aixControl?: DVoidPlaceholderPart['aixControl'], opLog?: readonly DVoidPlaceholderMOp[], pDetail?: string, pNoticeKind?: DVoidPlaceholderPart['pNoticeKind'], pNoticeLevel?: DVoidPlaceholderPart['pNoticeLevel']): DVoidPlaceholderPart {
   return { pt: 'ph', pText: placeholderText, ...(pDetail ? { pDetail } : undefined), ...(pType ? { pType } : undefined), ...(pNoticeKind ? { pNoticeKind } : undefined), ...(pNoticeLevel ? { pNoticeLevel } : undefined), ...(opLog ? { opLog: opLog.map(e => ({ ...e })) } : undefined), ...(aixControl ? { aixControl: { ...aixControl } } : undefined) };
+=======
+function _create_Placeholder_Part(placeholderText: string, pType?: DVoidPlaceholderPart['pType'], aixControl?: DVoidPlaceholderPart['aixControl'], opLog?: readonly DVoidPlaceholderMOp[]): DVoidPlaceholderPart {
+  return { pt: 'ph', pText: placeholderText, ...(pType ? { pType } : undefined), ...(opLog ? { opLog: opLog.map(e => ({ ...e })) } : undefined), ...(aixControl ? { aixControl: { ...aixControl } } : undefined) };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 function _create_Sentinel_Part(): _SentinelPart {
@@ -786,7 +837,11 @@ function _duplicate_Part<TPart extends (DMessageContentFragment | DMessageAttach
       return _create_ModelAux_Part(part.aType, part.aText, part.textSignature, part.redactedData) as TPart;
 
     case 'ph':
+<<<<<<< HEAD
       return _create_Placeholder_Part(part.pText, part.pType, part.aixControl, part.opLog, part.pDetail, part.pNoticeKind, part.pNoticeLevel) as TPart;
+=======
+      return _create_Placeholder_Part(part.pText, part.pType, part.aixControl, part.opLog) as TPart;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     case 'text':
       return _create_Text_Part(part.text) as TPart;
@@ -802,7 +857,11 @@ function _duplicate_Part<TPart extends (DMessageContentFragment | DMessageAttach
         : _create_CodeExecutionResponse_Part(part.id, part.error, part.response.result, part.response.executor, part.environment) as TPart;
 
     case 'hosted_resource':
+<<<<<<< HEAD
       return { pt: 'hosted_resource', ...(part.muted && { muted: true }), resource: { ...part.resource } } as TPart;
+=======
+      return { pt: 'hosted_resource', resource: { ...part.resource } } as TPart;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     case '_pt_sentinel':
       return _create_Sentinel_Part() as TPart;

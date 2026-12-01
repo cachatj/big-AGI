@@ -11,13 +11,20 @@
 
 import { z } from 'zod';
 
+<<<<<<< HEAD
 import { modelPickOrAuto } from '~/common/util/modelPickUtils';
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import type { ASRxAccess_Deepgram } from './batch.access';
 import type { ASRxCoreTranscribeResult, TranscribeBackendFn } from './transcribe.core';
 import type { ASRxDetectedTopic } from '../../asrx.types';
 
+<<<<<<< HEAD
 import { ASRX_DEBUG, ASRX_DEFAULTS, ASRX_MODELS } from '../../asrx.config';
+=======
+import { ASRX_DEBUG, ASRX_DEFAULTS } from '../../asrx.config';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Upstream Deepgram response - validated, not trusted; only the fields we read, unknown keys ignored
@@ -86,7 +93,11 @@ export const transcribeDeepgram: TranscribeBackendFn<ASRxAccess_Deepgram> = asyn
     host = host.slice(0, -1);
 
   // Resolve model (default to config)
+<<<<<<< HEAD
   const model = modelPickOrAuto(profile.asrModel, ASRX_MODELS.deepgram) ?? ASRX_DEFAULTS.DEEPGRAM_MODEL;
+=======
+  const model = profile.asrModel || ASRX_DEFAULTS.DEEPGRAM_MODEL;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Build query params
   const queryParams = new URLSearchParams();

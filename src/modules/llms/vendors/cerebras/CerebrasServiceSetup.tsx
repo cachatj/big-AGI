@@ -51,7 +51,11 @@ export function CerebrasServiceSetup(props: { serviceId: DModelsServiceId }) {
       autoCompleteId='cerebras-key' label='Cerebras API Key'
       rightLabel={<>{needsUserKey
         ? !cerebrasKey && <Link level='body-sm' href={CEREBRAS_REG_LINK} target='_blank'>API keys</Link>
+<<<<<<< HEAD
         : <AlreadySet overridden={!!cerebrasKey} />}
+=======
+        : <AlreadySet />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </>}
       value={cerebrasKey} onChange={value => updateSettings({ cerebrasKey: value })}
       required={needsUserKey} isError={showKeyError}

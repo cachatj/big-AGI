@@ -16,11 +16,14 @@
  *   npx tsx tools/develop/aix-protocol-lab/lab.ts diff <a>.json <b>.json [--exact]
  *   npx tsx tools/develop/aix-protocol-lab/lab.ts matrix kitchen-sink
  *
+<<<<<<< HEAD
  * Chain fidelity (turn 1 live, reassembled by the production client, rebuilt as turn 2, compared block by block;
  * loads the client graph, hence the stub preload):
  *   node --require ./tools/develop/aix-protocol-lab/stub-preload.cjs --import tsx tools/develop/aix-protocol-lab/lab.ts chain anthropic-messages reason [--live]
  *   node --require ./tools/develop/aix-protocol-lab/stub-preload.cjs --import tsx tools/develop/aix-protocol-lab/lab.ts chain --from captures/<file>.json
  *
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * API keys: looked up in process.env, then .env.api-keys / .env.local / .env at the repo root.
  * Keys never enter the trace files (request headers are not recorded).
  */
@@ -31,11 +34,17 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { classifyNotable, compareProjections, projectParticles, runChecks } from './checks';
+<<<<<<< HEAD
 import { accessForFlavor } from './access';
 import { captureRequest, captureRun, isLabFlavor, LAB_FLAVORS, oracleRun, replayRun } from './engine';
 import { compileScenario, findScenario, LAB_DEFAULT_MODELS, LAB_SCENARIOS } from './scenarios';
 import { LabFlavor, LabRun } from './trace';
 import type { AixAPI_Model, AixAPIChatGenerate_Request } from '~/modules/aix/server/api/aix.wiretypes';
+=======
+import { captureRun, isLabFlavor, LAB_FLAVORS, oracleRun, replayRun } from './engine';
+import { findScenario, LAB_DEFAULT_MODELS, LAB_SCENARIOS } from './scenarios';
+import { LabFlavor, LabRun } from './trace';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { renderFindingsTerminal, renderReportTerminal, renderTerminal } from './render-terminal';
 import { renderHtml } from './render-html';
 
@@ -239,6 +248,7 @@ async function cmdMatrix(scenarioId: string, flags: { flavors?: string; ns?: boo
 
 // -- main --
 
+<<<<<<< HEAD
 interface ChainFlags {
   model?: string;
   noStream?: boolean;
@@ -379,6 +389,8 @@ function cmdChains(): void {
   }
 }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 async function main(): Promise<void> {
   const { positionals, values } = parseArgs({
     args: process.argv.slice(2),
@@ -396,6 +408,7 @@ async function main(): Promise<void> {
       out: { type: 'string', short: 'o' },
       runs: { type: 'string' },
       'keep-all': { type: 'boolean' },
+<<<<<<< HEAD
       from: { type: 'string' },
       followup: { type: 'string' },
       live: { type: 'boolean' },
@@ -403,6 +416,8 @@ async function main(): Promise<void> {
       'to-model': { type: 'string' },
       'answer-tools': { type: 'boolean' },
       'system-edit': { type: 'string' },
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     },
   });
 
@@ -437,6 +452,7 @@ async function main(): Promise<void> {
     case 'matrix':
       if (!rest[0]) throw new Error('usage: matrix <scenario> [--flavors f1,f2] [--ns] [--timeout s]');
       return await cmdMatrix(rest[0], { flavors: values.flavors, ns: values.ns, timeout: values.timeout });
+<<<<<<< HEAD
     case 'chains':
       return cmdChains();
     case 'chain': {
@@ -454,6 +470,11 @@ async function main(): Promise<void> {
     default:
       cmdList();
       console.log('\ncommands: list · capture · replay · report · html · diff · matrix · hunt · chain · chains   (see file header for usage)');
+=======
+    default:
+      cmdList();
+      console.log('\ncommands: list · capture · replay · report · html · diff · matrix · hunt   (see file header for usage)');
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 }
 

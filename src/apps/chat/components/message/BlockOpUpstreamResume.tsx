@@ -24,7 +24,11 @@ const ARM_TIMEOUT_MS = 4000;
  *  - Stop:    terminate the upstream run + delete the resource.
  *
  * IMPORTANT: in-flight state is owned by the parent (`inFlightMode` + `onDetach`) so it survives
+<<<<<<< HEAD
  * unmounts that happen while a long-running stream is active (e.g. Deep Research).
+=======
+ * remounts that happen while a long-running stream is active (e.g. Deep Research).
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  */
 export function BlockOpUpstreamResume(props: {
   upstreamHandle: Exclude<DMessageGenerator['upstreamHandle'], undefined>,

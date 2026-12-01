@@ -55,7 +55,11 @@ export function NvidiaNIMServiceSetup(props: { serviceId: DModelsServiceId }) {
       autoCompleteId='nvidianim-key' label='NVIDIA API Key'
       rightLabel={<>{needsUserKey
         ? !nvidiaKey && <Link level='body-sm' href={NVIDIA_REG_LINK} target='_blank'>get API Key</Link>
+<<<<<<< HEAD
         : <AlreadySet overridden={!!nvidiaKey} />}
+=======
+        : <AlreadySet />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </>}
       value={nvidiaKey} onChange={value => updateSettings({ nvidiaKey: value })}
       required={needsUserKey && !nvidiaHost} isError={showKeyError}

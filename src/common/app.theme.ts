@@ -3,6 +3,7 @@ import createCache, { StylisElement, StylisPlugin } from '@emotion/cache';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { extendTheme, PaletteRange } from '@mui/joy';
 
+<<<<<<< HEAD
 import { animationEnterBelow, animationOpacityFadeIn } from '~/common/util/animUtils';
 import { joyWindowManagerDefaults } from '~/common/components/dnd-window/joyWindowManager';
 
@@ -19,6 +20,9 @@ declare module '@mui/joy/styles' {
     accent: PaletteRange;
   }
 }
+=======
+import { animationEnterBelow, animationEnterModal, animationOpacityFadeIn } from '~/common/util/animUtils';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Definitions
@@ -55,6 +59,7 @@ export const themeCodeFontFamilyCss = jetBrainsMono.style.fontFamily;
  */
 export const brandLimeExtraBadge = '#d4ff3a';
 
+<<<<<<< HEAD
 
 /**
  * Brand 'accent' (lime) color scale, shared by both color schemes.
@@ -83,6 +88,8 @@ const _accentLimeScale = {
 /** Brand lime (accent 400) as a hex string, for where a CSS variable cannot reach (canvas fills, hex-alpha suffixes); elsewhere use the Joy 'accent' palette */
 export const brandLime = _accentLimeScale[400];
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
   fontFamily: {
@@ -208,25 +215,72 @@ export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
   },
   components: {
     /**
-     * Input
-     *  - remove the box-shadow: https://github.com/mui/material-ui/commit/8d4728df8a66d710660af96ac7ff3f86d2d26382
+     * Input - Apple style refined borders, smooth focus ring
      */
     JoyInput: {
       styleOverrides: {
         root: {
           boxShadow: 'none',
+          borderRadius: '12px',
+          transition: 'border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, box-shadow 150ms ease',
+          '&:focus-within': {
+            borderColor: 'var(--joy-palette-primary-500, #0B6BCB)',
+            boxShadow: '0 0 0 3px rgba(11, 107, 203, 0.15)',
+          },
         },
       },
     },
 
     /**
-     * Select
-     * - remove the box-shadow: https://github.com/mui/material-ui/commit/8d4728df8a66d710660af96ac7ff3f86d2d26382
-     * */
+     * Select - Matching Apple Input style
+     */
     JoySelect: {
       styleOverrides: {
         root: {
           boxShadow: 'none',
+          borderRadius: '12px',
+          transition: 'border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, box-shadow 150ms ease',
+        },
+      },
+    },
+
+    /**
+     * Button - Tactile feel & optical tracking
+     */
+    JoyButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: '10px',
+          fontWeight: 600,
+          letterSpacing: '-0.01em',
+        },
+      },
+    },
+
+    JoyIconButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: '10px',
+        },
+      },
+    },
+
+    /**
+     * Card & Sheet - Apple elevation & subtle borders
+     */
+    JoyCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: '14px',
+        },
+      },
+    },
+
+    JoyChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: '8px',
+          fontWeight: 500,
         },
       },
     },
@@ -245,19 +299,12 @@ export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
       },
     },
 
-    // JoyMenuItem: {
-    //   styleOverrides: {
-    //     root: {
-    //       '--Icon-fontSize': '1rem', // smaller menu(s) icon - default is 1.25rem ('xl', 20px)
-    //     },
-    //   },
-    // },
-
     JoyModal: {
       defaultProps: joyWindowManagerDefaults,
       styleOverrides: {
         backdrop: uiComplexityMinimal ? {
           backdropFilter: 'none', // always un-blur on minimal
+<<<<<<< HEAD
           // and no animation either, to keep it simple
         } : {
           animation: `${animationOpacityFadeIn} 0.16s ease-out`,
@@ -270,12 +317,32 @@ export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
     JoyModalDialog: {
       styleOverrides: {
         root: ({ theme }) => ({
+=======
+        } : {
+          backgroundColor: 'rgba(0, 0, 0, 0.45)',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          animation: `${animationOpacityFadeIn} 0.18s cubic-bezier(0.23, 1, 0.32, 1)`,
+        },
+      },
+    },
+    JoyModalDialog: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderRadius: '18px',
+          border: '1px solid var(--joy-palette-divider)',
+          boxShadow: '0 24px 64px -12px rgba(0, 0, 0, 0.25)',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           [theme.breakpoints.down('sm')]: {
             '--Card-padding': '1rem',
           },
           ...(!uiComplexityMinimal && {
             '& .agi-animate-enter': {
+<<<<<<< HEAD
               animation: `${animationEnterBelow} 0.16s ease-out`,
+=======
+              animation: `${animationEnterModal} 0.22s cubic-bezier(0.16, 1, 0.3, 1)`,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             },
           }),
         }),
@@ -290,9 +357,6 @@ export const createAppTheme = (uiComplexityMinimal: boolean) => extendTheme({
       styleOverrides: {
         root: ({ ownerState }) => ({
           ...(ownerState.size === 'md' && {
-            // '--Switch-trackWidth': '36px',
-            // '--Switch-trackHeight': '22px',
-            // '--Switch-thumbSize': '17px',
             '--Switch-thumbSize': '16px',
           }),
         }),

@@ -9,6 +9,7 @@ import { fromManualMapping, type ManualMappings } from '../../models.mappings';
 // [LocalAI]
 const _knownLocalAIChatModels: ManualMappings = [];
 const _knownLocalAIPrice = { input: 'free', output: 'free' } as const;
+<<<<<<< HEAD
 // non-chat models to hide: matched as LOWERCASED substrings of the model id, as LocalAI ids are
 // user-chosen gallery names.
 // [LocalAI, 2026-08-17] re-derived against the whole gallery index (mudler/LocalAI gallery/index.yaml,
@@ -29,6 +30,18 @@ const _hideLocalAIModels = [
   'demucs', 'vevo2', // source separation, speech-to-speech
   '-vad', // voice activity detection
   'depth-anything', // depth estimation
+=======
+// non-chat models to hide: matched as substrings of the model id, as LocalAI ids are user-chosen
+// gallery names (verified live 2026-08-06 against an instance also serving sd-3.5-*-ggml, dreamshaper,
+// kitten-tts, kokoro and silero-vad, none of which the previous exact-id list caught)
+const _hideLocalAIModels = [
+  'reranker', // vector search
+  'stablediffusion', 'sd-', 'sdxl', 'dreamshaper', 'flux', // text-to-image
+  'embedding', // embedding generators
+  'tts', 'kokoro', // text-to-speech
+  'whisper', // speech-to-text
+  '-vad', // voice activity detection
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ];
 
 export function localAIModelSortFn(a: ModelDescriptionSchema, b: ModelDescriptionSchema): number {
@@ -74,6 +87,10 @@ export function localAIModelToModelDescription(modelId: string): ModelDescriptio
     // maxCompletionTokens
     // benchmark
     chatPrice: _knownLocalAIPrice,
+<<<<<<< HEAD
     hidden: _hideLocalAIModels.some(match => modelId.toLowerCase().includes(match)),
+=======
+    hidden: _hideLocalAIModels.some(match => modelId.includes(match)),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   });
 }

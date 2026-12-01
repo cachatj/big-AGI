@@ -52,7 +52,11 @@ export function CohereServiceSetup(props: { serviceId: DModelsServiceId }) {
       autoCompleteId='cohere-key' label='Cohere Key'
       rightLabel={<>{needsUserKey
         ? !cohereKey && <ExternalLink level='body-sm' href={COHERE_REG_LINK}>request Key</ExternalLink>
+<<<<<<< HEAD
         : <AlreadySet overridden={!!cohereKey} />}
+=======
+        : <AlreadySet />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </>}
       value={cohereKey} onChange={value => updateSettings({ cohereKey: value })}
       required={needsUserKey} isError={showKeyError}

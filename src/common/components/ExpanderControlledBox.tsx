@@ -17,7 +17,11 @@ import { Box, BoxProps, styled } from '@mui/joy';
  * Note that the issue of 'BoxCollapsee' having a different height than the FR implies remains, but we
  * basically just use the Collapsee to ignore the layout and clip all on the parent instead.
  */
+<<<<<<< HEAD
 const BoxCollapser = styled(Box, { name: 'BoxCollapser' })({
+=======
+const BoxCollapser = styled(Box)({
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   display: 'grid',
   alignItems: 'start',
   gridTemplateRows: '1fr',
@@ -36,6 +40,7 @@ const collapserNoContainSx = {
   contain: 'none',
 } as const satisfies SxProps;
 
+<<<<<<< HEAD
 // Collapsed content is unreachable: `inert` blurs any focused descendant (otherwise the browser refuses
 // the `aria-hidden` and warns), drops the subtree from the tab order and hides it from assistive tech.
 // React 18 has no `inert` property: the empty string sets the attribute, a boolean is dropped with a
@@ -44,6 +49,9 @@ const collapserNoContainSx = {
 const collapsedInertProps = { inert: '' as unknown as boolean };
 
 const BoxCollapsee = styled(Box, { name: 'BoxCollapsee' })({
+=======
+const BoxCollapsee = styled(Box)({
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   /**
    * FIX: the absence of this made the ChatPanelModelParameters content overflow on the horizontal
    */
@@ -53,6 +61,7 @@ const BoxCollapsee = styled(Box, { name: 'BoxCollapsee' })({
 
 
 export function ExpanderControlledBox({ expanded, noContain, children, ...rest }: BoxProps & { expanded: boolean, noContain?: boolean, sx?: never }) {
+<<<<<<< HEAD
 
   const collapserRef = React.useRef<HTMLDivElement>(null);
 
@@ -75,6 +84,10 @@ export function ExpanderControlledBox({ expanded, noContain, children, ...rest }
       ref={collapserRef}
       sx={noContain ? collapserNoContainSx : undefined}
     >
+=======
+  return (
+    <BoxCollapser aria-hidden={!expanded ? true : undefined} data-agi-no-copy={!expanded || undefined} {...rest} sx={noContain ? collapserNoContainSx : undefined}>
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       <BoxCollapsee>
         {children}
       </BoxCollapsee>

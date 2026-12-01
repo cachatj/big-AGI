@@ -8,9 +8,13 @@ import { agiUuid } from '~/common/util/idUtils';
 import { createDMessageEmpty, DMessage, duplicateDMessage, messageSetGeneratorNamed, messageWasInterruptedAtStart } from '~/common/stores/chat/chat.message';
 import { createPlaceholderVoidFragment, DMessageFragment, isContentFragment, isErrorPart } from '~/common/stores/chat/chat.fragments';
 import { findLLMOrThrow } from '~/common/stores/llms/store-llms';
+<<<<<<< HEAD
 import { getVndOaiBeamSandbox } from '~/common/stores/store-ai';
 import { getLabsHighPerformance } from '~/common/stores/store-ux-labs';
 import { messageTerminalOutcome } from '~/common/stores/chat/chat.message.outcome';
+=======
+import { getLabsHighPerformance } from '~/common/stores/store-ux-labs';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { splitSystemMessageFromHistory } from '~/common/stores/chat/chat.conversation';
 
 import type { GatherStoreSlice } from '../gather/beam.gather';
@@ -89,14 +93,24 @@ function rayScatterStart(ray: BRay, llmId: DLLMId | null, inputHistory: DMessage
     scatterSystemInstruction,
     scatterInputHistory,
     'beam-scatter', ray.rayId,
+<<<<<<< HEAD
     { abortSignal: abortController.signal, throttleParallelThreads: getLabsHighPerformance() ? 0 : !playNice ? 1 : rays.length, oaiContainerShare: getVndOaiBeamSandbox() },
+=======
+    { abortSignal: abortController.signal, throttleParallelThreads: getLabsHighPerformance() ? 0 : !playNice ? 1 : rays.length },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     onMessageUpdated,
   )
     .then((status) => {
       const clearFragments = messageWasInterruptedAtStart(status.lastDMessage);
       _rayUpdate(ray.rayId, {
         ...(clearFragments && { message: createDMessageEmpty('assistant') }),
+<<<<<<< HEAD
         status: status.outcome,
+=======
+        status: (status.outcome === 'completed') ? 'success'
+          : (status.outcome === 'aborted') ? 'stopped'
+            : (status.outcome === 'failed') ? 'error' : 'empty',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         scatterIssue: status.outcomeFailedMessage || undefined,
         genAbortController: undefined,
       });
@@ -366,7 +380,11 @@ export const createScatterSlice: StateCreator<RootStoreSlice & ScatterStoreSlice
   },
 
   // Gemini Interactions (Deep Research) resume: re-stream (replay) or one-shot fetch (snapshot) the
+<<<<<<< HEAD
   // upstream-stored run into this ray. Enters 'running' so the header Stop aborts it (= detach, the
+=======
+  // upstream-stored run into this ray. Enters 'scattering' so the header Stop aborts it (= detach, the
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // background run survives) and the resume block hides. See kb/modules/LLM-gemini-interactions.md.
   rayReattach: (rayId: BRayId, mode: AixReattachMode) => {
     const { rays, _rayUpdate, _syncRaysStateToScatter } = _get();
@@ -384,7 +402,11 @@ export const createScatterSlice: StateCreator<RootStoreSlice & ScatterStoreSlice
       onMessageUpdate: (guts, completed) => _rayUpdate(rayId, (ray) => ({ message: beamMergeStreamedGuts(ray.message, guts, completed) })),
       onTerminal: (outcome) => {
         _rayUpdate(rayId, (ray) => ({
+<<<<<<< HEAD
           status: outcome,
+=======
+          status: (outcome === 'completed') ? 'success' : (outcome === 'failed') ? 'error' : 'stopped',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           genAbortController: undefined,
           message: { ...ray.message, pendingIncomplete: undefined },
         }));
@@ -394,7 +416,11 @@ export const createScatterSlice: StateCreator<RootStoreSlice & ScatterStoreSlice
 
     // optimistic: enter scattering (header shows Stop, resume block hides)
     _rayUpdate(rayId, (ray) => ({
+<<<<<<< HEAD
       status: 'running',
+=======
+      status: 'scattering',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       scatterIssue: undefined,
       genAbortController: abortController,
       message: { ...ray.message, pendingIncomplete: true },

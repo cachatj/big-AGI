@@ -17,6 +17,7 @@ export function prettyDuration(ms: number, decimalSeconds: boolean = false): str
   return remMinutes ? `${hours}h ${remMinutes}m` : `${hours}h`;
 }
 
+<<<<<<< HEAD
 /**
  * Relative past time: 'just now' (under 5s), '27 sec ago', '2 min ago', '3 hours ago', '12 days ago', '2 months ago', '1 year ago'.
  * Pass one `now` to every call of a screen so neighbors round at the same instant (per-element timers drift by a second).
@@ -43,6 +44,8 @@ export function toLocalDateYYYYMMDD(ms: number): string {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export function prettyTimestampForFilenames(useSeconds: boolean = true) {
   const now = new Date();
   const year = now.getFullYear();

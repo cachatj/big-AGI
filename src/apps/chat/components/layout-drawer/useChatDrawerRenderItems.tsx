@@ -6,7 +6,11 @@ import type { DFolder } from '~/common/stores/folders/store-chat-folders';
 import { DMessage, DMessageUserFlag, MESSAGE_FLAG_STARRED, messageFragmentsReduceText, messageHasUserFlag, messageUserFlagToEmoji } from '~/common/stores/chat/chat.message';
 import { conversationTitle, DConversationId } from '~/common/stores/chat/chat.conversation';
 import { createTimeBucketClassifierEn } from '~/common/util/timeUtils';
+<<<<<<< HEAD
 import { isAttachmentFragment, isContentOrAttachmentFragment, isDocPart, isImagePart } from '~/common/stores/chat/chat.fragments';
+=======
+import { isAttachmentFragment, isContentOrAttachmentFragment, isDocPart, isImageRefPart, isZyncAssetImageReferencePart } from '~/common/stores/chat/chat.fragments';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { shallowEquals } from '~/common/util/hooks/useShallowObject';
 import { useChatStore } from '~/common/stores/chat/store-chats';
 
@@ -302,6 +306,7 @@ export function useChatDrawerRenderItems(
                 : filterHasImageAssets ? 'No image results'
                   : filterHasStars ? 'No starred results'
                     : filterIsArchived ? 'No archived conversations'
+<<<<<<< HEAD
                       : filterOlderThanDays !== null ? 'No older conversations'
                         : isSearching ? 'Text not found'
                           : 'No conversations in folder',
@@ -309,6 +314,14 @@ export function useChatDrawerRenderItems(
       } else {
         // filtering reminder (will be rendered with a clear button too)
         if (filterHasBeamOpen || filterHasStars || filterHasImageAssets || filterHasDocFragments || filterIsArchived || filterOlderThanDays !== null) {
+=======
+                      : isSearching ? 'Text not found'
+                        : 'No conversations in folder',
+        });
+      } else {
+        // filtering reminder (will be rendered with a clear button too)
+        if (filterHasBeamOpen || filterHasStars || filterHasImageAssets || filterHasDocFragments || filterIsArchived) {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           renderNavItems.unshift({
             type: 'nav-item-info-message',
             message: `${filterIsArchived ? 'Showing' : 'Filtering by'} ${[

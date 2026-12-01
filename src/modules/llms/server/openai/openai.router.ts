@@ -2,7 +2,11 @@ import * as z from 'zod/v4';
 import { TRPCError } from '@trpc/server';
 
 import { createTRPCRouter, edgeProcedure } from '~/server/trpc/trpc.server';
+<<<<<<< HEAD
 import { fetchJsonOrTRPCThrow, fetchResponseOrTRPCThrow, fetchTextOrTRPCThrow, TRPCFetcherError } from '~/server/trpc/trpc.router.fetchers';
+=======
+import { fetchJsonOrTRPCThrow, fetchResponseOrTRPCThrow, TRPCFetcherError } from '~/server/trpc/trpc.router.fetchers';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { serverCapitalizeFirstLetter } from '~/server/wire';
 
 import { convert_Base64_To_UInt8Array, convert_UInt8Array_To_Base64 } from '~/common/util/blobUtils';
@@ -18,7 +22,11 @@ import { WireOpenRouterCreateImagesRequest, wireOpenRouterCreateImagesResponseSc
 import { ListModelsResponse_schema, ModelDescriptionSchema } from '../llm.server.types';
 import { listModelsRunDispatch } from '../listModels.dispatch';
 
+<<<<<<< HEAD
 import { OPENAI_API_PATHS, openAIAccess, openAIAccessSchema, OpenAIAccessSchema, OPENROUTER_API_PATHS } from './openai.access';
+=======
+import { openAIAccess, OpenAIAccessSchema, openAIAccessSchema, OPENAI_API_PATHS, OPENROUTER_API_PATHS } from './openai.access';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Router Input/Output Schemas
@@ -63,10 +71,13 @@ const createImageConfigLocalAI = _createImageConfigBase.extend({
 });
 
 
+<<<<<<< HEAD
 function _isGptImageConfig(config: CreateImagesInputSchema['generationConfig']): config is z.infer<typeof createImageConfigGI> {
   return OpenAIWire_API_Images_Generations.GptImageModels_schema.safeParse(config.model).success;
 }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export type CreateImagesInputSchema = z.infer<typeof createImagesInputSchema>;
 const createImagesInputSchema = z.object({
   access: openAIAccessSchema,
@@ -165,6 +176,7 @@ export const llmOpenAIRouter = createTRPCRouter({
       };
     }),
 
+<<<<<<< HEAD
   /* [OpenAI] Containers API - delete a container file (the container itself expires on its own) */
   containerFileDelete: edgeProcedure
     .input(z.object({
@@ -185,6 +197,8 @@ export const llmOpenAIRouter = createTRPCRouter({
       }
     }),
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   /* [OpenAI/LocalAI] images/generations */
   createImages: edgeProcedure
@@ -194,7 +208,11 @@ export const llmOpenAIRouter = createTRPCRouter({
       const { access, generationConfig: config, editConfig } = input;
 
       // Determine if this is an edit request (any member of the GPT Image family supports edits)
+<<<<<<< HEAD
       const isGptImageFamily = _isGptImageConfig(config);
+=======
+      const isGptImageFamily = config.model === 'gpt-image-2' || config.model === 'gpt-image-1.5' || config.model === 'gpt-image-1' || config.model === 'gpt-image-1-mini';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       const isEdit = !!editConfig?.inputImages?.length && isGptImageFamily;
 
       // validate input
@@ -351,9 +369,12 @@ export const llmOpenAIRouter = createTRPCRouter({
             model: config.model,
             prompt: config.prompt,
             ...(config.count > 1 && { n: config.count }), // note: the current client fans out count=1 requests instead, as most models cap n at 1
+<<<<<<< HEAD
             // least-strict content filters: BFL safety_tolerance 0-5 (default 2; >5 needs BFL authorization), OpenAI as the direct GPT Image default
             ...(config.model.startsWith('black-forest-labs/') && { provider: { options: { 'black-forest-labs': { safety_tolerance: 5 } } } }),
             ...(config.model.startsWith('openai/') && { provider: { options: { 'openai': { moderation: 'low' } } } }),
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           },
           OPENROUTER_API_PATHS.images,
           signal,

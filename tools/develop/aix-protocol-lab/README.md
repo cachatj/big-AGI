@@ -65,12 +65,20 @@ checks report on top). Replays of a capture are deterministic and diffed automat
 |---|---|---|---|
 | anthropic-messages | typed SSE, explicit block lifecycle | claude-sonnet-4-6 | `codeExec` unlocks via a PTC tool (`allowed_callers: ['code_execution']`) - there is no direct switch |
 | openai-responses | typed events, sequence_number + addressed items | gpt-5.2 | `--oracle` supported; no hosted fetch tool |
+<<<<<<< HEAD
 | metaai-responses | same grammar on api.meta.ai, `data: [DONE]` terminator, interleaved items | muse-spark-1.3 | reasoning + hosted `web_search`; no code exec / fetch; `--model muse-image-1.0 --no-stream` for image output |
 | openai-chat | chunked deltas, `[DONE]` terminator | gpt-4.1-mini | degenerate grammar, no hosted tools |
 | gemini-generate | chunked full objects, no event types | gemini-3-flash-preview | spans are parser-inferred |
 | gemini-interactions | typed step events | antigravity-preview-09-2026 | agent-implicit tools; resumable |
 
 Scenario capability switches (`reasoning`, `webSearch`, `webFetch`, `codeExec`, `webDynamic`, `fnCall`, `multiFn`) compile to each
+=======
+| openai-chat | chunked deltas, `[DONE]` terminator | gpt-4.1-mini | degenerate grammar, no hosted tools |
+| gemini-generate | chunked full objects, no event types | gemini-3-flash-preview | spans are parser-inferred |
+| gemini-interactions | typed step events | antigravity-preview-05-2026 | agent-implicit tools; resumable |
+
+Scenario capability switches (`reasoning`, `webSearch`, `webFetch`, `codeExec`) compile to each
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 flavor's real knobs in `scenarios.ts`; switches without a mapping are reported, not dropped
 silently. `kitchen-sink` is the canonical gauntlet: reasoning + parallel search + code exec +
 parallel fetch + final text + an in-response reasoning-continuity probe.
@@ -122,20 +130,26 @@ output item (fixed in `outputItemEnter`). The wire is, as of today, strictly ord
 - **Known parser asymmetries found so far**: OpenAI code_interpreter emits a `code-exec`
   op-state only in streaming (NS emits cei/cer without it); Anthropic streaming used to crash
   on PTC pre-populated tool_use input where NS handled it (fixed).
+<<<<<<< HEAD
 - **Oracle GET drops code_interpreter outputs**: the resume dispatch sends no `include`, so the
   same-generation oracle projection lacks `cer` (S: cei -> cer -> text; ORACLE: cei -> text) and any
   encrypted reasoning part. Lab limitation, not a parser asymmetry - identical on 5.6 Luna and 6 Astra.
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 - **Whitespace**: streaming injects `\n\n` spacers between tool blocks and text (both modes,
   slightly different placement); text char counts run a few chars above wire on Anthropic.
 - **Vendor-generated ids** (tool call ids, item ids) differ across generations by definition.
 
 ## Findings already on record (captures of 2026-06-12)
 
+<<<<<<< HEAD
 GPT-6 Sol and Luna (2026-09-22, `--model`): `kitchen-sink`, `burst`, `interleave` and `reason` (+ NS twin) are clean on
 `openai-responses`: contiguous sequence numbers, no cross-item interleaving, delta-vs-done and final-output oracles exact,
 full text, reasoning-signature and client-FC translation. `burst` on Sol defers the hosted tools past the client-FC
 turn boundary, as on 5.x.
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 Fourth session (`interleave` scenario: distinct parallel FC + dynamic filtering + circulation, 2026-06-23):
 
 - `interleave` = 2 DISTINCT client tools (capybara, convert_temperature) called in parallel (3 calls)
@@ -206,6 +220,7 @@ First captures:
 - Replay is deterministic: capture vs replay projections match exactly (validated on the
   155-event Anthropic gauntlet).
 
+<<<<<<< HEAD
 ## Chain fidelity (`chain`)
 
 Does the assistant turn we send back on the next request match the turn the vendor generated? `chain`
@@ -244,10 +259,13 @@ the verbatim splice of the same turn passes it at the price of re-sending the to
 tokens for two searches, cache-written once). OpenAI Responses drops `web_search_call` items and message
 ids; Gemini is equivalent. Chain runs write `<base>.chain.json` next to the run.
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ## Known gaps
 
 - `[DONE]` (OpenAI CC) and post-termination wire events are consumed by the executor before the
   parse tap, so they appear in raw chunks and coverage findings, not as ledger events.
+<<<<<<< HEAD
 - Gemini flavors validated live only through `chain` on `reason` (2026-09-24); gemini-interactions grammar
   checks are histogram-only on purpose (still moving).
 - Bedrock (AWS eventstream body transform) is out of scope for now; so are OpenRouter and xAI.
@@ -257,5 +275,10 @@ ids; Gemini is equivalent. Chain runs write `<base>.chain.json` next to the run.
   matrix and the proposed solution shape, is `kb/reports/replay-fidelity-campaign-2026-09-24.md`.
 - `openai-chat` sends no effort, so tool scenarios (`fc`, `burst`, `interleave`) 400 on GPT-6 there
   (function tools need effort `none` on Sol and Luna); use `openai-responses`.
+=======
+- Gemini flavors are implemented but not yet validated live (no GEMINI_API_KEY available at
+  build time); gemini-interactions grammar checks are histogram-only on purpose (still moving).
+- Bedrock (AWS eventstream body transform) is out of scope for now.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 - Trace files store full payloads; image-heavy runs will be large (no clamping on particles).
 - Chrome Trace / Perfetto exporter: planned follow-up (the trace already carries all timestamps).

@@ -1,8 +1,12 @@
 import * as React from 'react';
 import type { PostHog, Properties } from 'posthog-js';
 
+<<<<<<< HEAD
 import { isAbortErrorLike } from '~/common/util/abortUtils';
 import { isBenignDomMutationError } from '~/common/util/errorUtils';
+=======
+import { isAbortErrorLike, isBenignDomMutationError } from '~/common/util/errorUtils';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { isBrowser } from '~/common/util/pwaUtils';
 import { Release } from '~/common/app.release';
 

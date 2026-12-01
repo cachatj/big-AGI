@@ -10,7 +10,11 @@ import { TRPCError } from '@trpc/server';
 
 import { env } from '~/server/env.server';
 
+<<<<<<< HEAD
 import { llmsFixupHost, llmsServerKeyForHost } from '../../shared/llm.isomorphic';
+=======
+import { llmsFixupHost } from '../../shared/llm.isomorphic';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -74,8 +78,23 @@ const DEFAULT_ANTHROPIC_BETA_FEATURES: string[] = [
 ] as const;
 
 const PER_MODEL_BETA_FEATURES: { [modelId: string]: string[] } = {
+<<<<<<< HEAD
   // Computer use on newer models requires a different beta header:
   //   computer-use-2025-01-24 -> Sonnet 4, Opus 4.1, Sonnet 4.5, Haiku 4.5
+=======
+  'claude-3-7-sonnet-20250219': [
+
+    /** enables long output for the 3.7 Sonnet model - no effect on Claude 4+ (native 128k) */
+    'output-128k-2025-02-19',
+
+    /** computer Tools for Sonnet 3.7 [computer_20250124, text_editor_20250124, bash_20250124] */
+    'computer-use-2025-01-24',
+
+  ] as const,
+
+  // Computer use on newer models requires a different beta header:
+  //   computer-use-2025-01-24 -> Sonnet 3.7, Sonnet 4, Opus 4, Opus 4.1, Sonnet 4.5, Haiku 4.5
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   //   computer-use-2025-11-24 -> Opus 4.5, Sonnet 4.6, Opus 4.6, Opus 4.7 (adds enable_zoom)
   // Uncomment and adjust model IDs when computer use is enabled for these models:
   // 'claude-opus-4-7': ['computer-use-2025-11-24'] as const,
@@ -96,7 +115,10 @@ export type AnthropicHostedFeatures = {
   enableSkills?: boolean;
   enableStrictOutputs?: boolean; // [Anthropic, 2025-11-13] Structured Outputs (JSON outputs & strict tool use)
   enableToolAdvanced20251120?: boolean; // [Anthropic, 2025-11-24] Tool Search Tool + Programmatic Tool Calling (umbrella header)
+<<<<<<< HEAD
   enableThinkingBindingControls?: boolean; // [Anthropic, 2026-09-01] preserved thinking: thinking.block_binding + input_transformations
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   modelIdForPerModelFeatures?: string;
 };
 
@@ -189,9 +211,12 @@ export function anthropicBetaFeatures(options?: AnthropicHostedFeatures): string
   if (options?.enableToolAdvanced20251120)
     bf.add('advanced-tool-use-2025-11-20');
 
+<<<<<<< HEAD
   // [Anthropic, 2026-09-01] Preserved-thinking controls: `thinking.block_binding.prefix_mismatch_behavior` + `input_transformations`
   if (options?.enableThinkingBindingControls)
     bf.add('thinking-binding-controls-2026-08-01');
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return [...bf];
 }

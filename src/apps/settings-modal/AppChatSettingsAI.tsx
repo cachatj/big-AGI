@@ -6,7 +6,11 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
 
 import type { DModelDomainId } from '~/common/stores/llms/model.domains.types';
+<<<<<<< HEAD
 import { AIVndAntInlineFilesPolicy, AIVndGeminiVertexLinksPolicy, useAIPreferencesStore } from '~/common/stores/store-ai';
+=======
+import { AIVndAntInlineFilesPolicy, useAIPreferencesStore } from '~/common/stores/store-ai';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
 import { FormSelectControl, FormSelectOption } from '~/common/components/forms/FormSelectControl';
 import { useLLMSelect } from '~/common/components/forms/useLLMSelect';
@@ -38,12 +42,15 @@ const _vndAntInlineFilesOptions: FormSelectOption<AIVndAntInlineFilesPolicy>[] =
   { value: 'off', label: 'Show', description: 'Keep as links' },
   { value: 'inline-file', label: 'Embed', description: 'Default, embed in chat' },
   { value: 'inline-file-and-delete', label: 'Embed + Free', description: 'Embed, then free' },
+<<<<<<< HEAD
   { value: 'discard', label: 'Discard', description: 'Free, never embed' },
 ] as const;
 
 const _vndGeminiVertexLinksOptions: FormSelectOption<AIVndGeminiVertexLinksPolicy>[] = [
   { value: 'as-is', label: 'As-Is', description: 'Keep redirect URLs' },
   { value: 'resolve', label: 'Resolve', description: 'Show destination URLs' },
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ] as const;
 
 const _tokenCountingMethodOptions: FormSelectOption<TokenCountingMethod>[] = [
@@ -101,7 +108,10 @@ export function AppChatSettingsAI() {
     tokenCountingMethod, setTokenCountingMethod,
   } = useChatAutoAI();
   const vndAntInlineFiles = useAIPreferencesStore(state => state.vndAntInlineFiles);
+<<<<<<< HEAD
   const vndGeminiVertexLinks = useAIPreferencesStore(state => state.vndGeminiVertexLinks);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const showModelIcons = false; // useUIComplexityMode() === 'extra';
 
@@ -181,13 +191,17 @@ export function AppChatSettingsAI() {
           <li><b>Show</b>: keep as references.</li>
           <li><b>Embed</b>: download and embed text/images (default).</li>
           <li><b>Embed + Free</b>: embed, then delete from Anthropic to free storage.</li>
+<<<<<<< HEAD
           <li><b>Discard</b>: delete from Anthropic without embedding; the file stays in the code sandbox for the model.</li>
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         </ul>
         Only affects Anthropic models.
       </>}
       options={_vndAntInlineFilesOptions}
       value={vndAntInlineFiles}
       onChange={useAIPreferencesStore.getState().setVndAntInlineFiles}
+<<<<<<< HEAD
     />
 
     <FormSelectControl<AIVndGeminiVertexLinksPolicy>
@@ -196,6 +210,8 @@ export function AppChatSettingsAI() {
       options={_vndGeminiVertexLinksOptions}
       value={vndGeminiVertexLinks}
       onChange={useAIPreferencesStore.getState().setVndGeminiVertexLinks}
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     />
 
     <ListDivider inset='gutter'>Automatic AI Functions</ListDivider>

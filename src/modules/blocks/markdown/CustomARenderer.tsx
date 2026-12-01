@@ -132,6 +132,7 @@ export function CustomARenderer({ node, href, children, ...props }: {
   children: React.ReactNode;
 }) {
 
+<<<<<<< HEAD
   // Model-sandbox links (e.g. OpenAI code-interpreter 'sandbox:/mnt/data/...'): the scheme can't be opened by the
   // browser. When the message's hosted-file block for that file registered an action, the link triggers it (the block
   // owns credentials, download and state); otherwise render inert, not a broken target=_blank link.
@@ -148,6 +149,20 @@ export function CustomARenderer({ node, href, children, ...props }: {
   // would open the app's own origin in a new tab, so render inert instead
   if (!href)
     return <InertLink title='Link target not supported'>{children}</InertLink>;
+=======
+  // Non-navigable model-sandbox links (e.g. OpenAI code-interpreter 'sandbox:/mnt/data/...'): the scheme can't be
+  // opened by the browser, and this generic renderer has no message/container context to resolve a path -> file_id.
+  // Render inert (not a broken target=_blank link); the real download is the container-file chip from the citation.
+  if (href && /^sandbox:/i.test(href)) {
+    return (
+      <TooltipOutlined title='File generated in the model sandbox - use the download above or below this message'>
+        <Box component='span' sx={{ textDecoration: 'underline dotted', textUnderlineOffset: '2px', opacity: 0.7, cursor: 'help' }}>
+          {children}
+        </Box>
+      </TooltipOutlined>
+    );
+  }
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const isEmptyInlineLink = React.Children.count(children) === 0;
 

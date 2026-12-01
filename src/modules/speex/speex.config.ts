@@ -25,17 +25,21 @@ export const SPEEX_DEFAULTS = {
   // LocalAI - kokoro is a high-quality neural TTS
   LOCALAI_MODEL: 'kokoro',
 
+<<<<<<< HEAD
   // Gemini - 3.8 Flash TTS (130+ languages) over generateContent; voices from the Voice Library (GET /v1beta/voices)
   GEMINI_MODEL: 'gemini-3.8-flash-tts',           // quality
   GEMINI_MODEL_FAST: 'gemini-3.8-flash-lite-tts', // faster, cheaper, 100+ languages
   GEMINI_VOICE: 'kore',                           // multilingual 'Firm' voice - the Voice Library lists the 30 classic voices lowercase
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Inworld - high-quality, low-latency TTS with voice cloning
   INWORLD_MODEL: 'inworld-tts-1.5-max',       // best quality (~200ms latency, $10/1M chars)
   INWORLD_MODEL_FAST: 'inworld-tts-1.5-mini', // fastest (<100ms latency, $5/1M chars)
   INWORLD_VOICE: 'Alex',                      // default voice
   INWORLD_TTS_MAX_LEN: 2000,                  // max chars per TTS request - as of 2026-01-27 it's 2000
 
+<<<<<<< HEAD
 } as const;
 
 // Gemini model names as defined in gemini.models.ts (without the 'models/' prefix) - type only, the defs stay out of the client bundle
@@ -57,3 +61,6 @@ export const SPEEX_AUTO_MODELS = {
   inworld: SPEEX_DEFAULTS.INWORLD_MODEL,
   openai: SPEEX_DEFAULTS.OPENAI_MODEL,
 } as const satisfies { [TVendor in keyof typeof SPEEX_MODELS]: typeof SPEEX_MODELS[TVendor][number] };
+=======
+} as const;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d

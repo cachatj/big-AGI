@@ -32,6 +32,7 @@ const _togetherAIDenyList: string[] = [
   'together/Tev1-', // single-letter decision classifier, not a chat model
 ];
 
+<<<<<<< HEAD
 // Retired from serverless but still priced non-zero, so the 0/0 rule below misses them: chat calls return
 // 400 'Unable to access non-serverless model' (Kimi-K2.6: 'all configured deployments are stopped'). /v1/models
 // has no field for this - only a live probe or the docs serverless table separates the two, hence this exact-id list.
@@ -105,21 +106,27 @@ const _togetherAIRetiredIds = new Set<string>([
   'openai/gpt-oss-20b',
 ]);
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // Vision (image input) id patterns - Together publishes no modality field, so these are the explicit
 // '-vision'/'-vl' tags plus families that are natively multimodal across every served variant, each
 // cross-checked against the same model on OpenRouter/Fireworks (which do publish modalities).
 // Under-detect rather than over-detect: a false positive lets the composer attach images that the
 // endpoint then rejects. Matched against the lowercased model id.
+<<<<<<< HEAD
 // Sweep 2026-08-17: every serverless model was probed at 3 image sizes. A real vision endpoint scales
 // prompt_tokens with pixel count; a text-only one either 400s ('is not a multimodal model' /
 // 'Multimodal processing failed') or silently drops the part for a flat placeholder cost (gpt-oss +0,
 // Qwen2.5-7B-Turbo +6 at every size) - flat cost is NOT vision. Gemma exception (2026-08-27): its
 // fixed-size encoder is flat at ~+256/image yet passes a color-identification check - a ~256 step IS vision.
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const _togetherVisionMatches: readonly (string | RegExp)[] = [
   'vision', '-vl', 'llava', 'pixtral', // explicitly tagged
   'llama-4', // Llama 4 Scout/Maverick
   'kimi-k2.6', 'kimi-k2.7', 'kimi-k3', // Moonshot: native visual understanding from K2.6 on
   'inkling', // Thinking Machines: text + image + audio
+<<<<<<< HEAD
   'minimax-m3', // MiniMax: M3 only (M2.x accept an image part and drop it)
   'muse-glimmer', 'muse-spark-open', // Meta Muse open weights: Spark Open scaling (156 -> 1516 prompt tokens) + color check 2026-10-21
   'bonsai-27b', // PrismML Bonsai: low-bit build of the multimodal Qwen3.6-27B
@@ -132,6 +139,13 @@ const _togetherVisionMatches: readonly (string | RegExp)[] = [
   /glm-\d[\d.]*v\b/, // Z.ai vision line (GLM-4.5V, GLM-5V)
   'glm-5.3-flash', // multimodal Flash base, scaling+color check 2026-08-27 (the glm-5.3 text flagship rejects images), see zai.models.ts
   'deepseek-v4.1-flash', // natively multimodal, incl. -1017; flat +186/image up to 512px, +654 at 1024px, color check passes
+=======
+  'molmo', // AI2 vision-language
+  'gemma-4', // verified live, see gemini.models.ts
+  /gemma-3-(4b|12b|27b)/, // Gemma 3 4B+ are multimodal (1B/270M are text-only)
+  /qwen3\.[56]-/, 'qwen3.7-plus', // Qwen 3.5/3.6 (all variants) and 3.7-Plus take image (3.7-Max does not)
+  /glm-\d[\d.]*v\b/, // Z.ai vision line (GLM-4.5V, GLM-5V)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   '-omni', // omni-modal (Nemotron 3 Nano Omni)
   '-ocr', // OCR models are image-in by definition
 ];
@@ -145,6 +159,7 @@ const _togetherVisionMatches: readonly (string | RegExp)[] = [
 // Editorial release dates for Together-hosted third-party models, keyed by Together model id.
 // The ONLY source of pubDate for this vendor (besides the manual mappings above); keep dates
 // consistent with the publisher's own catalog where we have one (e.g. deepseek.models.ts).
+<<<<<<< HEAD
 // Keys for currently-retired ids stay - the serverless set rotates back, and a deleted date must be re-researched.
 const _togetherEditorialPubDates: Record<string, string> = {
   'openai/gpt-oss-120b': '20250805', // = groq.models.ts / cerebras.models.ts 'gpt-oss-120b'
@@ -178,6 +193,23 @@ const _togetherEditorialPubDates: Record<string, string> = {
   'nvidia/NVIDIA-Nemotron-3.5-Super-VL': '20261015', // NVIDIA launch + OpenRouter slug (HF repos pre-staged 10-12)
   'reflection/Beam-1.0-501B-A23B': '20261016', // weights public + OpenRouter slug (announced 10-05, signup-only early access)
   'deepseek-ai/DeepSeek-V4.1-Flash-1017': '20261017', // HF weights + OpenRouter slug; post-training update of V4.1-Flash
+=======
+const _togetherEditorialPubDates: Record<string, string> = {
+  'MiniMaxAI/MiniMax-M2.7': '20260318', // = minimax.models.ts 'MiniMax-M2.7'
+  'google/gemma-4-31B-it': '20260402', // = gemini.models.ts 'models/gemma-4-31b-it'
+  'zai-org/GLM-5.1': '20260407', // = zai.models.ts 'glm-5.1'
+  'moonshotai/Kimi-K2.6': '20260417', // = fireworksai.models.ts 'kimi-k2p6'
+  'deepseek-ai/DeepSeek-V4-Pro': '20260424', // = deepseek.models.ts 'deepseek-v4-pro'
+  'MiniMaxAI/MiniMax-M3': '20260601',
+  'Qwen/Qwen3.7-Plus': '20260601', // = alibaba.models.ts 'qwen3.7-plus'
+  'nvidia/nemotron-3-ultra-550b-a55b': '20260602', // = fireworksai.models.ts 'nemotron-3-ultra-nvfp4'
+  'moonshotai/Kimi-K2.7-Code': '20260612',
+  'zai-org/GLM-5.2': '20260613',
+  'thinkingmachines/Inkling': '20260714', // = fireworksai.models.ts 'inkling'
+  'moonshotai/Kimi-K3': '20260716', // = moonshot.models.ts 'kimi-k3'
+  'thinkingmachines/Inkling-Small': '20260730', // no publisher catalog: OpenRouter listing date
+  'deepseek-ai/DeepSeek-V4-Flash-0731': '20260731',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 /** 'YYYYMMDD' -> Unix epoch seconds (UTC midnight), 0 when absent - for list placement only */
@@ -230,17 +262,26 @@ export function togetherAIModelsToModelDescriptions(wireModels: unknown): ModelD
       // no '[?]' marker (evaluated 2026-08-14): API-characterized (`type` filter above) - see llmsLabelUncurated
       const contextWindow = model.context_length || null;
       // pricing: input/output 0/0 means 'not serverless-priced' (dedicated/LoRA-only endpoints,
+<<<<<<< HEAD
       // 98/176 chat models on 2026-10-21), NOT free - Together's actual free tier uses explicit
       // '-Free' id suffixes (none listed today), which we keep honoring as truly free.
       // Exception (2026-08-17): Prism-ML/Ternary-Bonsai-27B is 0/0 yet serverless and priced 'Free' on
       // docs/serverless-models, so it surfaces with no price rather than as free
+=======
+      // 92/160 chat models on 2026-07-12), NOT free - Together's actual free tier uses explicit
+      // '-Free' id suffixes (none listed today), which we keep honoring as truly free
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       let chatPrice: ModelDescriptionSchema['chatPrice'] | undefined = undefined;
       if (typeof model.pricing?.input === 'number' && typeof model.pricing?.output === 'number') {
         const { input, output, cached_input } = model.pricing;
         if (input > 0 || output > 0 || model.id.endsWith('-Free'))
           chatPrice = {
             input,
+<<<<<<< HEAD
             ...(!!cached_input && cached_input > 0 && cached_input < input && { cache: { read: cached_input } }),
+=======
+            ...(!!cached_input && cached_input > 0 && cached_input < input && { cache: { cType: 'oai-ac' as const, read: cached_input } }),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             output,
           };
       }

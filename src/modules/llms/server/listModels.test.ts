@@ -21,7 +21,11 @@
 // In particular, OPENAI_API_KEY is consumed ONLY when dialect='openai' AND the
 // request is targeting the default api.openai.com host (no access.oaiHost). It
 // is NEVER forwarded to third-party OpenAI-compatible hosts (Chutes, Fireworks,
+<<<<<<< HEAD
 // MiniMax, Novita, Arcee, LLM API, FastChat, etc.): those require their
+=======
+// MiniMax, Novita, Arcee, LLM API, FastChat, TLUS, etc.): those require their
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // own upstream key passed via access.oaiKey from the UI/Models Setup.
 //
 //   Protocol            Dialect         Env var                 Endpoint
@@ -34,14 +38,20 @@
 //   ollama              ollama          (opt-in via             localhost:11434
 //                                        BIGAGI_TEST_OLLAMA_HOST)
 //   openai-compatible   alibaba         ALIBABA_API_KEY         dashscope-intl.aliyuncs.com
+<<<<<<< HEAD
 //   openai-compatible   cohere          COHERE_API_KEY          api.cohere.ai/compatibility
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 //   openai-compatible   deepseek        DEEPSEEK_API_KEY        api.deepseek.com
 //   openai-compatible   groq            GROQ_API_KEY            api.groq.com
 //   openai-compatible   lmstudio        (opt-in via             localhost:1234
 //                                        BIGAGI_TEST_LMSTUDIO_HOST)
 //   openai-compatible   localai         (opt-in via             localhost:8080
 //                                        BIGAGI_TEST_LOCALAI_HOST)
+<<<<<<< HEAD
 //   openai-compatible   metaai          METAAI_API_KEY          api.meta.ai
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 //   openai-compatible   mistral         MISTRAL_API_KEY         api.mistral.ai
 //   openai-compatible   moonshot        MOONSHOT_API_KEY        api.moonshot.ai
 //   openai-compatible   nvidianim       NVIDIANIM_API_KEY       integrate.api.nvidia.com (listing is PUBLIC)
@@ -50,7 +60,10 @@
 //   openai-compatible   openai (host)   (no env fallback)       custom host (Chutes, Fireworks, MiniMax, ...)
 //   openai-compatible   openrouter      OPENROUTER_API_KEY      openrouter.ai  (listing is PUBLIC)
 //   openai-compatible   perplexity      PERPLEXITY_API_KEY      api.perplexity.ai (no listing API; hardcoded)
+<<<<<<< HEAD
 //   openai-compatible   sakanaai        SAKANAAI_API_KEY        api.sakana.ai (ids only; caps/pricing curated)
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 //   openai-compatible   togetherai      TOGETHERAI_API_KEY      api.together.xyz
 //   openai-compatible   xai             XAI_API_KEY             api.x.ai
 //   openai-compatible   zai             ZAI_API_KEY (test-only; api.z.ai (curated list; API optional)
@@ -233,6 +246,7 @@ describe('listModels enumeration', () => {
     );
   });
 
+<<<<<<< HEAD
   test('openai-compat/cohere: live listing', { skip: skipIfMissing('COHERE_API_KEY') }, async () => {
     // the compat /v1/models list mixes chat with embed/rerank/transcribe/parse endpoints: those must be filtered out
     const models = await expectOk(
@@ -245,6 +259,8 @@ describe('listModels enumeration', () => {
     ok(models.filter(m => !llmsIsLabelUncurated(m.label)).every(m => m.contextWindow !== null), 'cohere: all curated models carry a context window');
   });
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   test('openai-compat/deepseek: live listing', { skip: skipIfMissing('DEEPSEEK_API_KEY') }, async () => {
     await expectOk(
       { dialect: 'deepseek', ...openAIShape({ oaiKey: E.DEEPSEEK_API_KEY || '' }) } as AixAPI_Access,
@@ -273,6 +289,7 @@ describe('listModels enumeration', () => {
     );
   });
 
+<<<<<<< HEAD
   test('openai-compat/metaai: live listing', { skip: skipIfMissing('METAAI_API_KEY') }, async () => {
     const models = await expectOk(
       { dialect: 'metaai', ...openAIShape({ oaiKey: E.METAAI_API_KEY || '' }) } as AixAPI_Access,
@@ -286,6 +303,8 @@ describe('listModels enumeration', () => {
     ok(models.filter(m => !llmsIsLabelUncurated(m.label) && !m.interfaces.includes('outputs-image')).every(m => m.contextWindow !== null), 'metaai: all curated chat models carry a context window');
   });
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   test('openai-compat/mistral: live listing', { skip: skipIfMissing('MISTRAL_API_KEY') }, async () => {
     await expectOk(
       { dialect: 'mistral', ...openAIShape({ oaiKey: E.MISTRAL_API_KEY || '' }) } as AixAPI_Access,
@@ -338,9 +357,14 @@ describe('listModels enumeration', () => {
     );
   });
 
+<<<<<<< HEAD
   test('openai-compat/openai via minimax.io host: curated list (live list refused -> curated only)', async () => {
     // Routed via dialect='openai' + minimax.io host heuristic; curated-first: the dummy key's refused (or offline-failed)
     // /v1/models falls back to the curated table, so this stays green without a key or network.
+=======
+  test('openai-compat/openai via minimax.io host: hardcoded list (no /v1/models API)', async () => {
+    // Routed via dialect='openai' + minimax.io host heuristic; fetch is bypassed.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // OPENAI_API_KEY is NOT forwarded to this custom host - dummy key required from the client.
     const models = await expectOk(
       { dialect: 'openai', ...openAIShape({ oaiKey: 'dummy', oaiHost: 'https://api.minimax.io' }) } as AixAPI_Access,
@@ -370,6 +394,7 @@ describe('listModels enumeration', () => {
     ok(models.some(m => /sonar/i.test(m.id)), 'perplexity: sonar family present');
   });
 
+<<<<<<< HEAD
   test('openai-compat/sakanaai: live listing', { skip: skipIfMissing('SAKANAAI_API_KEY') }, async () => {
     await expectOk(
       { dialect: 'sakanaai', ...openAIShape({ oaiKey: E.SAKANAAI_API_KEY || '' }) } as AixAPI_Access,
@@ -377,6 +402,8 @@ describe('listModels enumeration', () => {
     );
   });
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   test('openai-compat/togetherai: live listing', { skip: skipIfMissing('TOGETHERAI_API_KEY') }, async () => {
     await expectOk(
       { dialect: 'togetherai', ...openAIShape({ oaiKey: E.TOGETHERAI_API_KEY || '' }) } as AixAPI_Access,

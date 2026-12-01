@@ -94,11 +94,17 @@ export function getLlmCostForTokens(tierTokens: number, tokens: number, pricing:
  * price multipliers (e.g. fast mode = 6x). Self-contained: reads the DLLM, resolves
  * parameter values, looks up enumPriceMultiplier in the registry, and applies.
  *
+<<<<<<< HEAD
  * `confirmedMultiplier`: the served tier (metrics `$xPrice`) replaces the parameter-derived multiplier.
  *
  * Note: does NOT affect isLLMChatFree_cached (free * N = free). Per-call tool fees are not multiplied.
  */
 export function llmChatPricing_adjusted(llm: DLLM | null, confirmedMultiplier?: number): DPricingChatGenerate | undefined {
+=======
+ * Note: does NOT affect isLLMChatFree_cached (free * N = free).
+ */
+export function llmChatPricing_adjusted(llm: DLLM | null): DPricingChatGenerate | undefined {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   if (!llm) return undefined;
 
   // base chat pricing
@@ -106,20 +112,39 @@ export function llmChatPricing_adjusted(llm: DLLM | null, confirmedMultiplier?: 
   if (!gcPricing) return undefined;
 
   // compute composed multiplier from active enum parameters
+<<<<<<< HEAD
   const multiplier = confirmedMultiplier ?? _computePriceMultiplier(llm.parameterSpecs, llm.initialParameters, llm.userParameters);
   if (multiplier === 1) return gcPricing;
 
   // Apply the multiplier per present class - never emit `key: undefined` (missing and undefined differ on the wire and at rest)
+=======
+  const multiplier = _computePriceMultiplier(llm.parameterSpecs, llm.initialParameters, llm.userParameters);
+  if (multiplier === 1) return gcPricing;
+
+  // Apply multiplier to all pricing tiers
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return {
     ...gcPricing,
     ...(gcPricing.input !== undefined ? { input: _multiplyTieredPricing(gcPricing.input, multiplier) } : {}),
     ...(gcPricing.output !== undefined ? { output: _multiplyTieredPricing(gcPricing.output, multiplier) } : {}),
     ...(!gcPricing.cache ? {} : {
+<<<<<<< HEAD
       cache: {
         ...gcPricing.cache,
         read: _multiplyTieredPricing(gcPricing.cache.read, multiplier),
         ...(gcPricing.cache.write !== undefined ? { write: _multiplyTieredPricing(gcPricing.cache.write, multiplier) } : {}),
       },
+=======
+      cache: gcPricing.cache.cType === 'ant-bp' ? {
+        cType: 'ant-bp',
+        read: _multiplyTieredPricing(gcPricing.cache.read, multiplier),
+        write: _multiplyTieredPricing(gcPricing.cache.write, multiplier),
+        duration: gcPricing.cache.duration,
+      } : gcPricing.cache.cType === 'oai-ac' ? {
+        cType: 'oai-ac',
+        read: _multiplyTieredPricing(gcPricing.cache.read, multiplier),
+      } : undefined,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }),
   };
 }
@@ -158,7 +183,11 @@ function _computePriceMultiplier(parameterSpecs: DModelParameterSpecAny[], initi
 function _multiplyTieredPricing(pricing: DTieredPricing, multiplier: number): DTieredPricing {
   if (pricing === 'free') return 'free';
   if (typeof pricing === 'number') return pricing * multiplier;
+<<<<<<< HEAD
   // if not 'free' or number, must be _DPriceUpTo[]
+=======
+  // if not 'free' or number, must be DPriceUpTo[]
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return pricing.map(tier => ({
     ...tier,
     price: tier.price === 'free' ? 'free' as const : tier.price * multiplier,

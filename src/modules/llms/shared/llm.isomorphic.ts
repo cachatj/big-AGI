@@ -30,6 +30,7 @@ export function llmsHostnameMatches(hostUrl: string | undefined, expectedHostnam
 }
 
 /**
+<<<<<<< HEAD
  * The server key, only for requests to the server's own endpoint: no client host, or a client host with the same origin as
  * one of `serverHosts` (the env host, else the vendor default). A client-set host elsewhere owns the whole request and must
  * bring its own key - otherwise any caller could point the host at its own server and receive the deployment's key.
@@ -50,12 +51,15 @@ function _hostOrigin(host: string): string | null {
 }
 
 /**
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * True when the configured host points at the real OpenAI API (empty = use default = native, or explicitly api.openai.com).
  * False for OpenAI-compatible proxies configured via `oaiHost` (MiniMax, ChutesAI, Fireworks, Novita, self-hosted, ...).
  */
 export function llmsIsNativeOpenAIHost(oaiHost: string | undefined): boolean {
   return !oaiHost || llmsHostnameMatches(oaiHost, 'api.openai.com');
 }
+<<<<<<< HEAD
 
 /**
  * True when the configured host points at the real Gemini API (empty = use default = native).
@@ -64,3 +68,5 @@ export function llmsIsNativeOpenAIHost(oaiHost: string | undefined): boolean {
 export function llmsIsNativeGeminiHost(geminiHost: string | undefined): boolean {
   return !geminiHost || llmsHostnameMatches(geminiHost, 'generativelanguage.googleapis.com');
 }
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d

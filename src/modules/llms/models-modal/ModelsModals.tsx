@@ -13,7 +13,11 @@ import { ModelsConfiguratorModal } from './ModelsConfiguratorModal';
 export function ModelsModals() {
 
   // external state
+<<<<<<< HEAD
   const { showModels, showModelsTab, showModelOptions, showModelOptionsContext } = useOptimaModals();
+=======
+  const { showModels, showModelOptions, showModelOptionsContext } = useOptimaModals();
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const { modelsServices, confServiceId, setConfServiceId } = useModelsServices();
 
 

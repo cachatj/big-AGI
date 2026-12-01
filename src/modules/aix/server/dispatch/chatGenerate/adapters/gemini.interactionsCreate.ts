@@ -3,7 +3,11 @@ import type * as z from 'zod/v4';
 import type { AixAPI_Model, AixAPIChatGenerate_Request } from '../../../api/aix.wiretypes';
 import { GeminiInteractionsWire_API_Interactions } from '../../wiretypes/gemini.interactions.wiretypes';
 
+<<<<<<< HEAD
 import { approxDocPart_To_String, approxInReferenceTo_To_XMLString, approxMediaUrlPart_To_String, aixSpillSystemToUser } from './adapters.common';
+=======
+import { approxDocPart_To_String, approxInReferenceTo_To_XMLString, aixSpillSystemToUser } from './adapters.common';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -32,15 +36,26 @@ type TInputPart = z.infer<typeof GeminiInteractionsWire_API_Interactions.InputCo
  *  - Per-agent runtime flags:
  *    - deep-research: `background: true` (REQUIRED per DR guide), plus `agent_config` with
  *      thinking_summaries / visualization.
+<<<<<<< HEAD
  *    - antigravity (antigravity-preview-*): `background` MUST NOT be true (upstream rejects
+=======
+ *    - antigravity (antigravity-preview-05-2026): `background` MUST NOT be true (upstream rejects
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  *      it: 'Agent does not support using background=True and requires store=True'), so we omit it
  *      and let the API default to false (sync streaming). `environment: "remote"` selects a fresh
  *      Google-hosted Linux sandbox; default tool set (code_execution, google_search, url_context,
  *      filesystem) is enabled implicitly. Powered by Gemini 3.5 Flash.
+<<<<<<< HEAD
  *  - Multimodal: each turn's content is always a content-part array (`{type:'text'|'image', ...}`),
  *    preserving the authored sequence. We do NOT collapse a text-only turn to a bare `input: "..."` string (the SDK
  *    convenience shape) - it breaks some agent paths; see `_bareSingleTurn` (kept commented for reference).
  *  - Doc parts and in-reference-to metadata render as text at their position in the sequence.
+=======
+ *  - Multimodal: each turn's content is always a content-part array (`{type:'text'|'image', ...}`), text
+ *    first then images. We do NOT collapse a text-only turn to a bare `input: "..."` string (the SDK
+ *    convenience shape) - it breaks some agent paths; see `_bareSingleTurn` (kept commented for reference).
+ *  - Doc parts render as text via `approxDocPart_To_String`; in-reference-to XML is prepended to the user turn.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  *  - Model messages containing only tool invocations/responses/aux (no text or images) are dropped.
  *  - Audio and cache-control parts are silently dropped (unsupported on this path).
  */
@@ -172,11 +187,18 @@ function _collectSystemText(systemMessage: AixAPIChatGenerate_Request['systemMes
 }
 
 function _buildUserContent(parts: Extract<AixAPIChatGenerate_Request['chatSequence'][number], { role: 'user' }>['parts']): TInputPart[] {
+<<<<<<< HEAD
   const contentParts: TInputPart[] = [];
+=======
+  const textChunks: string[] = [];
+  const prefixChunks: string[] = []; // in-reference-to goes before body
+  const images: TInputPart[] = [];
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   for (const part of parts) {
     switch (part.pt) {
       case 'text':
+<<<<<<< HEAD
         if (part.text) contentParts.push({ type: 'text', text: part.text });
         break;
       case 'doc':
@@ -191,6 +213,19 @@ function _buildUserContent(parts: Extract<AixAPIChatGenerate_Request['chatSequen
         break;
       case 'inline_image':
         contentParts.push({ type: 'image', data: part.base64, mime_type: part.mimeType });
+=======
+        textChunks.push(part.text);
+        break;
+      case 'doc':
+        textChunks.push(approxDocPart_To_String(part));
+        break;
+      case 'meta_in_reference_to':
+        const irt = approxInReferenceTo_To_XMLString(part);
+        if (irt) prefixChunks.push(irt);
+        break;
+      case 'inline_image':
+        images.push({ type: 'image', data: part.base64, mime_type: part.mimeType });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         break;
       case 'meta_cache_control':
         break; // unsupported here; dropped
@@ -199,20 +234,43 @@ function _buildUserContent(parts: Extract<AixAPIChatGenerate_Request['chatSequen
     }
   }
 
+<<<<<<< HEAD
+=======
+  const text = [...prefixChunks, ...textChunks].join('\n\n').trim();
+
+  // Emit as a content-part array (text first, then images); the single-turn string convenience is
+  // applied later by _bareSingleTurn. An empty array (no text, no images) is filtered by the caller.
+  const contentParts: TInputPart[] = [];
+  if (text) contentParts.push({ type: 'text', text });
+  contentParts.push(...images);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return contentParts;
 }
 
 function _buildModelContent(parts: Extract<AixAPIChatGenerate_Request['chatSequence'][number], { role: 'model' }>['parts']): TInputPart[] {
+<<<<<<< HEAD
   const contentParts: TInputPart[] = [];
+=======
+  const textChunks: string[] = [];
+  const images: TInputPart[] = [];
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   for (const part of parts) {
     switch (part.pt) {
       case 'text':
+<<<<<<< HEAD
         if (part.text) contentParts.push({ type: 'text', text: part.text });
         break;
       case 'inline_image':
         // model-authored images (e.g. from a prior generation) - replay as context
         contentParts.push({ type: 'image', data: part.base64, mime_type: part.mimeType });
+=======
+        textChunks.push(part.text);
+        break;
+      case 'inline_image':
+        // model-authored images (e.g. from a prior generation) - replay as context
+        images.push({ type: 'image', data: part.base64, mime_type: part.mimeType });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         break;
       case 'inline_audio':
       case 'tool_invocation':
@@ -225,6 +283,14 @@ function _buildModelContent(parts: Extract<AixAPIChatGenerate_Request['chatSeque
     }
   }
 
+<<<<<<< HEAD
+=======
+  const text = textChunks.join('\n\n').trim();
+
+  const contentParts: TInputPart[] = [];
+  if (text) contentParts.push({ type: 'text', text });
+  contentParts.push(...images);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return contentParts;
 }
 

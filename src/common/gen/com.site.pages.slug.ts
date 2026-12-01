@@ -19,7 +19,10 @@ export type SitePageSlug =
   | 'gemini'
   | 'groq'
   | 'localai'
+<<<<<<< HEAD
   | 'meta'
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   | 'minimax'
   | 'mistral'
   | 'models'

@@ -145,8 +145,11 @@ export interface GatherStoreSlice extends GatherStateSlice {
   createFusion: () => void;
   removeFusion: (fusionId: BFusionId) => void;
   toggleFusionGathering: (fusionId: BFusionId) => void;
+<<<<<<< HEAD
   _fusionStartNow: (fusionId: BFusionId) => void;
   stopGatheringAllWaiting: () => void;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   fusionReattach: (fusionId: BFusionId, mode: AixReattachMode) => void;
   fusionClearUpstreamHandle: (fusionId: BFusionId) => void;
 
@@ -289,6 +292,7 @@ export const createGatherSlice: StateCreator<RootStoreSlice & ScatterStoreSlice 
     });
   },
 
+<<<<<<< HEAD
   _fusionStartNow: (fusionId: BFusionId) => {
     // reads everything live: the fusion may have been edited while waiting
     const { inputHistory, fusions, rays, _fusionUpdate } = _get();
@@ -306,6 +310,10 @@ export const createGatherSlice: StateCreator<RootStoreSlice & ScatterStoreSlice 
 
   // Gemini Interactions (Deep Research) resume for a merge: re-stream (replay) or one-shot fetch (snapshot)
   // the upstream-stored run into the fusion output. Enters 'running' so the header Stop aborts it (= detach,
+=======
+  // Gemini Interactions (Deep Research) resume for a merge: re-stream (replay) or one-shot fetch (snapshot)
+  // the upstream-stored run into the fusion output. Enters 'fusing' so the header Stop aborts it (= detach,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // the background run survives) and the resume block hides. See kb/modules/LLM-gemini-interactions.md.
   fusionReattach: (fusionId: BFusionId, mode: AixReattachMode) => {
     const { fusions, _fusionUpdate } = _get();
@@ -322,7 +330,11 @@ export const createGatherSlice: StateCreator<RootStoreSlice & ScatterStoreSlice 
       abortSignal: abortController.signal,
       onMessageUpdate: (guts, completed) => _fusionUpdate(fusionId, (fusion) => fusion.outputDMessage ? ({ outputDMessage: beamMergeStreamedGuts(fusion.outputDMessage, guts, completed) }) : {}),
       onTerminal: (outcome) => _fusionUpdate(fusionId, (fusion) => ({
+<<<<<<< HEAD
         stage: outcome,
+=======
+        stage: (outcome === 'completed') ? 'success' : (outcome === 'failed') ? 'error' : 'stopped',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         fusingAbortController: undefined,
         outputDMessage: fusion.outputDMessage ? { ...fusion.outputDMessage, pendingIncomplete: undefined } : fusion.outputDMessage,
       })),
@@ -330,7 +342,11 @@ export const createGatherSlice: StateCreator<RootStoreSlice & ScatterStoreSlice 
 
     // optimistic: enter fusing (header shows Stop, resume block hides)
     _fusionUpdate(fusionId, (fusion) => ({
+<<<<<<< HEAD
       stage: 'running',
+=======
+      stage: 'fusing',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       errorText: undefined,
       fusingAbortController: abortController,
       outputDMessage: fusion.outputDMessage ? { ...fusion.outputDMessage, pendingIncomplete: true } : fusion.outputDMessage,

@@ -5,7 +5,11 @@ import { styled } from '@mui/joy';
 
 
 // add support for the sx prop
+<<<<<<< HEAD
 const VideoPreview = styled('video', { name: 'VideoPreview' })({
+=======
+const VideoPreview = styled('video')({
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // layout
   backgroundColor: 'var(--joy-palette-neutral-solidActiveBg)',
   display: 'block',

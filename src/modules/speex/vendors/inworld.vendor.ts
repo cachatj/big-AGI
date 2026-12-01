@@ -25,8 +25,13 @@ export const SpeexVendorInworld: ISpeexVendor<'inworld'> = {
 
   getDefaultVoice: () => ({
     dialect: 'inworld',
+<<<<<<< HEAD
     // no ttsModel: Auto
     ttsVoiceId: SPEEX_DEFAULTS.INWORLD_VOICE,
     ttsSpeakingRate: 1.0,
+=======
+    ttsModel: SPEEX_DEFAULTS.INWORLD_MODEL,
+    ttsVoiceId: SPEEX_DEFAULTS.INWORLD_VOICE,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }),
 };

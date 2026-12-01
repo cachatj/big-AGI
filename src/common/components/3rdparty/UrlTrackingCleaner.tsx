@@ -16,7 +16,10 @@ const TRACKING_PARAMS = [
   'gclid', 'gclsrc', 'gbraid', 'wbraid', 'dclid',    // Google Ads / DoubleClick click ids
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
   'fbclid', 'msclkid',                               // Meta / Microsoft click ids
+<<<<<<< HEAD
   'agi_from',                                        // our non-utm arrival marker (V1 EOL links) - consumed by from-v1.ts on mount
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ] as const;
 
 const MIN_SETTLE_MS = 2_000; // let analytics libraries finish their initial captures

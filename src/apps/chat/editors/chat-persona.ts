@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { aixChatGenerateContent_DMessage_FromConversation, AixChatGenerateContent_DMessageGuts, aixOutcomeIsSuccess } from '~/modules/aix/client/aix.client';
+=======
+import { aixChatGenerateContent_DMessage_FromConversation, AixChatGenerateContent_DMessageGuts } from '~/modules/aix/client/aix.client';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { autoChatFollowUps } from '~/modules/aifn/auto-chat-follow-ups/autoChatFollowUps';
 import { autoConversationTitle } from '~/modules/aifn/autotitle/autoTitle';
 
@@ -7,6 +11,10 @@ import type { DLLMId } from '~/common/stores/llms/llms.types';
 import { AudioGenerator } from '~/common/util/audio/AudioGenerator';
 import { ConversationsManager } from '~/common/chat-overlay/ConversationsManager';
 import { DMessage, MESSAGE_FLAG_NOTIFY_COMPLETE, messageWasInterruptedAtStart } from '~/common/stores/chat/chat.message';
+<<<<<<< HEAD
+=======
+import { DMessageContentFragment, isContentFragment } from '~/common/stores/chat/chat.fragments';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { getLabsHighPerformance } from '~/common/stores/store-ux-labs';
 
 import { PersonaChatMessageSpeak } from './persona/PersonaChatMessageSpeak';
@@ -95,10 +103,62 @@ export async function runPersonaOnConversationHead(
     },
   );
 
+<<<<<<< HEAD
   // final message update (needed only in case of error)
   const lastDMessage = messageStatus.lastDMessage;
   if (messageStatus.outcome === 'failed')
     cHandler.messageEdit(assistantMessageId, lastDMessage, true, false);
+=======
+  // final message update
+  let lastDMessage = messageStatus.lastDMessage;
+  if (messageStatus.outcome === 'failed')
+    cHandler.messageEdit(assistantMessageId, lastDMessage, true, false);
+
+  // --- MCP Tool Execution Loop ---
+  const toolInvocations = lastDMessage.fragments.filter(
+    (f): f is DMessageContentFragment => isContentFragment(f) && f.part.pt === 'tool_invocation',
+  );
+
+  if (toolInvocations.length > 0 && !abortController.signal.aborted) {
+    try {
+      const { apiAsync } = await import('~/common/util/trpc.client');
+      const { create_FunctionCallResponse_ContentFragment } = await import('~/common/stores/chat/chat.fragments');
+
+      const newFragments = [...lastDMessage.fragments];
+
+      for (const tFrag of toolInvocations) {
+        if (tFrag.part.pt === 'tool_invocation' && tFrag.part.invocation.type === 'function_call') {
+          const fnName = tFrag.part.invocation.name;
+          let parsedArgs: Record<string, any> = {};
+          try {
+            parsedArgs = JSON.parse(tFrag.part.invocation.args || '{}');
+          } catch {
+            parsedArgs = {};
+          }
+
+          const result = await apiAsync.mcp.callTool.mutate({
+            name: fnName,
+            args: parsedArgs,
+          });
+
+          const responseFragment = create_FunctionCallResponse_ContentFragment(
+            tFrag.part.id,
+            !result.ok,
+            fnName,
+            result.output || result.error || 'Execution completed',
+            'client',
+          );
+          newFragments.push(responseFragment);
+        }
+      }
+
+      lastDMessage = { ...lastDMessage, fragments: newFragments };
+      cHandler.messageEdit(assistantMessageId, lastDMessage, true, false);
+    } catch (toolExecError) {
+      console.error('[MCP Execution Error]:', toolExecError);
+    }
+  }
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // special case: if the last message was aborted and had no content, delete it
   if (messageWasInterruptedAtStart(lastDMessage)) {
@@ -135,5 +195,9 @@ export async function runPersonaOnConversationHead(
     cHandler.historyStripThinking(0);
 
   // return true if this succeeded
+<<<<<<< HEAD
   return aixOutcomeIsSuccess(messageStatus.outcome);
+=======
+  return messageStatus.outcome === 'completed';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }

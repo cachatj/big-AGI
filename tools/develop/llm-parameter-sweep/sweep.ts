@@ -193,6 +193,7 @@ const SWEEP_DEFINITIONS = [
     mode: 'enumerate',
   }),
 
+<<<<<<< HEAD
   // Meta AI: reasoning effort (Responses API)
   // Muse Spark / Wonder: minimal/low/medium/high/xhigh, plus 'max' on muse-wonder-1.0, muse-spark-1.3 and 1.3-contributor
   // (served since 2026-10). 'none' 400s on every model.
@@ -215,6 +216,8 @@ const SWEEP_DEFINITIONS = [
     mode: 'enumerate',
   }),
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ] as const satisfies SweepDefinition<any>[];
 
 
@@ -304,6 +307,7 @@ const TOOL_PROBE_DEFINITIONS: ToolProbeDefinition[] = [
     validateArgs: (args) => typeof args?.location === 'string' && args.location.length > 0,
     // [2026-06-09] 'required' must reflect raw API support for forced tool use: on adaptive-only Anthropic
     // models (Fable/Mythos 5) the adapter downgrades 'any' -> 'auto' + system hint, which would pass here.
+<<<<<<< HEAD
     // [2026-09-02] same for Meta (tool_choice accepts only 'auto', the Responses adapter degrades). Judged only when
     // the body carries a `tool_choice` (Anthropic object / OpenAI-family string); Gemini's tool_config is not inspected.
     preflightFail: (body) => {
@@ -312,6 +316,11 @@ const TOOL_PROBE_DEFINITIONS: ToolProbeDefinition[] = [
       const forced = tc?.type === 'any' || tc?.type === 'function' || tc === 'required';
       return forced ? null : `coerced on wire: tool_choice=${JSON.stringify(tc)} (expected a forced tool choice)`;
     },
+=======
+    preflightFail: (body, dialect) => dialect !== 'anthropic' ? null
+      : body?.tool_choice?.type === 'any' ? null
+        : `coerced on wire: tool_choice=${JSON.stringify(body?.tool_choice ?? null)} (expected type 'any')`,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     name: 'fn',
@@ -380,6 +389,7 @@ function isSweepNeutered(sweepName: string, passingValues: SweepValue[]): boolea
 // Types
 // ============================================================================
 
+<<<<<<< HEAD
 // ANSI only on a terminal: piped or captured logs stay plain text
 const _ansi = (code: string) => process.stdout.isTTY ? `\x1b[${code}m` : '';
 const COLORS = {
@@ -396,6 +406,19 @@ const COLORS = {
 // Non-streaming reasoning calls can take minutes; past this a request is 'blocked' (no verdict), never a hang
 const REQUEST_TIMEOUT_MS = 240_000;
 
+=======
+const COLORS = {
+  reset: '\x1b[0m',
+  bright: '\x1b[1m',
+  dim: '\x1b[2m',
+  red: '\x1b[31m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  cyan: '\x1b[36m',
+  magenta: '\x1b[35m',
+} as const;
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 interface CliOptions {
   config?: string;
   dialect?: string;
@@ -516,7 +539,10 @@ class SweepCollectorTransmitter implements IParticleTransmitter {
   appendImageInline(_mimeType: string, _base64Data: string, _label: string, _generator: string, _prompt: string): void { /* no-op */ }
   appendVideoInline(_mimeType: string, _base64Data: string, _label: string, _generator: string): void { /* no-op */ }
   appendHostedResource(_hres: any): void { /* no-op */ }
+<<<<<<< HEAD
   appendVoidNotice(_vnt: any): void { /* no-op */ }
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   startFunctionCallInvocation(id: string | null, functionName: string, _expectedArgsFmt: 'incr_str' | 'json_object', args: string | object | null): void {
     this.fnInvocationCount++;
     if (this.firstFnName === null) {
@@ -686,13 +712,19 @@ async function testParameterValue(
   }
 
 
+<<<<<<< HEAD
   const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   try {
     // Execute the request
     const response = await fetchResponseOrTRPCThrow({
       ...dispatch.request,
       name: `Sweep-${sweepDef.name}`,
+<<<<<<< HEAD
       signal: timeoutSignal,
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       throwWithoutName: true,
     });
 
@@ -774,9 +806,12 @@ async function testParameterValue(
   } catch (error: any) {
     const durationMs = Date.now() - startTime;
 
+<<<<<<< HEAD
     if (timeoutSignal.aborted)
       return makeResult({ outcome: 'blocked', errorCategory: 'abort', errorMessage: `timeout ${REQUEST_TIMEOUT_MS / 1000}s`, verboseLogs: [`[timeout ${REQUEST_TIMEOUT_MS / 1000}s]`], durationMs });
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // Structured HTTP/connection error from fetchResponseOrTRPCThrow
     if (error instanceof TRPCFetcherError) {
       const errorMessage = (error.message || '').slice(0, 300);
@@ -864,12 +899,18 @@ async function _dispatchAndCollect(
       };
   }
 
+<<<<<<< HEAD
   const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   try {
     const response = await fetchResponseOrTRPCThrow({
       ...dispatch.request,
       name: probeLabel,
+<<<<<<< HEAD
       signal: timeoutSignal,
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       throwWithoutName: true,
     });
     const body = await response.text();
@@ -904,11 +945,14 @@ async function _dispatchAndCollect(
     return { collector, verboseLogs, debugRequestBody };
 
   } catch (error: any) {
+<<<<<<< HEAD
     if (timeoutSignal.aborted)
       return {
         collector, verboseLogs, debugRequestBody,
         fatalResult: { outcome: 'blocked', errorCategory: 'abort', errorMessage: `timeout ${REQUEST_TIMEOUT_MS / 1000}s`, verboseLogs: [`[timeout ${REQUEST_TIMEOUT_MS / 1000}s]`] },
       };
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     if (error instanceof TRPCFetcherError) {
       const errorMessage = (error.message || '').slice(0, 300);
       const isTransient = error.httpStatus === 503 || error.httpStatus === 429;
@@ -1474,7 +1518,10 @@ function createSingleVendorConfig(dialect: string, key: string, host?: string): 
     case 'groq':
     case 'lmstudio':
     case 'localai':
+<<<<<<< HEAD
     case 'metaai':
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'mistral':
     case 'moonshot':
     case 'openrouter':

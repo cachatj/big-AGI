@@ -13,6 +13,13 @@ import UnarchiveOutlinedIcon from '@mui/icons-material/UnarchiveOutlined';
 
 import type { DConversationId } from '~/common/stores/chat/chat.conversation';
 import { ChromelessItemButton } from '~/common/layout/optima/ChromelessItemButton';
+<<<<<<< HEAD:src/apps/chat/components/layout-panel/ChatPanel.tsx
+=======
+import { CodiconSplitHorizontal } from '~/common/components/icons/CodiconSplitHorizontal';
+import { CodiconSplitHorizontalRemove } from '~/common/components/icons/CodiconSplitHorizontalRemove';
+import { CodiconSplitVertical } from '~/common/components/icons/CodiconSplitVertical';
+import { CodiconSplitVerticalRemove } from '~/common/components/icons/CodiconSplitVerticalRemove';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d:src/apps/chat/components/layout-pane/ChatPane.tsx
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
 import { OptimaPanelGroupedList, OptimaPanelGroupGutter } from '~/common/layout/optima/panel/OptimaPanelGroupedList';
 import { useChatStore } from '~/common/stores/chat/store-chats'; // may be replaced with a dedicated hook for the chat pane
@@ -33,9 +40,13 @@ function VariformPaneFrame() {
 }
 
 
+<<<<<<< HEAD:src/apps/chat/components/layout-panel/ChatPanel.tsx
 export const ChatPanelMemo = React.memo(ChatPanel);
 
 function ChatPanel(props: {
+=======
+export function ChatPane(props: {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d:src/apps/chat/components/layout-pane/ChatPane.tsx
   isMobile: boolean,
   conversationId: DConversationId | null,
   disableItems: boolean,
@@ -93,6 +104,8 @@ function ChatPanel(props: {
     <OptimaPanelGroupedList title='Window' hideExpandedCheckbox persistentCollapsibleId='chat-window'>
 
       <WindowSplitControls isVerticalSplit={props.isVerticalSplit} />
+
+      {props.isMobile && <ChromelessItemButton />}
 
       {props.isMobile && <ChromelessItemButton />}
 

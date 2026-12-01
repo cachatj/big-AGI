@@ -6,6 +6,11 @@ import { Release } from '~/common/app.release';
 import { estimatePersistentStorageOrThrow, requestPersistentStorageSafe } from '~/common/util/storageUtils';
 import { gcAttachmentDBlobs } from '~/common/attachment-drafts/attachment.dblobs';
 import { isBrowser } from '~/common/util/pwaUtils';
+<<<<<<< HEAD
+=======
+
+import { reconfigureBackendModels } from './reconfigureBackendModels';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -69,6 +74,20 @@ export function markNewsAsSeen() {
 }
 
 
+<<<<<<< HEAD
+=======
+// Reconfigure Backend Models
+
+export async function sherpaReconfigureBackendModels() {
+  return reconfigureBackendModels(
+    useLogicSherpaStore.getState().lastLlmReconfigHash,
+    (hash: string) => useLogicSherpaStore.setState({ lastLlmReconfigHash: hash }),
+    true, true,
+  );
+}
+
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // Storage Maintenance & Garbage Collection
 
 export async function sherpaStorageMaintenanceNoChats_delayed() {

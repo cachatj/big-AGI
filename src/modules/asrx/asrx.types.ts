@@ -1,14 +1,21 @@
 import type { DConversationId } from '~/common/stores/chat/chat.conversation';
 import type { DModelsServiceId } from '~/common/stores/llms/llms.service.types';
 
+<<<<<<< HEAD
 import type { ASRX_MODELS } from './asrx.config';
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 // --- Data Types for persisted Engine setups ---
 
 // ASRx Vendor Types (supported ASR / transcription providers)
 
+<<<<<<< HEAD
 export type DASRxVendorType = 'deepgram' | 'gemini' | 'openai';
+=======
+export type DASRxVendorType = 'deepgram' | 'openai';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // ASRx Engines - instances of ASRx Vendor Types - persisted in store-module-asrx
@@ -34,7 +41,10 @@ export type DASRxEngineId = string; // agiUuidV4('asrx.engine.instance')
 // helper for mapping credentials and profile types to the engine type
 interface _TypeMap extends Record<DASRxVendorType, { profile: unknown; credentials: unknown }> {
   'deepgram': { profile: DProfileDeepgram; credentials: DCredentialsApiKey };
+<<<<<<< HEAD
   'gemini': { profile: DProfileGemini; credentials: DCredentialsLLMSService | DCredentialsApiKey };
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   'openai': { profile: DProfileOpenAI; credentials: DCredentialsLLMSService | DCredentialsApiKey };
 }
 
@@ -48,7 +58,11 @@ export type DASRxProfile<TVt extends DASRxVendorType> = _TypeMap[TVt]['profile']
 
 export interface DProfileDeepgram {
   dialect: 'deepgram';
+<<<<<<< HEAD
   asrModel?: typeof ASRX_MODELS.deepgram[number]; // unset = Auto
+=======
+  asrModel?: 'nova-3' | 'nova-2' | string;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   language?: string;       // BCP-47 or 'multi' for multilingual auto-detect
   smartFormat?: boolean;   // numbers, dates, currency, punctuation AND paragraph breaks
   diarize?: boolean;       // speaker identification
@@ -58,6 +72,7 @@ export interface DProfileDeepgram {
   sentiment?: boolean;     // sentiment analysis (Deepgram audio intelligence)
 }
 
+<<<<<<< HEAD
 export interface DProfileGemini {
   dialect: 'gemini';
   asrModel?: typeof ASRX_MODELS.gemini[number]; // unset = Auto
@@ -69,6 +84,11 @@ export interface DProfileGemini {
 export interface DProfileOpenAI {
   dialect: 'openai';
   asrModel?: typeof ASRX_MODELS.openai[number]; // unset = Auto
+=======
+export interface DProfileOpenAI {
+  dialect: 'openai';
+  asrModel?: 'gpt-transcribe' | 'gpt-4o-transcribe' | 'gpt-4o-mini-transcribe' | 'whisper-1';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   language?: string;       // ISO-639-1, comma-separated list allowed - gpt-transcribe accepts several expected languages, older models use the first (undefined = auto-detect)
   prompt?: string;         // free-form context/style guidance (rejected by the diarize model)
   keywords?: string[];     // user dictionary: literal terms expected in the audio - gpt-transcribe wire param; folded into whisper-1's prompt; unused by gpt-4o models and diarize (see adapter)

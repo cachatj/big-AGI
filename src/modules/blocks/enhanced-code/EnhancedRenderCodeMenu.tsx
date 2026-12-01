@@ -2,8 +2,11 @@ import * as React from 'react';
 import { fileSave } from 'browser-fs-access';
 
 import { Box, ListDivider, ListItemDecorator, MenuItem } from '@mui/joy';
+<<<<<<< HEAD
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -45,9 +48,12 @@ export function EnhancedRenderCodeMenu(props: {
   const deleteArmed = !!deleteTarget && deleteTarget.code === props.code && deleteTarget.title === props.title
     && deleteTarget.onDelete === props.onDeleteContainingCodeBlock;
   // const { showPromisedOverlay } = useOverlayComponents();
+<<<<<<< HEAD
 
   // external state
   const diffContext = useERCDiffContext();
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // handlers
@@ -134,6 +140,7 @@ export function EnhancedRenderCodeMenu(props: {
   //   ).then(() => setLabsEnhanceCodeBlocks(false)).catch(() => null /* ignore closure */);
   // }, [labsEnhanceCodeBlocks, setLabsEnhanceCodeBlocks, showPromisedOverlay]);
 
+<<<<<<< HEAD
   // delete this code block
   const handleCancelDelete = React.useCallback(() => {
     setDeleteTarget(null);
@@ -152,6 +159,8 @@ export function EnhancedRenderCodeMenu(props: {
 
 
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   return (
     <CloseablePopup
       menu anchorEl={props.anchor} onClose={props.onClose}
@@ -200,6 +209,7 @@ export function EnhancedRenderCodeMenu(props: {
         Save As ...
       </MenuItem>
 
+<<<<<<< HEAD
       {/* Diff Menu entries */}
       {!!diffContext && <>
         <ListDivider />
@@ -232,6 +242,8 @@ export function EnhancedRenderCodeMenu(props: {
         )}
       </>}
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     </CloseablePopup>
   );
 }

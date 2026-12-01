@@ -4,9 +4,15 @@
  * This module only imports zod for schema definition and provides access logic
  * that works identically on server and client environments.
  *
+<<<<<<< HEAD
  * Supports 20 OpenAI-compatible dialects: alibaba, azure, cerebras, cohere, deepseek, groq, lmstudio,
  * localai, metaai, mistral, modular, moonshot, nvidianim, openai, openrouter, perplexity, sakanaai,
  * togetherai, xai, zai
+=======
+ * Supports 19 OpenAI-compatible dialects: alibaba, azure, cerebras, cohere, deepseek, groq, lmstudio,
+ * localai, mistral, modular, moonshot, nvidianim, openai, openrouter, perplexity, sakanaai, togetherai,
+ * xai, zai
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  */
 
 import * as z from 'zod/v4';
@@ -17,7 +23,11 @@ import { BaseProduct } from '~/common/app.release';
 import { env } from '~/server/env.server';
 
 import type { RequestAccessValues } from '../llm.server.types';
+<<<<<<< HEAD
 import { llmsFixupHost, llmsHostnameMatches, llmsServerKeyForHost } from '../../shared/llm.isomorphic';
+=======
+import { llmsFixupHost, llmsHostnameMatches } from '../../shared/llm.isomorphic';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // configuration
@@ -96,7 +106,11 @@ export type OpenAIAccessSchema = z.infer<typeof openAIAccessSchema>;
 export const openAIAccessSchema = z.object({
   dialect: z.enum([
     'alibaba', 'azure', 'cerebras', 'cohere', 'deepseek', 'groq', 'lmstudio',
+<<<<<<< HEAD
     'localai', 'metaai', 'mistral', 'modular', 'moonshot', 'nvidianim', 'openai',
+=======
+    'localai', 'mistral', 'modular', 'moonshot', 'nvidianim', 'openai',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     'openrouter', 'perplexity', 'sakanaai', 'togetherai', 'xai', 'zai',
   ]),
   clientSideFetch: z.boolean().optional(), // optional: backward compatibility from newer server version - can remove once all clients are updated
@@ -273,7 +287,11 @@ export function openAIAccess(access: OpenAIAccessSchema, modelRefId: string | nu
     case 'modular':
       // [Modular, 2026-08-13] Modular Cloud (api.modular.com), OpenAI-compatible shared endpoints.
       // Host is user-overridable to target a self-hosted MAX server (same wire protocol, any model).
+<<<<<<< HEAD
       let modularKey = access.oaiKey || llmsServerKeyForHost(access.oaiHost, env.MODULAR_API_KEY, DEFAULT_MODULAR_HOST);
+=======
+      let modularKey = access.oaiKey || env.MODULAR_API_KEY || '';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       const modularHost = llmsFixupHost(access.oaiHost || DEFAULT_MODULAR_HOST, apiPath);
 
       // Use function to select a random key if multiple keys are provided
@@ -294,7 +312,11 @@ export function openAIAccess(access: OpenAIAccessSchema, modelRefId: string | nu
 
     case 'moonshot':
       // https://platform.moonshot.ai/docs/api/chat
+<<<<<<< HEAD
       let moonshotKey = access.oaiKey || llmsServerKeyForHost(access.oaiHost, env.MOONSHOT_API_KEY, DEFAULT_MOONSHOT_HOST, DEFAULT_MOONSHOT_CODING_HOST);
+=======
+      let moonshotKey = access.oaiKey || env.MOONSHOT_API_KEY || '';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       // Use function to select a random key if multiple keys are provided
       moonshotKey = llmsRandomKeyFromMultiKey(moonshotKey);
@@ -317,7 +339,11 @@ export function openAIAccess(access: OpenAIAccessSchema, modelRefId: string | nu
     case 'nvidianim':
       // [NVIDIA, 2026-07-25] NVIDIA API Catalog (build.nvidia.com), free rate-limited hosted inference on integrate.api.nvidia.com.
       // Host is user-overridable to target a self-hosted NIM / vLLM endpoint (identical wire protocol and model ids).
+<<<<<<< HEAD
       let nvidiaKey = access.oaiKey || llmsServerKeyForHost(access.oaiHost, env.NVIDIANIM_API_KEY, env.NVIDIANIM_API_HOST || DEFAULT_NVIDIANIM_HOST);
+=======
+      let nvidiaKey = access.oaiKey || env.NVIDIANIM_API_KEY || '';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       const nvidiaHost = llmsFixupHost(access.oaiHost || env.NVIDIANIM_API_HOST || DEFAULT_NVIDIANIM_HOST, apiPath);
 
       // Use function to select a random key if multiple keys are provided
@@ -441,15 +467,22 @@ export function openAIAccess(access: OpenAIAccessSchema, modelRefId: string | nu
           // they also ride the CSF path). Consumption unverified - identity only.
           'X-Source': BaseProduct.ProductName,
           'X-Title': BaseProduct.ProductName,
+<<<<<<< HEAD
           // integration attribution (also on Perplexity's CORS allowlist)
           'X-Pplx-Integration': 'big-agi',
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         },
         url: perplexityHost + apiPath,
       };
 
     case 'sakanaai':
       // https://console.sakana.ai/models - OpenAI-compatible (Responses + Chat Completions)
+<<<<<<< HEAD
       let sakanaKey = access.oaiKey || llmsServerKeyForHost(access.oaiHost, env.SAKANA_API_KEY, env.SAKANA_API_HOST || DEFAULT_SAKANA_HOST);
+=======
+      let sakanaKey = access.oaiKey || env.SAKANA_API_KEY || '';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       const sakanaHost = llmsFixupHost(access.oaiHost || env.SAKANA_API_HOST || DEFAULT_SAKANA_HOST, apiPath);
 
       // Use function to select a random key if multiple keys are provided

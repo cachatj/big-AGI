@@ -1,8 +1,12 @@
 import { LLM_IF_HOTFIX_NoWebP, LLM_IF_HOTFIX_StripImages, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision } from '~/common/stores/llms/llms.types';
 
+<<<<<<< HEAD
 import type { DModelParameterId } from '~/common/stores/llms/llms.parameters';
 
 import type { ModelDescriptionSchema, OrtVendorLookupResult } from '../../llm.server.types';
+=======
+import type { ModelDescriptionSchema } from '../../llm.server.types';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import { KnownModel, llmsDefineModels, fromManualMapping } from '../../models.mappings';
 
@@ -11,7 +15,11 @@ export type LlmsZAIModelId = typeof _knownZAIModels[number]['idPrefix'];
 
 
 // Interfaces for Z.ai models
+<<<<<<< HEAD
 // - Thinking mode: supported by GLM-4.5 series and higher (GLM-4.5, 4.6, 4.7, 5, 5.1, 5.2, 5.3)
+=======
+// - Thinking mode: supported by GLM-4.5 series and higher (GLM-4.5, 4.6, 4.7, 5, 5.1, 5.2)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // - Text-only models strip images (Z.ai API rejects image parts on non-vision models)
 // - Ref: https://docs.z.ai/guides/capabilities/thinking-mode
 const _IF_Chat = [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_HOTFIX_StripImages];
@@ -20,6 +28,7 @@ const _IF_Vision_Reasoning = [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision,
 
 // Parameter specs for Z.ai models
 // - Z.ai thinking maps from effort: 'none' -> disabled, anything else -> enabled
+<<<<<<< HEAD
 //   The zai adapter (openai.chatCompletions.ts) maps effort dialect-wide: 'none' -> thinking:disabled, else thinking:enabled + reasoning_effort passthrough
 // - reasoning_effort is GLM-5.2+ only (openapi.json); 5.1 and below are binary -> 'none'/'high', do not widen
 // - GLM-5.2 collapses the 7-value enum (none/minimal skip, low/medium -> high, xhigh -> max) -> 3 distinct tiers
@@ -30,18 +39,33 @@ const _PS_Reasoning: ModelDescriptionSchema['parameterSpecs'] = [
 const _PS_Reasoning_Compulsory: ModelDescriptionSchema['parameterSpecs'] = [
   { paramId: 'llmVndMiscEffort', enumValues: ['low', 'high', 'max'] },
 ] as const;
+=======
+// - Most models support binary enabled/disabled, so we expose 'none' and 'high'
+// - GLM-5.2 additionally supports reasoning_effort (max/xhigh/high/medium/low/minimal/none) - we expose 'none', 'high', 'max'
+//   The zai adapter (openai.chatCompletions.ts) gates reasoning_effort to glm-5.2 and sends it alongside thinking:enabled
+const _PS_Reasoning: ModelDescriptionSchema['parameterSpecs'] = [
+  { paramId: 'llmVndMiscEffort', enumValues: ['none', 'high'] },
+] as const;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // [Z.ai] Known Models - Manual Mappings
 // Also used for prefix-matching 0-day API-discovered models
+<<<<<<< HEAD
 // Flash = free tier (1 concurrent request, throttled); FlashX = paid with higher concurrency & priority routing; exception: GLM-5.3-Flash is paid
 // Ref: https://docs.z.ai/openapi.json (authoritative enums + per-model limits), https://docs.z.ai/guides/overview/pricing
 // pubDate is REQUIRED on every entry (same pattern as _AnthropicModelDef in anthropic.models.ts).
 // GET /models lists only 11 of these ids - this curated list stays authoritative. 204800 "200K" entries kept (weights say 202752).
+=======
+// Flash = free tier (1 concurrent request, throttled); FlashX = paid with higher concurrency & priority routing
+// Ref: https://docs.z.ai/api-reference/llm/chat-completion (model enum), https://docs.z.ai/guides/overview/pricing
+// pubDate is REQUIRED on every entry (same pattern as _AnthropicModelDef in anthropic.models.ts).
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 type _ZaiModelDef = KnownModel & { pubDate: string };
 
 const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
 
+<<<<<<< HEAD
   // GLM-5.3 - 1M context flagship (post-train of the GLM-5.2 base; coding, cyber, agentic)
   // 1M context, 128K output (max_tokens ceiling live-verified 131072). Thinking compulsory, reasoning_effort low|high|max.
   // Released 2026-08-14 on the GLM Coding Plan; standard API GA since (pay-as-you-go key live-verified 2026-08-27, rate card published).
@@ -101,14 +125,28 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     idPrefix: 'glm-5.2',
     label: 'GLM-5.2 (1M)',
     pubDate: '20260616', // docs release notes 2026-06-16 + HF zai-org/GLM-5.2
+=======
+  // GLM-5.2 - 1M context flagship (Agentic Coding)
+  // 1M context, 128K output. Thinking default enabled. reasoning_effort supported (GLM-5.2 only).
+  {
+    idPrefix: 'glm-5.2',
+    label: 'GLM-5.2 (1M)',
+    pubDate: '20260613',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     description: 'Z.ai 1M-context flagship (744B MoE, 40B activated). Agentic coding with reasoning_effort control (high/max). 1M context, 128K output.',
     contextWindow: 1048576, // 1M
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072, // 128K
     parameterSpecs: [{ paramId: 'llmVndMiscEffort', enumValues: ['none', 'high', 'max'] }],
+<<<<<<< HEAD
     chatPrice: { input: 1.4, output: 4.4, cache: { read: 0.26 } },
     initialTemperature: 1.0,
     benchmark: { cbaElo: 1470 }, // lmarena: glm-5.2-max
+=======
+    chatPrice: { input: 1.4, output: 4.4, cache: { cType: 'oai-ac', read: 0.26 } },
+    initialTemperature: 1.0,
+    benchmark: { cbaElo: 1471 }, // lmarena: glm-5.2-max
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // GLM-5.1 / GLM-5 Series - Flagship (Agentic Engineering)
@@ -122,7 +160,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072, // 128K
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 1.4, output: 4.4, cache: { read: 0.26 } },
+=======
+    chatPrice: { input: 1.4, output: 4.4, cache: { cType: 'oai-ac', read: 0.26 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 1.0,
     benchmark: { cbaElo: 1468 }, // lmarena: glm-5.1
   },
@@ -135,11 +177,18 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072, // 128K
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 1, output: 3.2, cache: { read: 0.2 } },
     initialTemperature: 1.0, // Z.ai default for GLM-5
     benchmark: { cbaElo: 1457 }, // lmarena: glm-5
   },
   // undocumented but live; price from the OpenRouter card
+=======
+    chatPrice: { input: 1, output: 3.2, cache: { cType: 'oai-ac', read: 0.2 } },
+    initialTemperature: 1.0, // Z.ai default for GLM-5
+    benchmark: { cbaElo: 1457 }, // lmarena: glm-5
+  },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     idPrefix: 'glm-5-turbo',
     label: 'GLM-5 Turbo',
@@ -149,7 +198,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072, // 128K
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 1.2, output: 4, cache: { read: 0.24 } },
+=======
+    chatPrice: { input: 1.2, output: 4, cache: { cType: 'oai-ac', read: 0.24 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 1.0,
   },
 
@@ -164,7 +217,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072,
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 0.6, output: 2.2, cache: { read: 0.11 } },
+=======
+    chatPrice: { input: 0.6, output: 2.2, cache: { cType: 'oai-ac', read: 0.11 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 1.0,
     benchmark: { cbaElo: 1442 }, // lmarena: glm-4.7
   },
@@ -177,7 +234,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072,
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 0.07, output: 0.4, cache: { read: 0.01 } },
+=======
+    chatPrice: { input: 0.07, output: 0.4, cache: { cType: 'oai-ac', read: 0.01 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 1.0,
   },
   {
@@ -191,12 +252,19 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     parameterSpecs: _PS_Reasoning,
     chatPrice: { input: 'free', output: 'free' },
     initialTemperature: 1.0,
+<<<<<<< HEAD
     benchmark: { cbaElo: 1367 }, // lmarena: glm-4.7-flash
+=======
+    benchmark: { cbaElo: 1368 }, // lmarena: glm-4.7-flash
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // GLM-5V-Turbo (Vision + Reasoning)
   // 200K context, 128K output. Multimodal coding model: images, video, files.
+<<<<<<< HEAD
   // undocumented and not in GET /models, but answering (2026-08-28) - do not prune off the docs alone
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     idPrefix: 'glm-5v-turbo',
     label: 'GLM-5V Turbo',
@@ -206,7 +274,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Vision_Reasoning,
     maxCompletionTokens: 131072, // 128K
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 1.2, output: 4, cache: { read: 0.24 } },
+=======
+    chatPrice: { input: 1.2, output: 4, cache: { cType: 'oai-ac', read: 0.24 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.8, // Z.ai default for vision models
     benchmark: { cbaElo: 1433 }, // lmarena: glm-5v-turbo
   },
@@ -222,7 +294,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Vision_Reasoning,
     maxCompletionTokens: 32768,
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 0.04, output: 0.4, cache: { read: 0.004 } },
+=======
+    chatPrice: { input: 0.04, output: 0.4, cache: { cType: 'oai-ac', read: 0.004 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.8, // Z.ai default for vision models
     hidden: true,
   },
@@ -247,7 +323,11 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Vision_Reasoning,
     maxCompletionTokens: 32768,
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 0.3, output: 0.9, cache: { read: 0.05 } },
+=======
+    chatPrice: { input: 0.3, output: 0.9, cache: { cType: 'oai-ac', read: 0.05 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.8,
     benchmark: { cbaElo: 1377 }, // lmarena: glm-4.6v
   },
@@ -263,9 +343,15 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 131072,
     parameterSpecs: _PS_Reasoning,
+<<<<<<< HEAD
     chatPrice: { input: 0.6, output: 2.2, cache: { read: 0.11 } },
     initialTemperature: 1.0,
     benchmark: { cbaElo: 1424 }, // lmarena: glm-4.6
+=======
+    chatPrice: { input: 0.6, output: 2.2, cache: { cType: 'oai-ac', read: 0.11 } },
+    initialTemperature: 1.0,
+    benchmark: { cbaElo: 1425 }, // lmarena: glm-4.6
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // GLM-OCR (Vision, no reasoning)
@@ -297,11 +383,16 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
   },
 
   // GLM-4.5V (Vision + Reasoning)
+<<<<<<< HEAD
   // 64K context, 16K output. Supports interleaved thinking.
+=======
+  // 96K context, 16K output. Supports interleaved thinking.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     idPrefix: 'glm-4.5v',
     label: 'GLM-4.5 V',
     pubDate: '20250811',
+<<<<<<< HEAD
     description: 'Vision-enabled GLM-4.5 model. 64K context, 16K output, interleaved thinking.',
     // 64K per Z.AI's own declarations (OR endpoint, HF text_config); 98304 was the 4.5-text output cap miscopied
     contextWindow: 65536, // 64K
@@ -309,19 +400,35 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     maxCompletionTokens: 16384,
     parameterSpecs: _PS_Reasoning,
     chatPrice: { input: 0.6, output: 1.8, cache: { read: 0.11 } },
+=======
+    description: 'Vision-enabled GLM-4.5 model. 96K context, 16K output, interleaved thinking.',
+    contextWindow: 98304, // 96K
+    interfaces: _IF_Vision_Reasoning,
+    maxCompletionTokens: 16384,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 0.6, output: 1.8, cache: { cType: 'oai-ac', read: 0.11 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.8,
     benchmark: { cbaElo: 1353 }, // lmarena: glm-4.5v
     hidden: true,
   },
 
   // GLM-4.5 Text Series
+<<<<<<< HEAD
   // 128K context, 96K output (Z.AI's OR endpoint + HF agree, needle-verified at 129K; 98304 was the output cap miscopied)
+=======
+  // 96K context, 96K output. Supports interleaved thinking.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     idPrefix: 'glm-4.5-flash',
     label: 'GLM-4.5 Flash (Free)',
     pubDate: '20250728',
     description: 'Free GLM-4.5 variant with limited concurrency. Prior-gen, superseded by GLM-4.7 Flash.',
+<<<<<<< HEAD
     contextWindow: 131072,
+=======
+    contextWindow: 98304,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 98304,
     parameterSpecs: _PS_Reasoning,
@@ -334,11 +441,19 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     label: 'GLM-4.5 AirX',
     pubDate: '20250728',
     description: 'Extended lightweight GLM-4.5 variant. Interleaved thinking.',
+<<<<<<< HEAD
     contextWindow: 131072,
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 98304,
     parameterSpecs: _PS_Reasoning,
     chatPrice: { input: 1.1, output: 4.5, cache: { read: 0.22 } },
+=======
+    contextWindow: 98304,
+    interfaces: _IF_Reasoning,
+    maxCompletionTokens: 98304,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 1.1, output: 4.5, cache: { cType: 'oai-ac', read: 0.22 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.6,
     hidden: true,
   },
@@ -347,11 +462,19 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     label: 'GLM-4.5 Air',
     pubDate: '20250728',
     description: 'Lightweight GLM-4.5 variant. Interleaved thinking.',
+<<<<<<< HEAD
     contextWindow: 131072,
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 98304,
     parameterSpecs: _PS_Reasoning,
     chatPrice: { input: 0.2, output: 1.1, cache: { read: 0.03 } },
+=======
+    contextWindow: 98304,
+    interfaces: _IF_Reasoning,
+    maxCompletionTokens: 98304,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 0.2, output: 1.1, cache: { cType: 'oai-ac', read: 0.03 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.6,
     benchmark: { cbaElo: 1373 }, // lmarena: glm-4.5-air
     hidden: true,
@@ -361,11 +484,19 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     label: 'GLM-4.5 X',
     pubDate: '20250728',
     description: 'Extended GLM-4.5 model. Interleaved thinking.',
+<<<<<<< HEAD
     contextWindow: 131072,
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 98304,
     parameterSpecs: _PS_Reasoning,
     chatPrice: { input: 2.2, output: 8.9, cache: { read: 0.45 } },
+=======
+    contextWindow: 98304,
+    interfaces: _IF_Reasoning,
+    maxCompletionTokens: 98304,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 2.2, output: 8.9, cache: { cType: 'oai-ac', read: 0.45 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.6,
     hidden: true,
   },
@@ -373,12 +504,21 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
     idPrefix: 'glm-4.5',
     label: 'GLM-4.5',
     pubDate: '20250728',
+<<<<<<< HEAD
     description: 'Prior-gen GLM-4.5 model with 128K context, 96K output. Interleaved thinking.',
     contextWindow: 131072,
     interfaces: _IF_Reasoning,
     maxCompletionTokens: 98304,
     parameterSpecs: _PS_Reasoning,
     chatPrice: { input: 0.6, output: 2.2, cache: { read: 0.11 } },
+=======
+    description: 'Prior-gen GLM-4.5 model with 96K context/output. Interleaved thinking.',
+    contextWindow: 98304,
+    interfaces: _IF_Reasoning,
+    maxCompletionTokens: 98304,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 0.6, output: 2.2, cache: { cType: 'oai-ac', read: 0.11 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     initialTemperature: 0.6,
     benchmark: { cbaElo: 1411 }, // lmarena: glm-4.5
   },
@@ -403,8 +543,13 @@ const _knownZAIModels = llmsDefineModels<_ZaiModelDef>()([
 /// Curated model IDs - authoritative list of Z.ai models
 /// This is the primary source; the list API is unreliable.
 const _zaiCuratedModelIds: string[] = [
+<<<<<<< HEAD
   // GLM-5.3 (+ multimodal Flash/FlashX) / GLM-5.2
   'glm-5.3', 'glm-5.3-flash', 'glm-5.3-flashx', 'glm-5.2',
+=======
+  // Text: GLM-5.2
+  'glm-5.2',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Text: GLM-5.1 / GLM-5 series
   'glm-5.1', 'glm-5', 'glm-5-turbo',
   // Text: GLM-4.7 series
@@ -425,7 +570,11 @@ const _zaiCuratedModelIds: string[] = [
 
 
 /// Denylist: never surface these, even if the Z.ai API returns them.
+<<<<<<< HEAD
 /// - glm-5-code: entitlement-gated, 1220 'no permission' on a pay-as-you-go key (2026-06-16, re-probed 2026-08-28)
+=======
+/// - glm-5-code: advertised but not actually working/accessible via the API (verified 2026-06-16).
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const _zaiDeniedModelIdPrefixes: string[] = ['glm-5-code'];
 
 
@@ -461,6 +610,7 @@ export function zaiModelSort(a: ModelDescriptionSchema, b: ModelDescriptionSchem
 }
 
 
+<<<<<<< HEAD
 // --- OpenRouter inheritance ---
 
 const _ORT_ZAI_IF_ALLOWLIST: ReadonlySet<string> = new Set([
@@ -495,6 +645,8 @@ export function llmOrtZaiLookup(orModelName: string): OrtVendorLookupResult | un
 }
 
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // internal: create a ModelDescriptionSchema from a model ID, using manual mappings with fallback
 function _zaiModelToDescription(zaiModelId: string): ModelDescriptionSchema {
   return fromManualMapping(_knownZAIModels, zaiModelId, undefined, undefined, {

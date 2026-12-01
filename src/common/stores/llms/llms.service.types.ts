@@ -8,7 +8,11 @@ import type { ModelVendorId } from '~/modules/llms/vendors/vendors.registry';
  * Models Service - configured to be a unique origin of models (data object, stored)
  */
 export interface DModelsService<TServiceSettings extends Record<string, any> = {}> {
+<<<<<<< HEAD
   readonly id: DModelsServiceId;
+=======
+  id: DModelsServiceId;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   label: string;
 
   // service -> vendor of that service

@@ -1,7 +1,10 @@
 import { addDBImageAsset } from '~/common/stores/blob/dblobs-portability';
 
 import type { DMessageGenerator } from '~/common/stores/chat/chat.message';
+<<<<<<< HEAD
 import { messageTerminalOutcome } from '~/common/stores/chat/chat.message.outcome';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import type { MaybePromise } from '~/common/types/useful.types';
 import { convert_Base64WithMimeType_To_Blob } from '~/common/util/blobUtils';
 import { create_CodeExecutionInvocation_ContentFragment, create_CodeExecutionResponse_ContentFragment, create_FunctionCallInvocation_ContentFragment, createAnnotationsVoidFragment, createDMessageDataRefDBlob, createDVoidWebCitation, createErrorContentFragment, createHostedResourceContentFragment, createModelAuxVoidFragment, createPlaceholderVoidFragment, createTextContentFragment, createZyncAssetReferenceContentFragment, DMessageErrorPart, DVoidModelAuxPart, DVoidPlaceholderMOp, isContentFragment, isModelAuxPart, isTextContentFragment, isVoidAnnotationsFragment, isVoidFragment, isVoidPlaceholderFragment } from '~/common/stores/chat/chat.fragments';
@@ -16,7 +19,11 @@ import { AixWire_Particles, AixWire_Vendors } from '../server/api/aix.wiretypes'
 import type { AixClientDebugger, AixFrameId } from './debugger/memstore-aix-client-debugger';
 import { aixClientDebugger_completeFrame, aixClientDebugger_init, aixClientDebugger_recordParticleReceived, aixClientDebugger_setProfilerMeasurements, aixClientDebugger_setRequest } from './debugger/reassembler-debug';
 
+<<<<<<< HEAD
 import { AixChatGenerateContent_LL, AixChatGenerateContent_LL_Result, DEBUG_PARTICLES } from './aix.client';
+=======
+import { AixChatGenerateContent_LL, AixChatGenerateContent_LL_Result, AixChatGenerateTerminal_LL, DEBUG_PARTICLES } from './aix.client';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { aixClassifyReassemblyError } from './aix.client.errors';
 
 
@@ -24,6 +31,7 @@ import { aixClassifyReassemblyError } from './aix.client.errors';
 const DEBUG_FLOW = false; // logs client-side checkpoint/retry/continuation flow control
 const GENERATED_IMAGES_CONVERT_TO_COMPRESSED = true; // converts PNG to WebP or JPEG to save IndexedDB space
 const GENERATED_IMAGES_COMPRESSION_QUALITY = 0.98;
+<<<<<<< HEAD
 const ELLIPSIZE_DEV_ISSUE_MESSAGES = 4096; // for _appendReassemblyDevError and _appendUnknownParticleNotice
 const MERGE_ISSUES_INTO_TEXT_PART_IF_OPEN = false; // 2025-10-10: put errors in the dedicated part
 const VP_PERSISTENCE_DELAY = 500; // persistence of vision for voidPlaceholders
@@ -44,6 +52,12 @@ const _isClosedReasoningFragment = (f: Parameters<typeof isVoidFragment>[0]): bo
 /** The status chip of a server retry, see onAixRetryReset */
 const _isRetryStatus = (f: Parameters<typeof isVoidPlaceholderFragment>[0]) => isVoidPlaceholderFragment(f) && f.part.aixControl?.ctl === 'ec-retry';
 const _RETRY_COUNTDOWN = 'Retrying in ';
+=======
+const ELLIPSIZE_DEV_ISSUE_MESSAGES = 4096; // for _appendReassemblyDevError
+const MERGE_ISSUES_INTO_TEXT_PART_IF_OPEN = false; // 2025-10-10: put errors in the dedicated part
+const VP_PERSISTENCE_DELAY = 500; // persistence of vision for voidPlaceholders
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 // Future: Reassembly Policies
 // type ReassemblyPolicyVoidPlaceholder =
@@ -75,7 +89,11 @@ type ReassemblyState = AixChatGenerateContent_LL & {
   /** Cursor: index of the open text fragment for appending, or null if none is open */
   _textFragmentIndex: number | null;
   /** Pending message phase (OpenAI/xAI Responses): set at message-item open, stamped on the NEXT text fragment created */
+<<<<<<< HEAD
   _pendingTextPhase: { rspVendor: AixWire_Vendors.RspVendor, phase: 'commentary' | 'final_answer' } | null;
+=======
+  _pendingTextPhase: { vendor: 'openai' | 'xai', phase: 'commentary' | 'final_answer' } | null;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   /** set/overwritten during streaming, consumed by finalizeReassembly() */
   cgMetricsLg: undefined | AixChatGenerateContent_LL_Result['cgMetricsLg'];
   /** Raw termination cause: undetermined yet, client-set, or received from the wire on {cg:'end'} */
@@ -120,7 +138,10 @@ export class ContentReassembler {
     private readonly onInlineVideo?: (video: { blob: Blob; mimeType: string; label: string }) => void,
     private readonly wireAbortSignal?: AbortSignal,
   ) {
+<<<<<<< HEAD
     this.wallStartTs = Date.now(); // constructed right before the first wire call, once across client-side retries
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     this.initialState = {
       // AixChatGenerateContent_LL fields:
       fragments: [],
@@ -172,6 +193,7 @@ export class ContentReassembler {
 
   finalizeReassembly(): AixChatGenerateContent_LL_Result {
 
+<<<<<<< HEAD
     // Termination -> what the stored message carries: the stop reason, and an error fragment or a display-only notice
     const { tsr, errorMessage, notice } = this._storedTermination();
     this.S.generator = { ...this.S.generator, tokenStopReason: tsr, endedAt: Date.now() };
@@ -186,11 +208,23 @@ export class ContentReassembler {
 
     // vendor-ended -> remove upstreamHandle (SET in onResponseHandle, CLEARED here; a truncated run cannot be resumed either)
     if (vendorEnded && this.S.generator.upstreamHandle)
+=======
+    // Classify termination -> outcome + tokenStopReason + optional error message
+    const { outcome, tsr, errorMessage } = this._classifyTermination();
+    // termination -> legacy UI data pt
+    if (tsr) this.S.generator = { ...this.S.generator, tokenStopReason: tsr };
+    // termination -> User/AI issue message
+    if (errorMessage) this._appendErrorFragment(errorMessage);
+
+    // clean completion -> remove upstreamHandle (SET in onResponseHandle, CLEARED here on clean completion)
+    if (outcome === 'completed' && this.S.generator.upstreamHandle)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       this._clearGeneratorUpstreamHandle();
 
 
     // Fragment finalization heuristics:
 
+<<<<<<< HEAD
     // - remove placeholders for clean exits, leave them for issues or client-aborts; a vendor stop reason is a clean exit
     //   even when the end reason is not (a late issue, or a stream closed after the stop chunk)
     if (vendorEnded || this.S.terminationReason === 'done-dialect')
@@ -205,6 +239,15 @@ export class ContentReassembler {
           const ending = outcome === 'aborted' ? `Stopped at attempt ${rAttempt}` : `Gave up after ${rAttempt} attempts`;
           return { ...fragment, part: { ...fragment.part, pText: pText.slice(0, pText.indexOf(_RETRY_COUNTDOWN)) + ending } };
         }
+=======
+    // - remove placeholders for clean exits, leave them for issues or client-aborts
+    if (this.S.terminationReason === 'done-dialect')
+      this._removeAllVoidPlaceholders(); // [PH-LIFECYCLE]
+
+    // - mark active operations as errored on non-clean terminations
+    if (outcome !== 'completed') {
+      this.S.fragments = this.S.fragments.map(fragment => {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         if (!isVoidPlaceholderFragment(fragment) || !fragment.part.opLog?.length) return fragment;
         const updatedOpLog = fragment.part.opLog.map(entry => {
           const trimmedText = entry.text?.endsWith('...') ? entry.text.slice(0, -3) : entry.text;
@@ -220,10 +263,14 @@ export class ContentReassembler {
 
 
     // Metrics
+<<<<<<< HEAD
     // dtWall: the vendor-measured dtAll only arrives with a vendor-terminated stream; a stopped or failed run gets the client wall clock instead
     if (!this.S.cgMetricsLg && !vendorEnded) this.S.cgMetricsLg = {};
     if (this.S.cgMetricsLg) this.S.cgMetricsLg.dtWall = Date.now() - this.wallStartTs;
     metricsFinishChatGenerateLg(this.S.cgMetricsLg, !vendorEnded);
+=======
+    metricsFinishChatGenerateLg(this.S.cgMetricsLg, outcome !== 'completed');
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // [AI Inspector] Debugging, finalize the frame
     if (this.debuggerFrameId)
@@ -377,7 +424,11 @@ export class ContentReassembler {
       // PartParticleOp
       case 'p' in op:
         // heuristics to remove the placeholder if real user-destined content arrives
+<<<<<<< HEAD
         if (op.p !== '❤' && op.p !== 'vp' && op.p !== 'vnt' && op.p !== 'urlc' && op.p !== 'hres' && op.p !== 'svs' && op.p !== 'tr_' && op.p !== 'trs')
+=======
+        if (op.p !== '❤' && op.p !== 'vp' && op.p !== 'urlc' && op.p !== 'hres' && op.p !== 'svs' && op.p !== 'tr_' && op.p !== 'trs')
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           await this._removeLastVoidPlaceholderDelayed();
         switch (op.p) {
           case '❤':
@@ -422,9 +473,12 @@ export class ContentReassembler {
           case 'hres':
             this.onAppendHostedResource(op);
             break;
+<<<<<<< HEAD
           case 'vnt':
             this.onAddVoidNotice(op);
             break;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           case 'svs':
             this.onSetVendorState(op);
             break;
@@ -459,10 +513,13 @@ export class ContentReassembler {
               // Continuation checkpoint: create a snapshot now
               this.checkpointState = structuredClone(this.S);
               if (DEBUG_FLOW) console.log(`[DEV] [flow] checkpoint created: ${this.S.fragments.length} fragments snapshotted`);
+<<<<<<< HEAD
               // the pause divider (a 'flow-cont' notice, yielded just before) already marks this point - no transient chip then
               const lastFragment = this.S.fragments[this.S.fragments.length - 1];
               if (lastFragment && isVoidPlaceholderFragment(lastFragment) && lastFragment.part.pNoticeKind === 'flow-cont')
                 break;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             } else
               await this._removeLastVoidPlaceholderDelayed();
             this.onAixInfo(op); // creates a voidPlaceholder
@@ -522,7 +579,11 @@ export class ContentReassembler {
 
     // stamp the pending message phase on the new text fragment
     if (this.S._pendingTextPhase) {
+<<<<<<< HEAD
       newTextFragment.vendorState = { [this.S._pendingTextPhase.rspVendor]: { phase: this.S._pendingTextPhase.phase } };
+=======
+      newTextFragment.vendorState = { [this.S._pendingTextPhase.vendor]: { phase: this.S._pendingTextPhase.phase } };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       this.S._pendingTextPhase = null;
     }
 
@@ -535,9 +596,15 @@ export class ContentReassembler {
     // Break text accumulation
     this.S._textFragmentIndex = null;
 
+<<<<<<< HEAD
     // append to existing ModelAuxVoidFragment if possible - unless it is closed (signed, redacted, or vendor-handled)
     const currentFragment = this.S.fragments[this.S.fragments.length - 1];
     if (!restart && currentFragment && isVoidFragment(currentFragment) && isModelAuxPart(currentFragment.part) && !_isClosedReasoningFragment(currentFragment)) {
+=======
+    // append to existing ModelAuxVoidFragment if possible
+    const currentFragment = this.S.fragments[this.S.fragments.length - 1];
+    if (!restart && currentFragment && isVoidFragment(currentFragment) && isModelAuxPart(currentFragment.part)) {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       const appendedPart = { ...currentFragment.part, aText: (currentFragment.part.aText || '') + _t } satisfies DVoidModelAuxPart;
       this._replaceFragmentAt(this.S.fragments.length - 1, { ...currentFragment, part: appendedPart });
       return;
@@ -769,6 +836,70 @@ export class ContentReassembler {
       console.warn('[DEV] Failed to add inline image to DBlobs:', { label, error, inputType, base64Length: inputBase64.length });
       // User-visible error fragment so a silent dblob/resize failure doesn't look like "image just didn't arrive"
       this._appendErrorFragment(`Failed to process image: ${error?.message || 'Unknown error'}`, 'aix-image-processing');
+<<<<<<< HEAD
+=======
+    }
+  }
+
+  private onAppendHostedResource(op: Extract<AixWire_Particles.PartParticleOp, { p: 'hres' }>): void {
+
+    // Break text accumulation, as we will display this as it happens (parting text, if needed)
+    this.S._textFragmentIndex = null;
+
+    switch (op.kind) {
+
+      case 'vnd.ant.file':
+        this._pushFragment(createHostedResourceContentFragment({
+          via: 'anthropic',
+          fileId: op.fileId,
+          ...(op.containerId ? { containerId: op.containerId } : {}),
+        }));
+        break;
+
+      case 'vnd.oai.container_file':
+        this._pushFragment(createHostedResourceContentFragment({
+          via: 'openai-container',
+          fileId: op.fileId,
+          containerId: op.containerId,
+          ...(op.filename ? { filename: op.filename } : {}),
+        }));
+        break;
+
+      case 'vnd.gem.file':
+        // [Gemini Omni] Files-API artifact (delivery:uri video): persist a re-fetchable hosted_resource. Unlike
+        // 'inline-download', this survives reload for ~48h - the chip re-fetches bytes on demand (key-proxied) to
+        // download or re-play. Nothing is inlined into the conversation; only the `files/{id}` handle is stored.
+        this._pushFragment(createHostedResourceContentFragment({
+          via: 'gemini-file',
+          fileName: op.fileName,
+          mimeType: op.mimeType,
+          ...(op.isVideo ? { isVideo: true } : {}),
+        }));
+        break;
+
+      case 'inline-download': {
+        // [Gemini] Inline file artifact (bytes arrive once on the wire): fire-and-forget client download,
+        // plus a one-line text-fragment breadcrumb in place of the download so the transcript records it
+        // (mirrors the 'Generated audio' breadcrumb in onAppendInlineAudio).
+        //
+        // PARITY GAP vs the two cases above: Anthropic ('vnd.ant.file') and OpenAI ('vnd.oai.container_file')
+        // are server-hosted and re-fetchable by id, so they persist as a hosted_resource fragment with a
+        // download-on-demand chip. Gemini sends the bytes once with no handle - so chip parity would require
+        // STORING the bytes in a fragment (a new DMessage part + persistence), which we deliberately avoid to
+        // keep the artifact out of the conversation. Hence: download + note, not a stored re-fetchable resource.
+        const filename = op.filename || `download.${op.mimeType.split(';')[0].trim().split('/')[1] || 'bin'}`;
+        convert_Base64WithMimeType_To_Blob(op.b64, op.mimeType, 'ContentReassembler.onAppendHostedResource.inline-download')
+          .then(blob => downloadBlob(blob, filename))
+          .catch(error => console.warn('[ContentReassembler] inline-download failed:', error));
+        this._pushFragment(createTextContentFragment(`Generated file ⬇ \`${filename}\` (${op.mimeType})`));
+        break;
+      }
+
+      default:
+        const _exhaustiveCheck: never = op;
+        console.warn('[ContentReassembler] onAppendHostedResource: unrecognized hosted resource kind', { op });
+        break;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
   }
 
@@ -917,6 +1048,7 @@ export class ContentReassembler {
       cts: anchorCts,
     };
 
+<<<<<<< HEAD
     let phIdx = this.S.fragments.findLastIndex(_isTransientPlaceholder);
 
     // A pause divider ('flow-cont' notice) closes the placeholder before it: an op that started before the pause
@@ -940,6 +1072,20 @@ export class ContentReassembler {
       return;
     }
 
+=======
+    const phIdx = this.S.fragments.findLastIndex(isVoidPlaceholderFragment);
+    if (phIdx < 0) {
+
+      // New placeholder with initial opLog entry (root level = 0)
+      this._pushFragment(createPlaceholderVoidFragment(text, undefined, undefined, [newEntry]));
+
+      // Placeholders don't affect text fragment indexing (push to end doesn't shift existing indices)
+      // NOTE: we could have placeholders breaking text accumulation into new fragments with `this.S._textFragmentIndex = null;`, however
+      // since placeholders are used a lot with hosted tool calls, this could lead to way too many fragments being created
+      return;
+    }
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // Accumulate into existing placeholder
     const existingPh = this.S.fragments[phIdx];
     if (!isVoidPlaceholderFragment(existingPh)) return; // type guard (unreachable)
@@ -1020,12 +1166,21 @@ export class ContentReassembler {
       return; // session handle is message-scoped, not fragment-scoped
     }
 
+<<<<<<< HEAD
     // Message phase (Responses dialects): sent at message-item open, before any text. Break text
     // accumulation so adjacent items (commentary then final_answer) land in distinct fragments, and
     // stamp the phase on the next text fragment created (see onAppendText).
     if (AixWire_Vendors.isRspVendor(vendor) && 'messagePhase' in state && state.messagePhase) {
       this.S._textFragmentIndex = null;
       this.S._pendingTextPhase = { rspVendor: vendor, phase: state.messagePhase };
+=======
+    // Message phase (OpenAI/xAI Responses): sent at message-item open, before any text. Break text
+    // accumulation so adjacent items (commentary then final_answer) land in distinct fragments, and
+    // stamp the phase on the next text fragment created (see onAppendText).
+    if ((vendor === 'openai' || vendor === 'xai') && 'messagePhase' in state && state.messagePhase) {
+      this.S._textFragmentIndex = null;
+      this.S._pendingTextPhase = { vendor, phase: state.messagePhase };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       return;
     }
 
@@ -1040,8 +1195,13 @@ export class ContentReassembler {
     // Guard: reasoningItem state must land on the ma (reasoning) fragment that produced it.
     // If no summary was appended during the reasoning item (summary disabled / skipped), the last
     // fragment will belong to an unrelated preceding item - dropping the handle is safer than contaminating.
+<<<<<<< HEAD
     // Applies to every Responses-dialect namespace; each is opaque/private to its producing vendor.
     if (AixWire_Vendors.isRspVendor(vendor) && 'reasoningItem' in state && lastFragment.part.pt !== 'ma') {
+=======
+    // Applies to both OpenAI and xAI namespaces; each is opaque/private to its producing vendor.
+    if ((vendor === 'openai' || vendor === 'xai') && 'reasoningItem' in state && lastFragment.part.pt !== 'ma') {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       console.warn(`[ContentReassembler] ${vendor} reasoningItem state without preceding ma fragment - dropping continuity handle`, { lastFragmentPt: lastFragment.part.pt });
       return;
     }
@@ -1057,7 +1217,11 @@ export class ContentReassembler {
   }
 
   private _removeAllVoidPlaceholders(): void {
+<<<<<<< HEAD
     this.S.fragments = this.S.fragments.filter(f => !_isTransientPlaceholder(f));
+=======
+    this.S.fragments = this.S.fragments.filter(f => !isVoidPlaceholderFragment(f));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // _textFragmentIndex may now be invalid - null it since this runs at finalization only
     this.S._textFragmentIndex = null;
   }
@@ -1069,13 +1233,18 @@ export class ContentReassembler {
     //   return isVoidPlaceholderFragment(f) && !f.part.opLog?.length;
     // }
     // skip if none
+<<<<<<< HEAD
     if (this._lastRemovableTransientPlaceholderIdx() < 0) return false;
+=======
+    if (this.S.fragments.findLastIndex(isVoidPlaceholderFragment) < 0) return false;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // delay before removal
     await new Promise(resolve => setTimeout(resolve, VP_PERSISTENCE_DELAY));
 
     // for stability, search the fragment Index again - this must not have changed, as any mutation would be queued to
     // this awaited function, but better safe than sorry
+<<<<<<< HEAD
     const idx = this._lastRemovableTransientPlaceholderIdx();
     if (idx < 0) return true; // already removed during the delay
     this._spliceFragment(idx);
@@ -1090,6 +1259,12 @@ export class ContentReassembler {
   private _lastRemovableTransientPlaceholderIdx(): number {
     const idx = this.S.fragments.findLastIndex(_isTransientPlaceholder);
     return idx < this.S.fragments.findLastIndex(_isPauseDivider) ? -1 : idx;
+=======
+    const idx = this.S.fragments.findLastIndex(isVoidPlaceholderFragment);
+    if (idx < 0) return true; // already removed during the delay
+    this._spliceFragment(idx);
+    return true;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 
 
@@ -1113,27 +1288,64 @@ export class ContentReassembler {
   }
 
   /**
+<<<<<<< HEAD
    * Termination -> what the stored message will carry: the stop reason (DMessageGenerator.tokenStopReason), and either an
    * error fragment text or a display-only notice. No outcome is decided here: finalizeReassembly() reads it back from the
    * message with messageTerminalOutcome(), so the LL result, the stored message and every surface share one function.
    */
   private _storedTermination(): { tsr: DMessageGenerator['tokenStopReason']; errorMessage?: string; notice?: string } {
+=======
+   * Pure classification of termination state - no side effects.
+   * Cross-references terminationReason + dialectStopReason to derive:
+   * - outcome: definitive result of this LL call
+   * - tsr: tokenStopReason for the generator (UI detail, undefined = normal completion)
+   * - errorMessage: optional user/AI-facing message explaining what happened (appended by caller)
+   */
+  private _classifyTermination(): { outcome: AixChatGenerateTerminal_LL; tsr: DMessageGenerator['tokenStopReason']; errorMessage?: string; } {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     const { terminationReason: endReason, dialectStopReason: dialectTokenStopReason } = this.S;
 
     // -- Client-set terminations --
 
     if (endReason === 'done-client-aborted')
+<<<<<<< HEAD
       return { tsr: 'client-abort' };
     if (endReason === 'issue-client-rpc')
       return { tsr: 'issue' /* error fragment already appended by setClientExcepted() */ };
+=======
+      return { outcome: 'aborted', tsr: 'client-abort' };
+    if (endReason === 'issue-client-rpc')
+      return { outcome: 'failed', tsr: 'issue' /* error fragment already appended by setClientExcepted() */ };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // -- Dialect-set dispatch terminations (model responded with an explicit stop reason at the end) --
 
     if (dialectTokenStopReason) {
+<<<<<<< HEAD
       // one row per wire reason, shared with the edge: gcStopReasonRow in aix.wiretypes
       const stopRow = AixWire_Particles.gcStopReasonRow(dialectTokenStopReason);
       if (stopRow)
         return { tsr: stopRow.stored, ...(stopRow.message && { errorMessage: stopRow.message }) };
+=======
+      const classification: Record<AixWire_Particles.GCTokenStopReason, ReturnType<typeof this._classifyTermination>> = {
+        // normal completions - the model responded and stopped cleanly
+        'ok': { outcome: 'completed', tsr: undefined },
+        'ok-tool_invocations': { outcome: 'completed', tsr: undefined },
+        // issues from the dialect/dispatch layer
+        'cg-issue': { outcome: 'failed', tsr: 'issue' },
+        // model completed but with a specific stop condition
+        'out-of-tokens': { outcome: 'completed', tsr: 'out-of-tokens' },
+        // filter-triggered terminations - treated as failures so all surfaces (chat, beam, etc.) render the error state uniformly
+        // emitted by: OpenAI content_filter, Gemini SAFETY/BLOCKLIST/PROHIBITED_CONTENT/SPII/IMAGE_*, Bedrock content filter
+        'filter-content': { outcome: 'failed', tsr: 'filter', errorMessage: 'Response blocked by the provider\'s content filter.' },
+        // emitted by: Gemini RECITATION/IMAGE_RECITATION (note: can be FP-prone on benign content like code/quotes)
+        'filter-recitation': { outcome: 'failed', tsr: 'filter', errorMessage: 'Response blocked - potential copyrighted/recited content.' },
+        // emitted by: Anthropic stop_reason=refusal, Gemini LANGUAGE (unsupported)
+        'filter-refusal': { outcome: 'failed', tsr: 'filter', errorMessage: 'Response refused by the provider\'s safety filter.' },
+      } as const;
+      if (dialectTokenStopReason in classification)
+        return classification[dialectTokenStopReason];
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       console.warn(`[ContentReassembler] Unmapped dialectStopReason: ${dialectTokenStopReason}. Falling back to terminationReason.`);
     }
 
@@ -1142,26 +1354,41 @@ export class ContentReassembler {
     if (endReason === undefined) {
       // SEVERE - AIX BUG: either client terminations or an 'end' particle must be received
       console.warn(`⚠️ [ContentReassembler] finished without 'terminationReason' - possible missing 'end' particle.`);
+<<<<<<< HEAD
       return { tsr: 'issue', errorMessage: 'Response may be incomplete - missing completion signal.' };
+=======
+      return { outcome: 'failed', tsr: 'issue', errorMessage: 'Response may be incomplete - missing completion signal.' };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
 
     // -- Dispatch-set terminations: AixWire_Particles.CGEndReason --
 
     switch (endReason) {
       case 'done-dialect':
+<<<<<<< HEAD
         // the dialect said done without a stop reason (parser gap, or a gateway omitting finish_reason): completeness unknown, assumed
         // complete - a dismissible warning notice, not an error fragment (error fragments are content and may reach the model)
         console.warn(`⚠️ [ContentReassembler] termination by dialect without 'dialectStopReason' - possible dialect parser issue.`);
         return { tsr: undefined, notice: 'Response may be incomplete - the finish reason was not provided by the model.' };
+=======
+        // Acceptable - dialect said done but didn't provide a stop reason - likely a parser gap
+        console.warn(`⚠️ [ContentReassembler] termination by dialect without 'dialectStopReason' - possible dialect parser issue.`);
+        return { outcome: 'completed', tsr: undefined, errorMessage: 'Note: response may be incomplete - the finish reason was not provided by the model.' };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       case 'done-dispatch-closed': // (!) VERY COMMON
         // BROKEN - Stream EOF before the dialect sent a termination signal - provider closed the connection early
         console.warn(`⚠️ [ContentReassembler] done-dispatch-closed without dialectStopReason - possible truncation`);
+<<<<<<< HEAD
         return { tsr: 'issue', errorMessage: 'Response may be incomplete - the stream ended before completion.' };
+=======
+        return { outcome: 'failed', tsr: 'issue', errorMessage: 'Response may be truncated - stream ended before completion.' };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
       case 'done-dispatch-aborted':
         // BROKEN - Infrastructure abort (not user-initiated) - dispatch connection severed
         console.warn(`⚠️ [ContentReassembler] done-dispatch-aborted - connection lost, not user-initiated.`);
+<<<<<<< HEAD
         return { tsr: 'issue', errorMessage: 'Response interrupted - the AI provider connection was lost.' };
 
       case 'issue-dialect':
@@ -1173,6 +1400,18 @@ export class ContentReassembler {
         const _exhaustiveCheck: never = endReason;
         console.warn(`⚠️ [ContentReassembler] unmapped termination reason: ${endReason}`);
         return { tsr: undefined, notice: 'Response may be incomplete - the end reason is unknown to this version of the app.' };
+=======
+        return { outcome: 'failed', tsr: 'issue', errorMessage: 'Response interrupted - the AI provider connection was lost.' };
+
+      case 'issue-dialect':
+      case 'issue-dispatch-rpc':
+        return { outcome: 'failed', tsr: 'issue' /* error fragments already added by upstream issue particles */};
+
+      default:
+        const _exhaustiveCheck: never = endReason;
+        console.warn(`⚠️ [ContentReassembler] unmapped termination reason: ${endReason}`);
+        return { outcome: 'failed', tsr: undefined };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     }
   }
 
@@ -1244,8 +1483,13 @@ export class ContentReassembler {
 
     // -> ph: show retry status
     const retryMessage =  delayMs > 0
+<<<<<<< HEAD
       ? `${reason ? `${reason} - ` : ''}${_RETRY_COUNTDOWN}${Math.round(delayMs / 100) / 10}s - ${attempt}/${maxAttempts}`
       : `Connection failed (${attempt} attempts)`;
+=======
+      ? `${reason ? `${reason} - ` : ''}Retrying in ${Math.round(delayMs / 100) / 10}s - ${attempt}/${maxAttempts}`
+      : `Connection failed (${attempt} retries)`;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     this._pushFragment(createPlaceholderVoidFragment(retryMessage, undefined, {
       ctl: 'ec-retry',
       rScope: rScope,
@@ -1257,8 +1501,12 @@ export class ContentReassembler {
 
   private onMetrics({ metrics }: Extract<AixWire_Particles.ChatGenerateOp, { cg: 'set-metrics' }>): void {
     // type check point for AixWire_Particles.CGSelectMetrics -> DMetricsChatGenerate_Lg
+<<<<<<< HEAD
     // copy: we mutate cgMetricsLg (TsR, T, dtWall), while the particle is shared with the AI Inspector and, in CSF, with the server's transmitter
     this.S.cgMetricsLg = { ...metrics };
+=======
+    this.S.cgMetricsLg = metrics;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     metricsPendChatGenerateLg(this.S.cgMetricsLg); // sets TsR='pending'
     // Reflect preliminary token counts on the generator during streaming, so the UI (avatar tooltip,
     // Message Info modal) can show input/output tokens early. Costs are intentionally omitted here -
@@ -1328,6 +1576,7 @@ export class ContentReassembler {
     this._appendErrorFragment((omitPrefix ? '' : 'AIX Content Reassembler: ') + errorText);
   }
 
+<<<<<<< HEAD
   /** A particle this build does not know (a newer server): a warn notice, not an error fragment - the response may well be complete. */
   private _appendUnknownParticleNotice(particleText: string): void {
     console.warn(`⚠️ [ContentReassembler] ${particleText}`);
@@ -1335,6 +1584,8 @@ export class ContentReassembler {
     this._pushFragment(createPlaceholderVoidFragment('Part of the response is unknown to this version of the app.', 'notice', undefined, undefined, ellipsizeMiddle(particleText, ELLIPSIZE_DEV_ISSUE_MESSAGES, ' ... '), undefined, 'warn'));
   }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   private _appendErrorFragment(errorText: string, errorHint?: DMessageErrorPart['hint']): void {
     this._pushFragment(createErrorContentFragment(errorText, errorHint));
     this.S._textFragmentIndex = null;

@@ -18,7 +18,12 @@ import type { DLLMContextTokens } from '~/common/stores/llms/llms.types';
 import { ShortcutKey, useGlobalShortcuts } from '~/common/components/shortcuts/useGlobalShortcuts';
 import { clipboardInterceptCtrlCForCleanup } from '~/common/util/clipboardUtils';
 import { convertFilesToDAttachmentFragments } from '~/common/attachment-drafts/attachment.pipeline';
+<<<<<<< HEAD
 import { getRenderHTMLInitial, useUIContentScaling } from '~/common/stores/store-ui';
+=======
+import { createDMessageFromFragments, createDMessageTextContent, DMessage, DMessageGenerator, DMessageId, DMessageUserFlag, DMetaReferenceItem, MESSAGE_FLAG_AIX_SKIP, messageHasUserFlag } from '~/common/stores/chat/chat.message';
+import { createTextContentFragment, DMessageFragment, DMessageFragmentId } from '~/common/stores/chat/chat.fragments';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { openFileForAttaching } from '~/common/components/ButtonAttachFiles';
 import { optimaOpenPreferences } from '~/common/layout/optima/useOptima';
 import { themeMinWidthChatPane } from '~/common/app.theme';
@@ -138,10 +143,16 @@ export function ChatMessageList(props: {
 
 
   // Resume in-flight tracking - lives at this level (NOT inside BlockOpUpstreamResume) so it
+<<<<<<< HEAD
   // survives an unmount of the message bubble during a long-running stream (e.g. Deep Research):
   // pane switch, cleanup mode, ancestry collapse. Completion itself no longer remounts the message.
   // - `resumeInFlight` (state) drives the loading/Detach UI on BlockOpUpstreamResume via props.
   // - `resumeAbortersRef` (ref) holds the AbortController so Detach can abort even after an unmount.
+=======
+  // survives any remount of the message bubble during a long-running stream (e.g. Deep Research).
+  // - `resumeInFlight` (state) drives the loading/Detach UI on BlockOpUpstreamResume via props.
+  // - `resumeAbortersRef` (ref) holds the AbortController so Detach can abort even after a remount.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Map keyed by messageId so multiple messages could in principle resume concurrently.
   const [resumeInFlight, setResumeInFlight] = React.useState<Record<DMessageId, AixReattachMode>>({});
   const resumeAbortersRef = React.useRef<Map<DMessageId, AbortController>>(new Map());
@@ -414,7 +425,29 @@ export function ChatMessageList(props: {
 
           return (
 
+<<<<<<< HEAD
             <ChatMessageStreamingMemo
+=======
+          // Optimization: only memo complete components, or we'd be memoizing garbage (fragments
+          // change every chunk during streaming, so the equality check would always fail).
+          // CAVEAT: switching between memo and non-memo at the same position causes React to
+          // remount the subtree (different component types). Any state that must survive that
+          // boundary lives on this component (e.g. resumeInFlight, resumeAbortersRef).
+          const ChatMessageMemoOrNot = !message.pendingIncomplete ? ChatMessageMemo : ChatMessage;
+
+          return props.isMessageSelectionMode ? (
+
+            <CleanerMessage
+              key={'sel-' + message.id}
+              message={message}
+              remainingTokens={props.chatLLMContextTokens ? (props.chatLLMContextTokens - historyTokenCount) : undefined}
+              selected={selectedMessages.has(message.id)} onToggleSelected={handleSelectMessage}
+            />
+
+          ) : (
+
+            <ChatMessageMemoOrNot
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
               key={'msg-' + message.id}
               message={message}
               // diffPreviousText={message === diffTargetMessage ? diffPrevText : undefined}

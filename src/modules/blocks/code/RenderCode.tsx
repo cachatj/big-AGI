@@ -3,12 +3,18 @@ import { useShallow } from 'zustand/react/shallow';
 
 import type { SxProps } from '@mui/joy/styles/types';
 import { Box, ButtonGroup, Sheet, Typography } from '@mui/joy';
+<<<<<<< HEAD
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import BarChartIcon from '@mui/icons-material/BarChart';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import ChangeHistoryTwoToneIcon from '@mui/icons-material/ChangeHistoryTwoTone';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+<<<<<<< HEAD
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import FitScreenIcon from '@mui/icons-material/FitScreen';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import HtmlIcon from '@mui/icons-material/Html';
@@ -27,17 +33,25 @@ import { prettyTimestampForFilenames } from '~/common/util/timeUtils';
 import { useFullscreenElement } from '~/common/components/useFullscreenElement';
 import { useUIPreferencesStore } from '~/common/stores/store-ui';
 
+<<<<<<< HEAD
 import type { IRenderHandle } from './code-renderers/IRenderHandle';
 import { OVERLAY_BUTTON_RADIUS, OverlayButton, overlayButtonsActiveSx, overlayButtonsClassName, overlayButtonsTopRightSx, overlayGroupWithShadowSx } from '../OverlayButton';
 import { RenderCodeChartJS } from './code-renderers/RenderCodeChartJS';
+=======
+import { OVERLAY_BUTTON_RADIUS, OverlayButton, overlayButtonsActiveSx, overlayButtonsClassName, overlayButtonsTopRightSx, overlayGroupWithShadowSx } from '../OverlayButton';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { RenderCodeHtmlIFrame } from './code-renderers/RenderCodeHtmlIFrame';
 import { RenderCodeMarkdown } from './code-renderers/RenderCodeMarkdown';
 import { RenderCodeMermaid } from './code-renderers/RenderCodeMermaid';
 import { RenderCodeSyntax } from './code-renderers/RenderCodeSyntax';
 import { heuristicIsBlockPureHTML } from '../danger-html/RenderDangerousHtml';
+<<<<<<< HEAD
 import { heuristicIsCodePlantUML, plantUMLCodeCycleTheme, plantUMLCodeToggleDirection, RenderCodePlantUML } from './code-renderers/RenderCodePlantUML';
 import { heuristicIsSVGCode, RenderCodeSVG } from './code-renderers/RenderCodeSVG';
 import { useERCDiffContext } from '../enhanced-code/ERCDiffContext';
+=======
+import { heuristicIsCodePlantUML, RenderCodePlantUML, usePlantUmlSvg } from './code-renderers/RenderCodePlantUML';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useStickyCodeOverlay } from './useStickyCodeOverlay';
 
 // style for line-numbers
@@ -60,6 +74,11 @@ const CONTEXT_HIGHLIGHT_END = '__AGI_MARK_END__' as const;
 const PARTIAL_HIGHLIGHT_THROTTLE_BYTES = 8 * 1024;
 const PARTIAL_HIGHLIGHT_THROTTLE_MS = 150;
 
+// Perf: while streaming a large code block, throttle Prism re-highlighting (decimator ~15Hz -> capped here to ~7Hz).
+// Set BYTES to 0 to disable the optimization entirely (zero runtime cost when disabled).
+const PARTIAL_HIGHLIGHT_THROTTLE_BYTES = 8 * 1024;
+const PARTIAL_HIGHLIGHT_THROTTLE_MS = 150;
+
 
 // RenderCode
 
@@ -73,8 +92,12 @@ interface RenderCodeBaseProps {
   fitScreen?: boolean,
   initialRenderHTML?: boolean,
   noCopyButton?: boolean,
+<<<<<<< HEAD
   optimizeLightweight?: boolean, // the block being written: throttle highlighting, no tooltips or sticky overlay
   onReattachAsFile?: (file: File) => void;
+=======
+  optimizeLightweight?: boolean, // set when non-memoed and partial
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   onReplaceInCode?: (search: string, replace: string) => boolean;
   renderHideTitle?: boolean,
   sx?: SxProps,
@@ -163,6 +186,7 @@ const overlayFirstRowSx: SxProps = {
 };
 
 
+<<<<<<< HEAD
 // Give the memoized overlay JSX a named Profiler boundary without duplicating its inputs as props.
 function RCOverlay(props: { children: React.ReactNode }) {
   return props.children;
@@ -213,6 +237,8 @@ const RCSyntaxHighlight = React.memo(function RCSyntaxHighlight(props: {
 });
 
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function RenderCodeImpl(props: RenderCodeBaseProps & {
   highlightCode: (inferredCodeLanguage: string | null, code: string, addLineNumbers: boolean) => string,
   inferCodeLanguage: (blockTitle: string, code: string) => string | null,
@@ -222,7 +248,11 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
   // const [isHovering, setIsHovering] = React.useState(false);
   const [fitScreen, setFitScreen] = React.useState(!!props.fitScreen);
   const [htmlReloadKey, setHtmlReloadKey] = React.useState(0);
+<<<<<<< HEAD
   const [showHTML, setShowHTML] = React.useState(props.initialRenderHTML === true);
+=======
+  const [showHTML, setShowHTML] = React.useState(props.initialShowHTML === true);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const [showMarkdown, setShowMarkdown] = React.useState(true);
   const [showMermaid, setShowMermaid] = React.useState(true);
   const [showPlantUML, setShowPlantUML] = React.useState(true);
@@ -274,6 +304,7 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
     e.stopPropagation();
     copyToClipboard(codeRef.current, 'Code');
   }, []);
+<<<<<<< HEAD
 
   const handleHtmlRenderToggle = React.useCallback(() => {
     // persistently save this change, to be used as next initial values
@@ -348,6 +379,8 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
       diffContext.setShowDiff(true);
     }
   }, []);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // heuristics for specialized rendering
@@ -358,6 +391,7 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
   const isHTMLCode = heuristicIsBlockPureHTML(_tCode);
   const renderHTML = isHTMLCode && showHTML;
 
+<<<<<<< HEAD
   // 'render-at-end' enables HTML at completion without updating state for other code blocks.
   const shouldAutoRenderHTML = isHTMLCode && props.initialRenderHTML === true;
   React.useEffect(() => {
@@ -372,16 +406,33 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
 
   const isPlantUMLCode = heuristicIsCodePlantUML(_tCode);
   const renderPlantUML = isPlantUMLCode && showPlantUML;
+=======
+  const isMdCode = !blockIsPartial && (lcBlockTitle === 'md' || lcBlockTitle === 'markdown' || lcBlockTitle.endsWith('.md'));
+  const renderMarkdown = isMdCode && showMarkdown;
+
+  const isMermaidCode = lcBlockTitle === 'mermaid' && !blockIsPartial;
+  const renderMermaid = isMermaidCode && showMermaid;
+
+  const isPlantUMLCode = heuristicIsCodePlantUML(_tCode);
+  let renderPlantUML = isPlantUMLCode && showPlantUML;
+  const { data: plantUmlSvgData, error: plantUmlError } = usePlantUmlSvg(renderPlantUML, code);
+  renderPlantUML = renderPlantUML && (!!plantUmlSvgData || !!plantUmlError);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const isSVGCode = heuristicIsSVGCode(_tCode);
   const renderSVG = isSVGCode && showSVG;
   const canScaleSVG = renderSVG && _tCode.includes('viewBox="');
 
+<<<<<<< HEAD
   const isChartJSCode = lcBlockTitle === BLOCK_CODE_VND_AGI_CHARTJS && !blockIsPartial;
   const renderChartJS = isChartJSCode && showChartJS;
 
   const renderSyntaxHighlight = !renderHTML && !renderMarkdown && !renderMermaid && !renderPlantUML && !renderSVG && !renderChartJS;
   const cannotRenderLineNumbers = !renderSyntaxHighlight || showSoftWrap || renderChartJS;
+=======
+  const renderSyntaxHighlight = !renderHTML && !renderMarkdown && !renderMermaid && !renderPlantUML && !renderSVG;
+  const cannotRenderLineNumbers = !renderSyntaxHighlight || showSoftWrap;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const renderLineNumbers = !cannotRenderLineNumbers && ((showLineNumbers && uiComplexityMode !== 'minimal') || isFullscreen);
 
 
@@ -394,6 +445,31 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
     return inferCodeLanguage(blockTitle, code);
   }, [blockTitle, code, inferCodeLanguage, isHTMLCode]);
 
+<<<<<<< HEAD
+=======
+
+  // Optimization 1: highlight decimation: max 6.6Hz throttle during large partial streams, as skipped intermediates are harmless.
+  const snapRef = React.useRef({ at: 0, code });
+  const throttle = !!PARTIAL_HIGHLIGHT_THROTTLE_BYTES && blockIsPartial && code.length > PARTIAL_HIGHLIGHT_THROTTLE_BYTES;
+  const now = throttle ? performance.now() : 0;
+  if (!throttle || now - snapRef.current.at >= PARTIAL_HIGHLIGHT_THROTTLE_MS) {
+    snapRef.current.at = now;
+    snapRef.current.code = code;
+  }
+  const throttledCodeForHighlight = snapRef.current.code;
+
+  // Optimization 2: highlight cancellation: React-defer the *input* to Prism syntax highlight memo -> the highlight pass runs in a low-priority, interruptible render.
+  // A higher-priority update (input, scroll, another state change) aborts the pending pass -- so rapid streaming updates coalesce
+  // into fewer Prism runs under pressure.
+  const deferredCodeForHighlight = React.useDeferredValue(throttledCodeForHighlight);
+
+  const codeSyntaxHtml = React.useMemo(() => {
+    // fast-off
+    if (!renderSyntaxHighlight || !deferredCodeForHighlight)
+      return null;
+    return highlightCode(inferredCodeLanguage, deferredCodeForHighlight, renderLineNumbers);
+  }, [deferredCodeForHighlight, highlightCode, inferredCodeLanguage, renderLineNumbers, renderSyntaxHighlight]);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Optimization 1: highlight decimation: max 6.6Hz during large partial streams. Flush on stop, even with an unclosed fence.
   const snapRef = React.useRef({ at: 0, code });
@@ -441,6 +517,7 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
     ...props.sx,
 
   }), [isBorderless, isFullscreen, isRenderingDiagram, props.sx, showSoftWrap]);
+<<<<<<< HEAD
 
 
   // Keep the overlay stable across streamed code updates. Copy reads the latest code through codeRef.
@@ -627,6 +704,8 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
     setShowSoftWrap, showCompareButton, showFitButton, showLineNumbers, showMarkdown, showPlantUML, showSoftWrap,
     uiComplexityMode,
   ]);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   return (
@@ -663,6 +742,7 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
           {/* Renders HTML, or inline SVG, inline plantUML rendered, or highlighted code */}
           {renderHTML ? <RenderCodeHtmlIFrame key={htmlReloadKey} htmlCode={code} isFullscreen={isFullscreen} />
             : renderMarkdown ? <RenderCodeMarkdown mdCode={code} />
+<<<<<<< HEAD
               : renderMermaid ? <RenderCodeMermaid ref={renderHandleRef} mermaidCode={code} fitScreen={fitScreen} onReplaceInCode={onReplaceInCode} />
                 : renderSVG ? <RenderCodeSVG ref={renderHandleRef} svgCode={code} fitScreen={fitScreen} />
                   : renderPlantUML ? <RenderCodePlantUML ref={renderHandleRef} plantUMLCode={code} fitContainer={fitScreen} allowDetails={uiComplexityMode === 'extra'} onReplaceInCode={onReplaceInCode} />
@@ -675,12 +755,116 @@ function RenderCodeImpl(props: RenderCodeBaseProps & {
                         performSymbolHighlight={performSymbolHighlight}
                         highlightCode={highlightCode}
                       />}
+=======
+              : renderMermaid ? <RenderCodeMermaid mermaidCode={code} fitScreen={fitScreen} />
+                : renderSVG ? <RenderCodeSVG svgCode={code} fitScreen={fitScreen} />
+                  : (renderPlantUML && (plantUmlSvgData || plantUmlError)) ? <RenderCodePlantUML svgCode={plantUmlSvgData ?? null} error={plantUmlError} fitScreen={fitScreen} />
+                    : <RenderCodeSyntax highlightedSyntaxAsHtml={codeSyntaxHtml} presenterMode={isFullscreen} />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         </span>
 
       </Box>
 
       {/* [overlay] Buttons (Code blocks (SVG, diagrams, HTML, syntax, ...)) */}
+<<<<<<< HEAD
       {(ALWAYS_SHOW_OVERLAY /*|| isHovering*/) && codeOverlay}
+=======
+      {(ALWAYS_SHOW_OVERLAY /*|| isHovering*/) && (
+        <Box
+          ref={overlayRef}
+          className={overlayButtonsClassName}
+          sx={overlayGridSx}
+        >
+
+          {/* [row 1] */}
+          <Box sx={overlayFirstRowSx}>
+
+            {/* Show HTML + Reload */}
+            {isHTMLCode && (
+              <ButtonGroup aria-label='HTML options' sx={overlayGroupWithShadowSx}>
+                <OverlayButton tooltip={noTooltips ? null : renderHTML ? 'Show Code' : 'Show Web Page'} variant={renderHTML ? 'solid' : 'outlined'} color='danger' onClick={() => setShowHTML(!showHTML)}>
+                  <HtmlIcon sx={{ fontSize: 'xl2' }} />
+                </OverlayButton>
+                {renderHTML && (
+                  <OverlayButton tooltip={noTooltips ? null : 'Reload'} variant='outlined' color='danger' onClick={() => setHtmlReloadKey(k => k + 1)}>
+                    <ReplayRoundedIcon />
+                  </OverlayButton>
+                )}
+              </ButtonGroup>
+            )}
+
+            {/* Show Markdown Preview */}
+            {isMdCode && (
+              <OverlayButton tooltip={noTooltips ? null : renderMarkdown ? 'Show Code' : 'Show Preview'} variant={renderMarkdown ? 'solid' : 'outlined'} smShadow onClick={() => setShowMarkdown(!showMarkdown)}>
+                <DescriptionOutlinedIcon />
+              </OverlayButton>
+            )}
+
+            {/* SVG, Mermaid, PlantUML -- including a max-out button */}
+            {(isSVGCode || isMermaidCode || isPlantUMLCode) && (
+              <ButtonGroup aria-label='Diagram' sx={overlayGroupWithShadowSx}>
+                {/* Toggle rendering */}
+                <OverlayButton
+                  tooltip={noTooltips ? null
+                    : (renderSVG || renderMermaid || renderPlantUML) ? 'Show Code'
+                      : isSVGCode ? 'Render SVG'
+                        : isMermaidCode ? 'Mermaid Diagram'
+                          : 'PlantUML Diagram'
+                  }
+                  variant={(renderMermaid || renderPlantUML) ? 'solid' : 'outlined'}
+                  color={isSVGCode ? 'warning' : undefined}
+                  onClick={() => {
+                    if (isSVGCode) setShowSVG(on => !on);
+                    if (isMermaidCode) setShowMermaid(on => !on);
+                    if (isPlantUMLCode) setShowPlantUML(on => !on);
+                  }}>
+                  {isSVGCode ? <ChangeHistoryTwoToneIcon /> : <SquareTwoToneIcon />}
+                </OverlayButton>
+
+                {/* Fit-Content */}
+                {((isMermaidCode && showMermaid) || (isPlantUMLCode && showPlantUML && !plantUmlError) || (isSVGCode && showSVG && canScaleSVG)) && (
+                  <OverlayButton tooltip={noTooltips ? null : fitScreen ? 'Original Size' : 'Fit Content'} variant={fitScreen ? 'solid' : 'outlined'} onClick={() => setFitScreen(on => !on)}>
+                    <FitScreenIcon />
+                  </OverlayButton>
+                )}
+              </ButtonGroup>
+            )}
+
+            {/* Group: Text Options */}
+            <ButtonGroup aria-label='Text and code options' sx={overlayGroupWithShadowSx}>
+
+              {/* Fullscreen */}
+              <OverlayButton tooltip={noTooltips ? null : isFullscreen ? 'Exit Fullscreen' : !renderSyntaxHighlight ? 'Fullscreen' : 'Present'} variant={isFullscreen ? 'solid' : 'outlined'} onClick={isFullscreen ? exitFullscreen : enterFullscreen}>
+                <ZoomOutMapIcon sx={{ fontSize: 'xl' }} />
+              </OverlayButton>
+
+              {/* Soft Wrap toggle */}
+              {renderSyntaxHighlight && (
+                <OverlayButton tooltip={noTooltips ? null : 'Wrap Lines'} disabled={!renderSyntaxHighlight} variant={(showSoftWrap && renderSyntaxHighlight) ? 'solid' : 'outlined'} onClick={() => setShowSoftWrap(!showSoftWrap)}>
+                  <WrapTextIcon />
+                </OverlayButton>
+              )}
+
+              {/* Line Numbers toggle */}
+              {renderSyntaxHighlight && uiComplexityMode !== 'minimal' && (
+                <OverlayButton tooltip={noTooltips ? null : 'Line Numbers'} disabled={cannotRenderLineNumbers} variant={(renderLineNumbers && renderSyntaxHighlight) ? 'solid' : 'outlined'} onClick={() => setShowLineNumbers(!showLineNumbers)}>
+                  <NumbersRoundedIcon />
+                </OverlayButton>
+              )}
+
+              {/* Copy */}
+              {props.noCopyButton !== true && (
+                <OverlayButton tooltip={noTooltips ? null : 'Copy Code'} variant='outlined' onClick={handleCopyToClipboard}>
+                  <ContentCopyIcon />
+                </OverlayButton>
+              )}
+            </ButtonGroup>
+
+          </Box>
+
+        </Box>
+      )}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     </Box>
   );

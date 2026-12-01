@@ -25,6 +25,7 @@ const _wireModularModelItemSchema = z.object({
 });
 
 
+<<<<<<< HEAD
 // GLM effort ladder on Modular: 'high' the reduced tier, 'max' the deep tier (= vendor default).
 // 'none'/'low'/'medium' deliberately excluded - accepted, but measured indistinguishable from 'high' (no hard-off).
 const _PS_GlmEffort: ModelDescriptionSchema['parameterSpecs'] = [
@@ -68,16 +69,35 @@ const _modularKnownModels = llmsDefineManualMappings([
     parameterSpecs: _PS_MiniMaxThinking,
     benchmark: { cbaElo: 1444 }, // lmarena: minimax-m3
     chatPrice: { input: 0.30, output: 1.20, cache: { read: 0.06 } },
+=======
+// [Modular Cloud] Editorial table for the shared endpoints (array order = display order), measured
+// live 2026-08-13 (GLM 5.2 added 2026-08-14). Output caps are unverified where noted: the server
+// silently clamps oversized max_tokens instead of erroring, so an over-large value is never
+// observable as a failure.
+const _modularKnownModels = llmsDefineManualMappings([
+  {
+    idPrefix: 'minimax/minimax-m3',
+    label: 'MiniMax M3',
+    description: '1M-context multimodal MoE with default-on reasoning. Served as NVIDIA NVFP4 (4-bit) quantization on Modular Cloud shared endpoints.',
+    contextWindow: 1048576,
+    maxCompletionTokens: 131072, // unverified
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
+    chatPrice: { input: 0.30, output: 1.20, cache: { cType: 'oai-ac', read: 0.06 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     idPrefix: 'google/gemma-4-31b-it',
     label: 'Gemma 4 31B',
+<<<<<<< HEAD
     pubDate: '20260402',
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     description: 'Google Gemma 4 31B instruction-tuned, text+image input. Served as NVIDIA NVFP4 (4-bit) quantization.',
     contextWindow: 262144,
     maxCompletionTokens: 32768, // unverified
     // no Reasoning (the catalog claims it, but this deployment exposes no reasoning surface) and no Json
     // (json_object emits type-corrupted output here)
+<<<<<<< HEAD
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_PromptCaching],
     benchmark: { cbaElo: 1451 }, // lmarena: gemma-4-31b
     chatPrice: { input: 0.25, output: 0.65, cache: { read: 0.08 } },
@@ -105,6 +125,39 @@ const _modularKnownModels = llmsDefineManualMappings([
     parameterSpecs: _PS_GlmEffort,
     benchmark: { cbaElo: 1487 }, // lmarena: glm-5.3-max
     chatPrice: { input: 1.40, output: 4.40, cache: { read: 0.26 } }, // modular.com/pricing 2026-08-31, same card as GLM 5.2
+=======
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision],
+    chatPrice: { input: 0.25, output: 0.65 },
+  },
+  {
+    idPrefix: 'google/gemma-4-26b-a4b-it',
+    label: 'Gemma 4 26B A4B',
+    description: 'Google Gemma 4 26B MoE (4B active), text+image input. Served as NVIDIA NVFP4 (4-bit) quantization.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768, // unverified
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Json],
+    chatPrice: { input: 0.15, output: 0.60 },
+  },
+  {
+    idPrefix: 'moonshotai/kimi-k2.7-code',
+    label: 'Kimi K2.7 Code',
+    description: 'Moonshot Kimi K2.7 Code, agentic coding model with always-on reasoning. Served as NVIDIA NVFP4 (4-bit) quantization.',
+    contextWindow: 262144,
+    maxCompletionTokens: 131072, // unverified
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Vision, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching],
+    chatPrice: { input: 0.60, output: 3.00, cache: { cType: 'oai-ac', read: 0.12 } },
+  },
+  {
+    idPrefix: 'z-ai/glm-5.2',
+    label: 'GLM 5.2',
+    description: 'Zhipu GLM-5.2 open-weights coding/agentic MoE (754B, ~40B active), 1M context, default-on reasoning, text-only. Served as NVIDIA NVFP4 (4-bit) quantization with speculative decoding.',
+    contextWindow: 1048576,
+    maxCompletionTokens: 131072, // unverified
+    // no Vision (image_url REJECTED 400: text-only deployment) and no Json (json_object is clean
+    // but json_schema strict emits template-token garbage inside valid JSON - probed 2026-08-14)
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_PromptCaching],
+    chatPrice: { input: 1.40, output: 4.40, cache: { cType: 'oai-ac', read: 0.26 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 ]);
 

@@ -282,10 +282,14 @@ export function useAttachmentDrafts(attachmentsStoreApi: AttachmentDraftsStoreAp
       const textHtml = clipboardItem.types.includes('text/html')
         ? await clipboardItem.getType('text/html')
           .then(blob => blob?.text() ?? '')
+<<<<<<< HEAD
           .catch(e => {
             console.warn('Error reading text/html from clipboard:', e);
             return '';
           })
+=======
+          .catch(() => '')
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         : '';
       const heuristicBypassImage = textHtml.startsWith('<table ');
 
@@ -320,10 +324,14 @@ export function useAttachmentDrafts(attachmentsStoreApi: AttachmentDraftsStoreAp
       const textPlain = clipboardItem.types.includes('text/plain')
         ? await clipboardItem.getType('text/plain')
           .then(blob => blob?.text() ?? '')
+<<<<<<< HEAD
           .catch(e => {
             console.warn('Error reading text/plain from clipboard:', e);
             return '';
           })
+=======
+          .catch(() => '')
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         : '';
 
       // input enhancers: consume recognized single-line text as a pending part (see attachAppendDataTransfer)
@@ -360,6 +368,27 @@ export function useAttachmentDrafts(attachmentsStoreApi: AttachmentDraftsStoreAp
       console.warn('Clipboard item has no text/html or text/plain item.', { types: clipboardItem.types });
     }
   }, [_createAttachmentDraft, attachAppendFile, attachAppendUrl, enableLoadURLsOnPaste, enhancersOptions, filterOnlyImages, hintAddImages]);
+
+  /**
+   * Append a cloud file (Google Drive, OneDrive, etc.) to the attachments.
+   * This is the entry point for cloud file picker integrations.
+   */
+  const attachAppendCloudFile = React.useCallback((cloudFile: AttachmentStoreCloudInput) => {
+    if (ATTACHMENTS_DEBUG_INTAKE)
+      console.log('attachAppendCloudFile', cloudFile);
+
+    // only-images: ignore cloud files as they may not be images
+    if (filterOnlyImages && !cloudFile.mimeType.startsWith('image/')) {
+      notifyOnlyImages(cloudFile);
+      return Promise.resolve();
+    }
+
+    return _createAttachmentDraft({
+      media: 'cloud',
+      origin: `picker-${cloudFile.provider}`,
+      ...cloudFile,
+    }, { hintAddImages });
+  }, [_createAttachmentDraft, filterOnlyImages, hintAddImages]);
 
   /**
    * Append a cloud file (Google Drive, OneDrive, etc.) to the attachments.

@@ -23,7 +23,10 @@ Architecture and system documentation is available in the `/kb/` knowledge base,
 - **[AIX.md](modules/AIX.md)** - AIX streaming architecture documentation
 - **[AIX-ingestion.md](modules/AIX-ingestion.md)** - lossless parse/reassembly rule, checklist of open conflicts
 - **[AIX-callers-analysis.md](modules/AIX-callers-analysis.md)** - Analysis of AIX entry points, call chains, common and different rendering, error handling, etc.
+<<<<<<< HEAD
 - **[AIX-outcome.md](modules/AIX-outcome.md)** - how a generation ended: the four outcomes (completed, truncated, failed, aborted), one derivation from the stored message, the wire stop-reason table, colors, Beam status, what is not done
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 - **[AIX-anthropic-code-execution.md](modules/AIX-anthropic-code-execution.md)** - Anthropic code execution: the three triggers + one container, the #1087 single-environment history, empirically-verified behavior (version-pin/400, coexist, container continuity), the shipped standalone Sandbox toggle + container decoupling, and the forward Sandbox/execution-environment direction
 
 #### CSF - Client-Side Fetch
@@ -32,6 +35,7 @@ Architecture and system documentation is available in the `/kb/` knowledge base,
 #### LLM - Language Model Metadata
 - **[LLM-editorial-control.md](modules/LLM-editorial-pubdate.md)** - Where we have editorial control over per-model metadata vs dynamic discovery; `pubDate` field semantics, propagation chain, resolution rules, per-vendor matrix
 - **[LLM-editorial-auto-picks.md](modules/LLM-editorial-auto-picks.md)** - Per-domain Auto model resolution: 3-layer fallback (pin, editorial pick, ELO/cost heuristic), editorial table shape, tolerant matching, compile-time type-safety chain
+<<<<<<< HEAD
 - **[LLM-defs-refresh.md](modules/LLM-defs-refresh.md)** - Per-vendor model-defs versioning + selective client refresh: semantic-hashed manifest buckets (generated committed map, bundled with the client - no server surface), per-service `defsV` stamps, `epoch` force-roll lever; replaces routine "roll AIX" for model updates
 - **[LLM-changelog.md](modules/LLM-changelog.md)** - Per-service model changelog (#1204): entry shape and the frozen change-letter table, what is not compared and why, retention (pins, 30 days, 50 entries), the one refresh session (boot and Update All, stop, stamping), the Updates screen and Preferences alert, the future "recently added" home box
 - **[LLM-pricing-pipeline.md](modules/LLM-pricing-pipeline.md)** - price shape (tiers, cache read/write, per-call tools), usage parsing per vendor, cost calculator, served-tier reconciliation, surfaces
@@ -42,6 +46,11 @@ Architecture and system documentation is available in the `/kb/` knowledge base,
 - **[LLM-gemini-interactions.md](modules/LLM-gemini-interactions.md)** - Gemini Interactions API (Deep Research): endpoints, status taxonomy, two retrieval paths (SSE replay vs JSON GET), known failure modes (10-min cuts, zombies), UI surface
 - **[LLM-metaai-responses.md](modules/LLM-metaai-responses.md)** - Meta AI (Muse, the Meta Model API) over the Responses dialect: catalog and tiers, request contract (strict params, `tool_choice` auto-only, effort ladder, stateless reasoning replay), stream quirks, errors and CORS, what is deliberately not wired
 - **[LLM-openrouter-responses.md](modules/LLM-openrouter-responses.md)** - 🧭 OpenRouter over the Responses dialect: measured parity matrix vs every Chat Completions customization, reasoning item shapes per vendor, cache marker shapes, losses, port list
+=======
+
+#### LLM - Vendor APIs
+- **[LLM-gemini-interactions.md](modules/LLM-gemini-interactions.md)** - Gemini Interactions API (Deep Research): endpoints, status taxonomy, two retrieval paths (SSE replay vs JSON GET), known failure modes (10-min cuts, zombies), UI surface
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 ### Systems Documentation
 

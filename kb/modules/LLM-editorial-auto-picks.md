@@ -60,6 +60,7 @@ export const EditorialDefaults = {
 
 ### Matching logic
 
+<<<<<<< HEAD
 `llmsEditorialPickForDomain` first looks for an exact `llmRef` match among the candidates, then falls back to `_editorialMatch`. Without the exact pass the prefix rule takes OpenRouter's `openai/gpt-6-luna-pro` (listed before the base on same-day releases) for the pick `openai/gpt-6-luna`.
 
 `_editorialMatch(llm, editorialId)` uses tolerant matching to handle dated suffixes and OpenRouter's dotted ids:
@@ -67,6 +68,13 @@ export const EditorialDefaults = {
 1. Exact match on `llm.initialParameters.llmRef`
 2. Prefix match on `llmRef` (handles vendor-appended date suffixes like `-20250514`)
 3. Dot/dash-equivalent match on `llmRef` (OpenRouter lists `anthropic/claude-fable-5.1`; the typed pick is `anthropic/claude-fable-5-1`)
+=======
+`_editorialMatch(llm, editorialId)` uses tolerant matching to handle dated suffixes and service-prefixed DLLM ids:
+
+1. Exact match on `llm.initialParameters.llmRef`
+2. Prefix match on `llmRef` (handles vendor-appended date suffixes like `-20250514`)
+3. Exact match or suffix match on `llm.id` (handles service-prefixed ids like `anthropic-1-claude-opus-4-7`)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 ## Type-safety chain

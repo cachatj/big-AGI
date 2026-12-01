@@ -70,7 +70,11 @@ export function ModularServiceSetup(props: { serviceId: DModelsServiceId }) {
       autoCompleteId='modular-key' label='Modular API Key'
       rightLabel={<>{needsUserKey
         ? !modularKey && isCloud && <Link level='body-sm' href={MODULAR_REG_LINK} target='_blank'>API tokens</Link>
+<<<<<<< HEAD
         : <AlreadySet overridden={!!modularKey} />}
+=======
+        : <AlreadySet />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </>}
       description={isCloud ? 'A 401 can also mean the prepaid credits ran out, or the token expired - not only a wrong key.' : undefined}
       value={modularKey} onChange={value => updateSettings({ modularKey: value })}

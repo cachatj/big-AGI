@@ -17,7 +17,11 @@
 import { fetchResponseOrTRPCThrow } from '~/server/trpc/trpc.router.fetchers';
 
 import type { AixDebugObject } from '~/modules/aix/server/dispatch/chatGenerate/chatGenerate.debug';
+<<<<<<< HEAD
 import type { AixAPI_Access, AixAPI_Model, AixAPIChatGenerate_Request, AixWire_Particles } from '~/modules/aix/server/api/aix.wiretypes';
+=======
+import type { AixWire_Particles } from '~/modules/aix/server/api/aix.wiretypes';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { ChatGenerateDispatch, ChatGenerateParseFunction, createChatGenerateDispatch, createChatGenerateResumeDispatch } from '~/modules/aix/server/dispatch/chatGenerate/chatGenerate.dispatch';
 import { executeChatGenerateWithContinuation } from '~/modules/aix/server/dispatch/chatGenerate/chatGenerate.continuation';
 
@@ -92,6 +96,7 @@ export async function captureRun(opts: CaptureOptions): Promise<{ run: LabRun; k
   const scenario = findScenario(opts.scenarioId);
   const { access, keySource } = accessForFlavor(opts.flavor);
   const { model, chatGenerate, unsupportedCaps } = compileScenario(opts.flavor, scenario, opts.modelIdOverride);
+<<<<<<< HEAD
   const run = await captureRequest({ ...opts, access, model, chatGenerate, promptPreview: scenario.prompt.slice(0, 200) });
   return { run, keySource, unsupportedCaps };
 }
@@ -110,21 +115,33 @@ export async function captureRequest(opts: Omit<CaptureOptions, 'modelIdOverride
 
   const recorder = new TraceRecorder({
     scenarioId: opts.scenarioId,
+=======
+
+  const recorder = new TraceRecorder({
+    scenarioId: scenario.id,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     flavor: opts.flavor,
     dialect: access.dialect,
     modelId: model.id,
     streaming: opts.streaming,
     demuxerFormat: null, // set by instrumentDispatch from the real dispatch
     capturedAt: new Date().toISOString(),
+<<<<<<< HEAD
     promptPreview: opts.promptPreview,
+=======
+    promptPreview: scenario.prompt.slice(0, 200),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     kind: 'capture',
     labVersion: 1,
   });
 
   const dispatchCreator = async (): Promise<ChatGenerateDispatch> => {
     const dispatch = await createChatGenerateDispatch(access, model, chatGenerate, opts.streaming, undefined /* sessionAffinityId */, !!opts.enableResumability);
+<<<<<<< HEAD
     if (opts.mutateBody && 'body' in dispatch.request && dispatch.request.body && typeof dispatch.request.body === 'object')
       dispatch.request.body = opts.mutateBody(dispatch.request.body as Record<string, unknown>);
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     return recorder.instrumentDispatch(
       dispatch,
       (signal) => fetchResponseOrTRPCThrow({ ...dispatch.request, signal, name: `AixLab.${opts.flavor}`, throwWithoutName: true }),
@@ -132,7 +149,12 @@ export async function captureRequest(opts: Omit<CaptureOptions, 'modelIdOverride
     );
   };
 
+<<<<<<< HEAD
   return await _runPipeline(recorder, dispatchCreator, opts.timeoutMs ?? 600_000, !!opts.echoConsole);
+=======
+  const run = await _runPipeline(recorder, dispatchCreator, opts.timeoutMs ?? 600_000, !!opts.echoConsole);
+  return { run, keySource, unsupportedCaps };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 
@@ -145,8 +167,11 @@ function _replayParserFor(meta: LabRunMeta): ChatGenerateParseFunction {
       return meta.streaming ? createAnthropicMessageParser() : createAnthropicMessageParserNS();
     case 'openai-responses':
       return meta.streaming ? createOpenAIResponsesEventParser('openai') : createOpenAIResponseParserNS('openai');
+<<<<<<< HEAD
     case 'metaai-responses':
       return meta.streaming ? createOpenAIResponsesEventParser('metaai') : createOpenAIResponseParserNS('metaai');
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'openai-chat':
       return meta.streaming ? createOpenAIChatCompletionsChunkParser() : createOpenAIChatCompletionsParserNS();
     case 'gemini-generate':
@@ -202,7 +227,11 @@ export async function oracleRun(source: LabRun, timeoutMs?: number, echoConsole?
 
   const handleParticle = source.finalParticles.find(p => 'cg' in p && p.cg === 'set-upstream-handle') as Extract<AixWire_Particles.ChatControlOp, { cg: 'set-upstream-handle' }> | undefined;
   if (!handleParticle)
+<<<<<<< HEAD
     throw new Error('Oracle needs an upstream handle: capture with --oracle on a stored-response flavor (openai-responses, gemini-interactions).');
+=======
+    throw new Error('Oracle needs an upstream handle: capture with --resumable on a stored-response flavor (openai-responses, gemini-interactions).');
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const { access } = accessForFlavor(source.meta.flavor);
   const recorder = new TraceRecorder({

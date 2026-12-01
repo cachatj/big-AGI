@@ -1,7 +1,11 @@
 import * as React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
+<<<<<<< HEAD
 import { Alert, Box, Button } from '@mui/joy';
+=======
+import { Alert, Box, Button, CircularProgress } from '@mui/joy';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import TelegramIcon from '@mui/icons-material/Telegram';
 
@@ -214,6 +218,25 @@ export function BeamView(props: {
         </Box>
       )}
 
+      {/* Rays Action Bar (2+ ready beams) - sibling of the grid (NOT a grid child); an in-grid spanning element with gridColumn:'1/-1' pins all auto-fit tracks open and leaves dead whitespace when raysCount < tracksCount. Fixes #1073. */}
+      {(!isScattering && raysReady >= 2) && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mx: 'var(--Pad)' }}>
+          <Button size='sm' variant='outlined' color='neutral' onClick={() => handleRaysOperation('copy')} endDecorator={<ContentCopyIcon sx={{ fontSize: 'md' }} />} sx={{
+            backgroundColor: 'background.surface',
+            '&:hover': { backgroundColor: 'background.popup' },
+          }}>
+            Copy {raysReady}
+          </Button>
+          <Button size='sm' variant='outlined' color='success' onClick={() => handleRaysOperation('use')} endDecorator={<TelegramIcon sx={{ fontSize: 'xl' }} />} sx={{
+            justifyContent: 'space-between',
+            backgroundColor: 'background.surface',
+            '&:hover': { backgroundColor: 'background.popup' },
+          }}>
+            Use {raysReady === 2 ? 'both' : 'all ' + raysReady} messages
+          </Button>
+        </Box>
+      )}
+
 
       {/* Gapper between Rays and Merge, without compromising the auto margin of the Ray Grid */}
       <Box />
@@ -241,6 +264,26 @@ export function BeamView(props: {
     </Box>
 
 
+<<<<<<< HEAD
+=======
+    {/* Confirm Stop Scattering */}
+    {warnIsScattering && (
+      <ConfirmationModal
+        open
+        onClose={handleStartMergeDenial}
+        onPositive={handleStartMergeConfirmation}
+        // lowStakes
+        noTitleBar
+        confirmationText={'Some replies are still generating. Merge what\'s ready?'}
+        positiveActionText='Merge now'
+        negativeActionText='Waiting for all...'
+        negativeActionStartDecorator={
+          <CircularProgress color='neutral' sx={{ '--CircularProgress-size': '24px', '--CircularProgress-trackThickness': '1px' }} />
+        }
+      />
+    )}
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   </>;
 }
 

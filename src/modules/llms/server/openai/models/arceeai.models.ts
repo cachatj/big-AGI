@@ -17,16 +17,20 @@ export function arceeAIHeuristic(hostname: string) {
 
 // Arcee AI /v1/models response schema
 
+<<<<<<< HEAD
 // [Arcee, 2026-08-31] the API moved to an OpenRouter-style shape: modalities under `architecture`,
 // capability flags in `supported_parameters`, effort ladder under `reasoning`. Replaces the 2026-08-17
 // top-level input_modalities/supported_features/supported_reasoning_efforts/max_output_length/quantization
 // (all gone from the wire). Pricing sub-shape unchanged (per-token strings).
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 const _wireArceeAIModelSchema = z.object({
   id: z.string(),
   hugging_face_id: z.string().nullish(),
   name: z.string().nullish(),
   created: z.number().nullish(),
   description: z.string().nullish(),
+<<<<<<< HEAD
   context_length: z.number().nullish(),
   architecture: z.object({
     input_modalities: z.array(z.string()).nullish(),
@@ -38,6 +42,14 @@ const _wireArceeAIModelSchema = z.object({
     supported_efforts: z.array(z.string()).nullish(),
     default_effort: z.string().nullish(),
   }).nullish(),
+=======
+  input_modalities: z.array(z.string()).nullish(),
+  output_modalities: z.array(z.string()).nullish(),
+  context_length: z.number().nullish(),
+  max_output_length: z.number().nullish(),
+  quantization: z.string().nullish(),
+  supported_features: z.array(z.string()).nullish(),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   pricing: z.object({
     prompt: z.string().nullish(),
     completion: z.string().nullish(),
@@ -59,6 +71,7 @@ const _arceeKnownModels = llmsDefineManualMappings([
 ]);
 
 
+<<<<<<< HEAD
 /**
  * The per-model effort ladder is declared by the API itself, so we never hardcode one:
  * `reasoning.supported_efforts` (2026-08-31 schema) draws from exactly these values.
@@ -67,6 +80,8 @@ const _arceeKnownModels = llmsDefineManualMappings([
 const _arceeEffortValues = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function _prettyModelName(model: WireArceeAIModel): string {
   if (model.name)
     return model.name;
@@ -94,11 +109,18 @@ export function arceeAIModelsToModelDescriptions(wireModelsResponse: unknown): M
 
       const dateSuffix = model.created ? ` (${new Date(model.created * 1000).toISOString().slice(0, 10)})` : '';
       const label = _prettyModelName(model) + dateSuffix;
+<<<<<<< HEAD
       const descParts = [(model.description || 'Arcee AI model').replace(/^"+|"+$/g, '')]; // some descriptions arrive quote-wrapped
+=======
+      const descParts = [model.description || 'Arcee AI model'];
+      if (model.quantization)
+        descParts.push(`(${model.quantization})`);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       if (model.hugging_face_id)
         descParts.push(`- ${model.hugging_face_id}`);
       const description = descParts.join(' ') + '.';
       const contextWindow = model.context_length || null;
+<<<<<<< HEAD
       // maxCompletionTokens: no longer published (2026-08-31 schema)
 
       // detect interfaces from supported_parameters + architecture
@@ -116,6 +138,20 @@ export function arceeAIModelsToModelDescriptions(wireModelsResponse: unknown): M
       // effort ladder: only what this model declares, in canonical order
       const efforts = _arceeEffortValues.filter(e => model.reasoning?.supported_efforts?.includes(e));
 
+=======
+      const maxCompletionTokens = model.max_output_length || undefined;
+
+      // detect interfaces from supported_features
+      const features = new Set(model.supported_features || []);
+      const interfaces: DModelInterfaceV1[] = [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn];
+      if (model.input_modalities?.includes('image'))
+        interfaces.push(LLM_IF_OAI_Vision);
+      if (features.has('json_mode'))
+        interfaces.push(LLM_IF_OAI_Json);
+      if (features.has('reasoning'))
+        interfaces.push(LLM_IF_OAI_Reasoning);
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       // pricing: Arcee returns per-token as strings, convert to per-million-tokens
       const inputPrice = _arceePerTokenToPerMToken(model.pricing?.prompt ?? undefined);
       const outputPrice = _arceePerTokenToPerMToken(model.pricing?.completion ?? undefined);
@@ -123,7 +159,11 @@ export function arceeAIModelsToModelDescriptions(wireModelsResponse: unknown): M
       const chatPrice = (inputPrice !== undefined || outputPrice !== undefined) ? {
         input: inputPrice,
         output: outputPrice,
+<<<<<<< HEAD
         ...(cacheReadPrice ? { cache: { read: cacheReadPrice } } : {}),
+=======
+        ...(cacheReadPrice ? { cache: { cType: 'oai-ac' as const, read: cacheReadPrice } } : {}),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       } : undefined;
 
       return fromManualMapping(_arceeKnownModels, model.id, model.created ?? undefined, undefined, {
@@ -131,8 +171,13 @@ export function arceeAIModelsToModelDescriptions(wireModelsResponse: unknown): M
         label,
         description,
         contextWindow,
+<<<<<<< HEAD
         interfaces,
         ...(efforts.length ? { parameterSpecs: [{ paramId: 'llmVndOaiEffort' as const, enumValues: efforts }] } : {}),
+=======
+        maxCompletionTokens,
+        interfaces,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         chatPrice,
         hidden: false,
       });

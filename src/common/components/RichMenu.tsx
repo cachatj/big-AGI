@@ -182,7 +182,11 @@ export function RichMenu(props: {
 
   if (props.compact)
     return (
+<<<<<<< HEAD
       <Menu variant={props.darkenBackdrop ? 'plain' : undefined /* under the scrim: no hairline, same as CloseablePopup */} placement={props.placement} sx={{ ...richMenuCompactSx, ...(props.stagger && _richMenuStaggerSx), zIndex, ...props.sx }}>
+=======
+      <Menu placement={props.placement} sx={{ ...richMenuCompactSx, ...(props.stagger && _richMenuStaggerSx), zIndex, ...props.sx }}>
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         {backdrop}
         {props.children}
       </Menu>

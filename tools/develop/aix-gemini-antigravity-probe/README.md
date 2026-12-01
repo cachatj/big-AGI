@@ -1,6 +1,10 @@
 # aix-gemini-antigravity-probe
 
+<<<<<<< HEAD
 Captures live SSE from Google's Antigravity Agent (`antigravity-preview-09-2026`) and replays it
+=======
+Captures live SSE from Google's Antigravity Agent (`antigravity-preview-05-2026`) and replays it
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 through our parser (`createGeminiInteractionsParserSSE`) so we can see exactly what the parser does
 with each delta variant - no guessing from docs.
 

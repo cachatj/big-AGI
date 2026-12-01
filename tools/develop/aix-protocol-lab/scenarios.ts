@@ -14,9 +14,12 @@
  * | webFetch  | vndAntWebFetch               | (none)                    | (none)      | vndGeminiUrlContext        | (agent-implicit)    |
  * | codeExec  | PTC-unlock tool [1]          | vndOaiCodeInterpreter     | (none)      | vndGeminiCodeExecution     | (agent-implicit)    |
  *
+<<<<<<< HEAD
  * metaai-responses (Muse Spark on api.meta.ai, dialect-routed to Responses): reasoning -> reasoningEffort,
  * webSearch -> vndOaiWebSearchContext; no hosted fetch or code execution on Meta (recorded as unsupported).
  *
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * [1] Anthropic has no direct code-execution switch: aixAnthropicHostedFeatures() enables the
  *     code_execution tool for Skills or Programmatic Tool Calling. The lab unlocks it the PTC way,
  *     with a trivial function tool carrying allowed_callers: ['direct', 'code_execution'] - which
@@ -33,10 +36,16 @@ import type { LabFlavor } from './trace';
 export const LAB_DEFAULT_MODELS: Record<LabFlavor, string> = {
   'anthropic-messages': 'claude-sonnet-4-6',
   'openai-responses': 'gpt-5.2',
+<<<<<<< HEAD
   'metaai-responses': 'muse-spark-1.3',
   'openai-chat': 'gpt-4.1-mini',
   'gemini-generate': 'models/gemini-3-flash-preview',
   'gemini-interactions': 'models/antigravity-preview-09-2026',
+=======
+  'openai-chat': 'gpt-4.1-mini',
+  'gemini-generate': 'models/gemini-3-flash-preview',
+  'gemini-interactions': 'models/antigravity-preview-05-2026',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 };
 
 
@@ -60,6 +69,7 @@ export interface LabScenario {
   description: string;
   system?: string;
   prompt: string;
+<<<<<<< HEAD
   /** prior turns appended after the prompt as model/user pairs - multi-turn shapes (prefix-cache extension at item boundaries) */
   followups?: { model: string; user: string }[];
   caps: LabCaps;
@@ -67,6 +77,9 @@ export interface LabScenario {
   maxTokens?: number;
   /** hosted web tool call cap (Anthropic); default 4, a pause_turn needs more than 10 */
   maxToolUses?: number;
+=======
+  caps: LabCaps;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 export const LAB_SCENARIOS: LabScenario[] = [
@@ -101,12 +114,15 @@ export const LAB_SCENARIOS: LabScenario[] = [
     caps: {},
   },
   {
+<<<<<<< HEAD
     id: 'fc-reason',
     description: 'Client function calling with reasoning on: signed thinking before the calls, the tool-loop shape every agent turn has.',
     prompt: 'Get the info for the capybaras named "enrico" (brown) and "coolio" (golden) - think first about which calls you need, then call the tool once per capybara, in parallel if possible.',
     caps: { reasoning: true, fnCall: true },
   },
   {
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     id: 'burst',
     description: 'Token-short, max parallelism: parallel client FC + server code exec + search + fetch in ONE turn; PTC (code calling client functions) on Anthropic.',
     system: 'Be extremely terse. No explanations, no summaries, no preamble. Use tools in parallel whenever possible.',
@@ -146,6 +162,7 @@ export const LAB_SCENARIOS: LabScenario[] = [
       'Then search the web for "Enrico Ros" and "Token Fabrics", in parallel if possible. ' +
       'Then execute code to sum 333+334 in Python. ' +
       'Then fetch simultaneously https://www.enricoros.com and https://big-agi.com. ' +
+<<<<<<< HEAD
       'Finally write "hi", the sum, and the number you originally thought of.',
     caps: { reasoning: true, webSearch: true, webFetch: true, codeExec: true },
   },
@@ -175,6 +192,11 @@ export const LAB_SCENARIOS: LabScenario[] = [
     caps: { reasoning: true },
     maxTokens: 600,
   },
+=======
+      'Finally write "hi", the sum, and the number you originally thought of - if it is still in your reasoning traces.',
+    caps: { reasoning: true, webSearch: true, webFetch: true, codeExec: true },
+  },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ];
 
 export function findScenario(id: string): LabScenario {
@@ -257,11 +279,19 @@ export function compileScenario(flavor: LabFlavor, scenario: LabScenario, modelI
       if (caps.reasoning) model.vndAntThinkingBudget = 4096;
       if (caps.webSearch) {
         model.vndAntWebSearch = 'auto';
+<<<<<<< HEAD
         model.vndAntWebSearchMaxUses = scenario.maxToolUses ?? 4;
       }
       if (caps.webFetch) {
         model.vndAntWebFetch = 'auto';
         model.vndAntWebFetchMaxUses = scenario.maxToolUses ?? 4;
+=======
+        model.vndAntWebSearchMaxUses = 4;
+      }
+      if (caps.webFetch) {
+        model.vndAntWebFetch = 'auto';
+        model.vndAntWebFetchMaxUses = 4;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       }
       if (caps.webDynamic) {
         // dynamic filtering: web tools upgrade to *_20260209 and run code INTERNALLY (encrypted results).
@@ -289,6 +319,7 @@ export function compileScenario(flavor: LabFlavor, scenario: LabScenario, modelI
       if (caps.webFetch) unsupportedCaps.push('webFetch'); // no hosted fetch tool on the Responses API
       break;
 
+<<<<<<< HEAD
     case 'metaai-responses':
       // Muse Spark: reasoning ladder minimal..xhigh ('none' 400s), hosted web_search; no code interpreter or fetch tools
       if (caps.reasoning) model.reasoningEffort = 'medium';
@@ -297,6 +328,8 @@ export function compileScenario(flavor: LabFlavor, scenario: LabScenario, modelI
       if (caps.webFetch) unsupportedCaps.push('webFetch');
       break;
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     case 'openai-chat':
       // the degenerate grammar: no hosted tools on Chat Completions
       for (const cap of ['reasoning', 'webSearch', 'webFetch', 'codeExec'] as const)
@@ -316,9 +349,12 @@ export function compileScenario(flavor: LabFlavor, scenario: LabScenario, modelI
       break;
   }
 
+<<<<<<< HEAD
   if (scenario.maxTokens)
     model.maxTokens = scenario.maxTokens;
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   if (caps.webDynamic && flavor !== 'anthropic-messages')
     unsupportedCaps.push('webDynamic');
 
@@ -334,10 +370,13 @@ export function compileScenario(flavor: LabFlavor, scenario: LabScenario, modelI
     systemMessage: scenario.system ? { parts: [{ pt: 'text', text: scenario.system }] } : null,
     chatSequence: [
       { role: 'user', parts: [{ pt: 'text', text: scenario.prompt }] },
+<<<<<<< HEAD
       ...(scenario.followups ?? []).flatMap(f => [
         { role: 'model' as const, parts: [{ pt: 'text' as const, text: f.model }] },
         { role: 'user' as const, parts: [{ pt: 'text' as const, text: f.user }] },
       ]),
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     ],
     ...(tools.length ? { tools } : {}),
   };

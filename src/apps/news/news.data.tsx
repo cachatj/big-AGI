@@ -73,6 +73,7 @@ export const DevNewsItem: NewsItem = {
 // news and feature surfaces
 export const NewsItems: NewsItem[] = [
   {
+<<<<<<< HEAD
     versionCode: '2.1.3',
     versionName: 'Doxy Foxy',
     versionDate: new Date('2026-10-27T12:00:00Z'),
@@ -110,6 +111,8 @@ export const NewsItems: NewsItem[] = [
     ],
   },
   {
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     versionCode: '2.0.5',
     versionName: 'Roberto',
     versionDate: new Date('2026-05-13T12:00:00Z'),

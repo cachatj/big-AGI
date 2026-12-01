@@ -66,7 +66,11 @@ export function parseBlocksFromText(text: string): RenderBlockInputs {
         // note: we don't trim blockCode to preserve leading spaces, however if the last line is only made of spaces or tabs, we trim that
         const blockCode: string = match[3].replace(/[\t ]+$/, '');
         const blockEnd: string = match[4];
+<<<<<<< HEAD
         blocks.push({ bkt: 'code-bk', sourceStart: match.index, sourceEnd: match.index + match[0].length, title: blockTitle, code: blockCode, lines: countLines(blockCode), isPartial: !blockEnd.startsWith('```') });
+=======
+        blocks.push({ bkt: 'code-bk', title: blockTitle, code: blockCode, lines: countLines(blockCode), isPartial: !blockEnd.startsWith('```') });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         break;
 
       case 'htmlCodeBlock':

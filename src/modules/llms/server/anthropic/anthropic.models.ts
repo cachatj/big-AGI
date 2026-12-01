@@ -53,6 +53,7 @@ const IF_47_R = [...IF_4_R, LLM_IF_HOTFIX_NoTemperature];
 //                              Sonnet 5 (2026-06-29): adaptive-only too, BUT `thinking: {type: 'disabled'}` is allowed (200),
 //                              so it keeps the base + thinking-variant split (like Opus 4.7/4.8); only budget_tokens returns 400.
 //                              Opus 5 (2026-07-24): adaptive-only, thinking ON by default; 'disabled' allowed ONLY at
+<<<<<<< HEAD
 //                              effort 'high' or below (xhigh/max + disabled -> 400); budget_tokens -> 400. Single entry
 //                              with the param VISIBLE as a Thinking switch (-1 adaptive / null off); the adapter clamps
 //                              effort to 'high' when off.
@@ -62,6 +63,10 @@ const IF_47_R = [...IF_4_R, LLM_IF_HOTFIX_NoTemperature];
 //                              below), but off is sent as `thinking: {type: 'between_tools'}` - 'disabled' returns 400.
 //                              Haiku 5.5 (2026-10-07): as Opus 5 (single entry, VISIBLE Thinking switch, 'disabled' at effort 'high'
 //                              or below, 'between_tools' returns 400); default effort 'medium'.
+=======
+//                              effort 'high' or below (xhigh/max + disabled -> 400); budget_tokens -> 400. Shipped as a
+//                              SINGLE always-thinking entry (like Fable 5) - see the model entry for the probe rationale.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // - llmVndAntWebFetch/Search   seem an API feature available on all models
 
 const ANT_TOOLS: Exclude<ModelDescriptionSchema['parameterSpecs'], undefined> = [
@@ -89,7 +94,11 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
 
   // NOTE: what's not redefined below is inherited from the underlying model definition
 
+<<<<<<< HEAD
   // NOTE: no 'claude-opus-5' / 'claude-sonnet-5-5' variants here - single entries whose Thinking switch is user-facing (see the entries)
+=======
+  // NOTE: no 'claude-opus-5' variant here - Opus 5 ships as a SINGLE always-thinking entry (like Fable 5), see below
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Claude Sonnet 5 thinking variant (Claude 5 gen, adaptive-only; base allows disabling thinking)
   'claude-sonnet-5': {
@@ -117,7 +126,11 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
       { paramId: 'llmVndAntInfSpeed', enumValues: ['fast_2x'] }, // 2x tier on 4.8 (vs 4.7/4.6's 6x)
       ...ANT_TOOLS_DYNAMIC,
     ],
+<<<<<<< HEAD
     benchmark: { cbaElo: 1481 }, // claude-opus-4-8-high
+=======
+    benchmark: { cbaElo: 1483 }, // claude-opus-4-8-thinking
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4.7 models with thinking variants (adaptive-only, manual budgets removed)
@@ -133,7 +146,11 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
       // an error (unlike Opus 4.6's silent no-op removal). Toggle dropped; migrate fast-mode users to Opus 5/4.8.
       ...ANT_TOOLS_DYNAMIC,
     ],
+<<<<<<< HEAD
     benchmark: { cbaElo: 1502 }, // claude-opus-4-7-high
+=======
+    benchmark: { cbaElo: 1502 }, // claude-opus-4-7-thinking
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4.6 models with thinking variants
@@ -150,7 +167,11 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
       // Toggle dropped here so the UI doesn't advertise a dead control. If Anthropic restores it, re-add 'fast_6x'.
       ...ANT_TOOLS_DYNAMIC,
     ],
+<<<<<<< HEAD
     benchmark: { cbaElo: 1505 }, // claude-opus-4-6-high
+=======
+    benchmark: { cbaElo: 1504 }, // claude-opus-4-6-thinking
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   'claude-sonnet-4-6': {
@@ -200,12 +221,20 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
     label: 'Claude Haiku 4.5 (Thinking)',
     description: 'Claude Haiku 4.5 with extended thinking mode - first Haiku model with reasoning capabilities',
     maxCompletionTokens: 64000,
+<<<<<<< HEAD
     interfaces: [...IF_4_R, LLM_IF_ANT_ToolsSearch],
+=======
+    interfaces: IF_4_R,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     parameterSpecs: [
       { paramId: 'llmVndAntThinkingBudget' },
       ...ANT_TOOLS,
     ],
+<<<<<<< HEAD
     benchmark: { cbaElo: 1413 + 1 }, // 1 (thinking) + claude-haiku-4-5-20251001
+=======
+    benchmark: { cbaElo: 1412 + 1 }, // 1 (thinking) + claude-haiku-4-5-20251001
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4.1 models with thinking variants (retired August 5, 2026)
@@ -221,6 +250,24 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
       ...ANT_TOOLS,
     ],
     benchmark: { cbaElo: 1449 }, // claude-opus-4-1-20250805-thinking-16k
+<<<<<<< HEAD
+=======
+  },
+
+  // Claude 4 models with thinking variants (retired June 15, 2026)
+  'claude-opus-4-20250514': {
+    idVariant: 'thinking',
+    // hidden: true, // retired
+    label: 'Claude Opus 4 (Thinking)',
+    description: 'Claude Opus 4 with extended thinking mode enabled for complex reasoning. Retired June 15, 2026.',
+    maxCompletionTokens: 32000,
+    interfaces: IF_4_R,
+    parameterSpecs: [
+      { paramId: 'llmVndAntThinkingBudget' },
+      ...ANT_TOOLS,
+    ],
+    benchmark: { cbaElo: 1425 }, // claude-opus-4-20250514-thinking-16k
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4 models with thinking variants (retired June 15, 2026)
@@ -237,6 +284,23 @@ const _hardcodedAnthropicThinkingVariants: ModelVariantMap & { [id: string]: { i
       ...ANT_TOOLS,
     ],
     benchmark: { cbaElo: 1399 }, // claude-sonnet-4-20250514-thinking-32k
+<<<<<<< HEAD
+=======
+  },
+
+  // Changes to the thinking variant (same model ID) for the Claude Sonnet 3.7 model
+  'claude-3-7-sonnet-20250219': {
+    idVariant: 'thinking',
+    label: 'Claude Sonnet 3.7 (Thinking)',
+    description: 'Claude 3.7 with extended thinking mode enabled for complex reasoning',
+    maxCompletionTokens: 64000,
+    interfaces: IF_4_R,
+    parameterSpecs: [
+      { paramId: 'llmVndAntThinkingBudget' },
+      ...ANT_TOOLS,
+    ],
+    benchmark: { cbaElo: 1387 }, // claude-3-7-sonnet-20250219-thinking-32k
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
 } as const;
@@ -257,6 +321,7 @@ type _AnthropicModelDef = ModelDescriptionSchema & {
 
 export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
 
+<<<<<<< HEAD
   // Claude Haiku 5.5 - single entry with a user-facing Thinking switch, as Opus 5: thinking is ON by default; off is
   // `thinking: {type: 'disabled'}`, legal at effort 'high' or below only (xhigh/max -> 400; the AIX adapter clamps).
   {
@@ -377,12 +442,18 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     benchmark: { cbaElo: 1506 + 5 }, // (no arena data yet) assuming: claude-fable-5-1 + 1
   },
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // Claude 5 models (Fable/Mythos) - NOTE: no thinking variants, adaptive thinking is always on
   {
     id: 'claude-fable-5', // Active - 2026-06-09
     label: 'Claude Fable 5',
     pubDate: '20260609',
+<<<<<<< HEAD
     description: 'Previous Fable-tier model for the most demanding reasoning and long-horizon agentic work',
+=======
+    description: 'Most capable widely released model for the most demanding reasoning and long-horizon agentic work',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     contextWindow: 1_000_000, // 1M GA at standard pricing (no opt-in required)
     maxCompletionTokens: 128000,
     interfaces: [...IF_47_R, LLM_IF_ANT_ToolsSearch], // reasoning on the base model: thinking is always on
@@ -396,8 +467,13 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     // to 'auto' + system hint). New vs 4.8: always-on adaptive thinking (no thinking config needed),
     // safety classifiers (stop_reason 'refusal' + stop_details.category incl. 'reasoning_extraction', opt-in `fallbacks` beta),
     // 512-token min cacheable prompt, requires 30-day data retention (no ZDR). No fast mode at launch.
+<<<<<<< HEAD
     chatPrice: { input: 10, output: 50, cache: { read: 1.00, write: 12.50, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1506 }, // claude-fable-5
+=======
+    chatPrice: { input: 10, output: 50, cache: { cType: 'ant-bp', read: 1.00, write: 12.50, duration: 300 } },
+    benchmark: { cbaElo: 1508 }, // claude-fable-5
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     id: 'claude-mythos-5', // Limited availability (Project Glasswing) - 2026-06-09
@@ -413,6 +489,7 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
       ...ANT_TOOLS_DYNAMIC,
     ],
     // Mythos 5: same specs/pricing/constraints as Fable 5; invitation-only, /v1/models lists it only for approved orgs
+<<<<<<< HEAD
     chatPrice: { input: 10, output: 50, cache: { read: 1.00, write: 12.50, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1506 + 1 }, // (no arena data yet) assuming: claude-fable-5 + 1
   },
@@ -423,17 +500,38 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
   // rejected, and docs warn of tool calls leaking as text on tool-heavy loads. Probed 2026-09-23: adaptive at low..high
   // thinks on most non-trivial short prompts but only ~10-35 tokens; off buys ~1.3s of time-to-first-token, not cost.
   // Users wanting an always-instant model duplicate the model and flip the switch (asked in PR #1223).
+=======
+    chatPrice: { input: 10, output: 50, cache: { cType: 'ant-bp', read: 1.00, write: 12.50, duration: 300 } },
+    benchmark: { cbaElo: 1508 + 1 }, // (no arena data yet) assuming: claude-fable-5 + 1
+  },
+
+  // Claude Opus 5 - SINGLE always-thinking entry (like Fable 5), NOT a base + '(Adaptive)' split.
+  // Rationale (2026-07-24 live param-space probe): thinking is ON by default and adaptive spends 0 thinking
+  // tokens on trivial turns (probed: effort max on a trivial prompt -> thinking_toks=0), so a non-thinking
+  // entry buys nothing; `thinking:{type:'disabled'}` does exist BUT is capped at effort 'high' or below
+  // (xhigh/max + disabled -> 400) and docs warn it can emit tool calls as plain text - a degraded niche we
+  // deliberately don't surface. Effort is the one control Anthropic intends; revisit if users ask for disabled.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   {
     id: 'claude-opus-5', // Active - 2026-07-24
     label: 'Claude Opus 5',
     pubDate: '20260724',
+<<<<<<< HEAD
     description: 'Previous Opus model, a step-change improvement over Opus 4.8 for complex agentic coding and enterprise work',
+=======
+    description: 'Step-change improvement over Opus 4.8 for complex agentic coding and enterprise work',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     contextWindow: 1_000_000, // 1M is both default and max, no smaller variant (API-confirmed max_input_tokens)
     maxCompletionTokens: 128000,
     interfaces: [...IF_47_R, LLM_IF_ANT_ToolsSearch], // reasoning on the base model: thinking on by default
     parameterSpecs: [
+<<<<<<< HEAD
       { paramId: 'llmVndAntThinkingBudget', initialValue: -1 /* VISIBLE Thinking switch: -1 adaptive (the API default), null off; budget_tokens returns 400 */ },
       { paramId: 'llmVndAntEffort', enumValues: ['low', 'medium', 'high', 'xhigh', 'max'] }, // full ladder (API-confirmed); default 'high'; docs: set large max_tokens at xhigh/max; xhigh/max need thinking on (editor hides them, adapter clamps)
+=======
+      { paramId: 'llmVndAntThinkingBudget', hidden: true, initialValue: -1 /* FORCE adaptive - explicit `adaptive` equals the default; budget_tokens returns 400 */ },
+      { paramId: 'llmVndAntEffort', enumValues: ['low', 'medium', 'high', 'xhigh', 'max'] }, // full ladder (API-confirmed); default 'high'; docs: set large max_tokens at xhigh/max
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       { paramId: 'llmVndAntInfSpeed', enumValues: ['fast_2x'] }, // fast mode: research preview, API only, waitlist-gated; $10/$50 2x tier (same as 4.8)
       ...ANT_TOOLS_DYNAMIC,
     ],
@@ -444,7 +542,11 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     // downgrade needed. New vs 4.8: thinking on by default (effort is the depth control); mid-conversation
     // tool changes (beta `mid-conversation-tool-changes-2026-07-01`); `fallbacks` 'default' mode (beta
     // `server-side-fallback-2026-07-01`).
+<<<<<<< HEAD
     chatPrice: { input: 5, output: 25, cache: { read: 0.50, write: 6.25, duration: 300 }, tools: ANT_PRICE_TOOLS },
+=======
+    chatPrice: { input: 5, output: 25, cache: { cType: 'ant-bp', read: 0.50, write: 6.25, duration: 300 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1493 }, // claude-opus-5-high (also: claude-opus-5-max=1489)
   },
 
@@ -453,7 +555,11 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     id: 'claude-sonnet-5', // Active - 2026-06-30
     label: 'Claude Sonnet 5',
     pubDate: '20260630',
+<<<<<<< HEAD
     description: 'Previous Sonnet model, with large gains in coding and agentic tasks over Sonnet 4.6',
+=======
+    description: 'Best combination of speed and intelligence, with the largest gains in coding and agentic tasks',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     contextWindow: 1_000_000, // 1M GA at flat pricing (no opt-in required); 1M is both default and max, no smaller variant
     maxCompletionTokens: 128000,
     interfaces: [...IF_47, LLM_IF_ANT_ToolsSearch],
@@ -468,9 +574,15 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     // base entry above disables it explicitly. Manual budget_tokens rejected (400); `thinking:{type:'disabled'}` allowed (200).
     // temperature/top_p/top_k rejected (400 'deprecated') EVEN with thinking disabled, no prefill, no fast mode (speed: 400).
     // New tokenizer: ~30% more tokens vs Sonnet 4.6 (per-token price unchanged). First Sonnet with cyber safeguards (refusals:
+<<<<<<< HEAD
     // stop_reason 'refusal', HTTP 200). Pricing: $2/$10 (cache w$2.50/r$0.20) - the launch "introductory" price became the
     // STANDARD price on 2026-08-10; the scheduled 2026-09-01 increase to $3/$15 will not occur (pricing page + release notes).
     chatPrice: { input: 2, output: 10, cache: { read: 0.20, write: 2.50, duration: 300 }, tools: ANT_PRICE_TOOLS },
+=======
+    // stop_reason 'refusal', HTTP 200). Pricing: INTRODUCTORY $2/$10 (cache w$2.50/r$0.20) through 2026-08-31.
+    // TODO 2026-09-01: intro pricing ends - flip chatPrice to standard $3/$15 (cache read 0.30, write 3.75).
+    chatPrice: { input: 2, output: 10, cache: { cType: 'ant-bp', read: 0.20, write: 2.50, duration: 300 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1462 }, // claude-sonnet-5-high
   },
 
@@ -491,8 +603,13 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     // Opus 4.8: flat $5/$25 pricing across entire 1M context window (same as Opus 4.7). Inherits Opus 4.7 API constraints:
     // adaptive-only thinking (budget_tokens rejected), temperature/top_p/top_k rejected, new tokenizer (~1x to 1.35x tokens), no prefill.
     // New vs 4.7: mid-conversation system messages, refusal stop_details, 1,024-token min cacheable prompt.
+<<<<<<< HEAD
     chatPrice: { input: 5, output: 25, cache: { read: 0.50, write: 6.25, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1474 }, // claude-opus-4-8
+=======
+    chatPrice: { input: 5, output: 25, cache: { cType: 'ant-bp', read: 0.50, write: 6.25, duration: 300 } },
+    benchmark: { cbaElo: 1473 }, // claude-opus-4-8
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4.7 models
@@ -513,8 +630,13 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     // Opus 4.7: flat $5/$25 pricing across entire 1M context window (no long-context premium)
     // Breaking changes vs 4.6: extended thinking budgets removed (adaptive-only), temperature/top_p/top_k rejected,
     // thinking content omitted by default, new tokenizer (~1x to 1.35x tokens for same text), no prefill.
+<<<<<<< HEAD
     chatPrice: { input: 5, output: 25, cache: { read: 0.50, write: 6.25, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1494 }, // claude-opus-4-7
+=======
+    chatPrice: { input: 5, output: 25, cache: { cType: 'ant-bp', read: 0.50, write: 6.25, duration: 300 } },
+    benchmark: { cbaElo: 1493 }, // claude-opus-4-7
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4.6 models
@@ -534,8 +656,13 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
       ...ANT_TOOLS_DYNAMIC,
     ],
     // Opus 4.6: flat $5/$25 pricing (1M context GA at standard pricing since 2026-03-13, no opt-in required)
+<<<<<<< HEAD
     chatPrice: { input: 5, output: 25, cache: { read: 0.50, write: 6.25, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1497 }, // claude-opus-4-6
+=======
+    chatPrice: { input: 5, output: 25, cache: { cType: 'ant-bp', read: 0.50, write: 6.25, duration: 300 } },
+    benchmark: { cbaElo: 1498 }, // claude-opus-4-6
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     id: 'claude-sonnet-4-6', // Active
@@ -550,7 +677,11 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
       ...ANT_TOOLS_DYNAMIC,
     ],
     // Sonnet 4.6: flat $3/$15 pricing (1M context GA at standard pricing since 2026-03-13, no opt-in required)
+<<<<<<< HEAD
     chatPrice: { input: 3, output: 15, cache: { read: 0.30, write: 3.75, duration: 300 }, tools: ANT_PRICE_TOOLS },
+=======
+    chatPrice: { input: 3, output: 15, cache: { cType: 'ant-bp', read: 0.30, write: 3.75, duration: 300 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1472 }, // claude-sonnet-4-6
   },
 
@@ -567,6 +698,7 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
       { paramId: 'llmVndAntEffort', enumValues: ['low', 'medium', 'high'] },
       ...ANT_TOOLS,
     ],
+<<<<<<< HEAD
     chatPrice: { input: 5, output: 25, cache: { read: 0.50, write: 6.25, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1469 }, // claude-opus-4-5-20251101
   },
@@ -575,6 +707,16 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     label: 'Claude Sonnet 4.5',
     pubDate: '20250929',
     description: 'Previous best combination of speed and intelligence for complex agents and coding. Retiring November 30, 2026.',
+=======
+    chatPrice: { input: 5, output: 25, cache: { cType: 'ant-bp', read: 0.50, write: 6.25, duration: 300 } },
+    benchmark: { cbaElo: 1469 }, // claude-opus-4-5-20251101
+  },
+  {
+    id: 'claude-sonnet-4-5-20250929', // Active
+    label: 'Claude Sonnet 4.5',
+    pubDate: '20250929',
+    description: 'Previous best combination of speed and intelligence for complex agents and coding',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     contextWindow: 200000,
     maxCompletionTokens: 64000,
     interfaces: [...IF_4, LLM_IF_ANT_ToolsSearch],
@@ -600,6 +742,7 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     id: 'claude-haiku-4-5-20251001', // Active
     label: 'Claude Haiku 4.5',
     pubDate: '20251015',
+<<<<<<< HEAD
     description: 'Previous Haiku model, with extended thinking and exceptional speed',
     contextWindow: 200000,
     maxCompletionTokens: 64000,
@@ -607,6 +750,15 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     parameterSpecs: ANT_TOOLS,
     chatPrice: { input: 1, output: 5, cache: { read: 0.10, write: 1.25, duration: 300 }, tools: ANT_PRICE_TOOLS },
     benchmark: { cbaElo: 1413 }, // claude-haiku-4-5-20251001
+=======
+    description: 'Fastest model with exceptional speed and performance',
+    contextWindow: 200000,
+    maxCompletionTokens: 64000,
+    interfaces: IF_4,
+    parameterSpecs: ANT_TOOLS,
+    chatPrice: { input: 1, output: 5, cache: { cType: 'ant-bp', read: 0.10, write: 1.25, duration: 300 } },
+    benchmark: { cbaElo: 1412 }, // claude-haiku-4-5-20251001
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
 
   // Claude 4.1 models
@@ -620,7 +772,11 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     maxCompletionTokens: 32000,
     interfaces: IF_4,
     parameterSpecs: ANT_TOOLS,
+<<<<<<< HEAD
     chatPrice: { input: 15, output: 75, cache: { read: 1.50, write: 18.75, duration: 300 }, tools: ANT_PRICE_TOOLS },
+=======
+    chatPrice: { input: 15, output: 75, cache: { cType: 'ant-bp', read: 1.50, write: 18.75, duration: 300 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1447 }, // claude-opus-4-1-20250805
     isLegacy: true,
   },
@@ -628,6 +784,23 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
   // Claude 4 models
   // retired: 'claude-opus-4-20250514'
   {
+<<<<<<< HEAD
+=======
+    hidden: true, // Deprecated: April 14, 2026 | Retired: June 15, 2026 | Replacement: claude-opus-4-8
+    id: 'claude-opus-4-20250514', // Retired (except on Vertex AI)
+    label: 'Claude Opus 4 [Retired]',
+    pubDate: '20250522',
+    description: 'Previous flagship model. Retired June 15, 2026 (except on Vertex AI).',
+    contextWindow: 200000,
+    maxCompletionTokens: 32000,
+    interfaces: IF_4,
+    parameterSpecs: ANT_TOOLS,
+    chatPrice: { input: 15, output: 75, cache: { cType: 'ant-bp', read: 1.50, write: 18.75, duration: 300 } },
+    benchmark: { cbaElo: 1413 }, // claude-opus-4-20250514
+    isLegacy: true,
+  },
+  {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     hidden: true, // Deprecated: April 14, 2026 | Retired: June 15, 2026 | Replacement: claude-sonnet-4-6
     id: 'claude-sonnet-4-20250514', // Retired (except on Bedrock and Vertex AI)
     label: 'Claude Sonnet 4 [Retired]',
@@ -657,12 +830,46 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
   },
 
   // Claude 3.7 models
+<<<<<<< HEAD
   // retired: 'claude-3-7-sonnet-20250219'
+=======
+  {
+    id: 'claude-3-7-sonnet-20250219', // Retired | Deprecated: October 28, 2025 | Retired: February 19, 2026 | Replacement: claude-opus-4-6
+    label: 'Claude Sonnet 3.7 [Retired]',
+    pubDate: '20250224',
+    description: 'High-performance model with early extended thinking. Retired February 19, 2026.',
+    contextWindow: 200000,
+    maxCompletionTokens: 64000,
+    interfaces: IF_4,
+    parameterSpecs: ANT_TOOLS,
+    chatPrice: { input: 3, output: 15, cache: { cType: 'ant-bp', read: 0.30, write: 3.75, duration: 300 } },
+    benchmark: { cbaElo: 1371 }, // claude-3-7-sonnet-20250219
+    hidden: true, // retired
+    isLegacy: true,
+  },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Claude 3.5 models
   // retired: 'claude-3-5-sonnet-20241022'
   // retired: 'claude-3-5-sonnet-20240620'
+<<<<<<< HEAD
   // retired: 'claude-3-5-haiku-20241022'
+=======
+  {
+    id: 'claude-3-5-haiku-20241022', // Retired | Deprecated: December 19, 2025 | Retired: February 19, 2026
+    label: 'Claude Haiku 3.5 [Retired]',
+    pubDate: '20241104',
+    description: 'Intelligence at blazing speeds. Retired February 19, 2026.',
+    contextWindow: 200000,
+    maxCompletionTokens: 8192,
+    interfaces: IF_4,
+    parameterSpecs: ANT_TOOLS,
+    chatPrice: { input: 0.80, output: 4.00, cache: { cType: 'ant-bp', read: 0.08, write: 1.00, duration: 300 } },
+    benchmark: { cbaElo: 1323 }, // claude-3-5-haiku-20241022
+    hidden: true, // retired
+    isLegacy: true,
+  },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Claude 3 models
   // retired: 'claude-3-opus-20240229' - Retired January 5, 2026
@@ -675,7 +882,11 @@ export const hardcodedAnthropicModels = llmsDefineModels<_AnthropicModelDef>()([
     contextWindow: 200000,
     maxCompletionTokens: 4096,
     interfaces: IF_4,
+<<<<<<< HEAD
     chatPrice: { input: 0.25, output: 1.25, cache: { read: 0.03, write: 0.30, duration: 300 }, tools: ANT_PRICE_TOOLS },
+=======
+    chatPrice: { input: 0.25, output: 1.25, cache: { cType: 'ant-bp', read: 0.03, write: 0.30, duration: 300 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1260 }, // claude-3-haiku-20240307
     isLegacy: true,
   },
@@ -724,18 +935,24 @@ export namespace AnthropicWire_API_Models_List {
     image_input: _Supported_schema.nullish(),
     pdf_input: _Supported_schema.nullish(),
     structured_outputs: _Supported_schema.nullish(),
+<<<<<<< HEAD
     // 2026-10-06: whether the model accepts the server tools; the top-level `code_execution` above is programmatic tool calling
     server_tools: z.object({
       supported: z.boolean(),
       code_execution: _Supported_schema.nullish(),
       web_search: _Supported_schema.nullish(),
     }).nullish(),
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     thinking: z.object({
       supported: z.boolean(),
       types: z.object({
         enabled: _Supported_schema.nullish(),
         adaptive: _Supported_schema.nullish(),
+<<<<<<< HEAD
         disabled: _Supported_schema.nullish(), // 2026-10-05: accepts `thinking: {type: 'disabled'}` (Sonnet 5.5: false, it takes 'between_tools')
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       }).nullish(),
     }).nullish(),
   });
@@ -746,7 +963,10 @@ export namespace AnthropicWire_API_Models_List {
     id: z.string(),
     display_name: z.string(),
     created_at: z.string(),
+<<<<<<< HEAD
     line: z.string().nullish(), // 2026-10-01: model line, e.g. 'opus', 'haiku'; null for none
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // expanded fields (2026-04) - per API docs: `number | null`
     max_input_tokens: z.number().nullish(),
     max_tokens: z.number().nullish(),
@@ -767,10 +987,14 @@ export namespace AnthropicWire_API_Models_List {
 
 export function llmsAntValidateModelDefs_DEV(availableModels: AnthropicWire_API_Models_List.ModelObject[]): void {
   if (DEV_DEBUG_ANTHROPIC_MODELS) {
+<<<<<<< HEAD
     llmDevCheckModels_DEV('Anthropic', availableModels.map(m => m.id), hardcodedAnthropicModels.map(m => m.id), {
       // deliberate keeps: invite-only Mythos 5.1/5 + retired ids still served by Bedrock/OpenRouter (file header rule)
       ignoreStale: ['claude-mythos-5-1', 'claude-mythos-5', 'claude-opus-4-1-20250805', 'claude-sonnet-4-20250514', 'claude-3-haiku-20240307'],
     });
+=======
+    llmDevCheckModels_DEV('Anthropic', availableModels.map(m => m.id), hardcodedAnthropicModels.map(m => m.id));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     _llmsAntCheckApiCapabilities_DEV(availableModels);
     _llmsAntCheckInfSpeedTiers_DEV();
   }
@@ -865,9 +1089,15 @@ export function llmsAntCreatePlaceholderModel(model: AnthropicWire_API_Models_Li
 
   // derive thinking params
   if (caps?.thinking?.supported) {
+<<<<<<< HEAD
     // Adaptive thinking (4.6+) - adaptive on; a visible Thinking switch where 'disabled' is accepted (the editor hides xhigh/max when off)
     if (caps.thinking.types?.adaptive?.supported)
       parameterSpecs.push({ paramId: 'llmVndAntThinkingBudget', hidden: !caps.thinking.types.disabled?.supported, initialValue: -1 });
+=======
+    // Adaptive thinking (4.6+) - force adaptive mode
+    if (caps.thinking.types?.adaptive?.supported)
+      parameterSpecs.push({ paramId: 'llmVndAntThinkingBudget', hidden: true, initialValue: -1 });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // Classic extended thinking
     else if (caps.thinking.types?.enabled?.supported)
       parameterSpecs.push({ paramId: 'llmVndAntThinkingBudget' });
@@ -877,8 +1107,12 @@ export function llmsAntCreatePlaceholderModel(model: AnthropicWire_API_Models_Li
   // Note: 1M context is GA for recent Anthropic models - we do NOT add the `llmVndAnt1MContext` opt-in
   // for unknown models. If a 0-day model still requires the beta header (rare now), users can hit it
   // through a hardcoded definition instead.
+<<<<<<< HEAD
   if (caps?.server_tools?.supported !== false)
     parameterSpecs.push(...ANT_TOOLS);
+=======
+  parameterSpecs.push(...ANT_TOOLS);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   const maxInputTokens = model.max_input_tokens;
   const createdAt = model.created_at ? new Date(model.created_at) : undefined;
@@ -964,6 +1198,7 @@ function _llmBedrockToAnthropicModelId(bedrockBaseId: string): string | undefine
 const _BEDROCK_ANT_IF_ALLOWLIST: ReadonlySet<string> = new Set([
   LLM_IF_OAI_Chat, LLM_IF_OAI_Vision, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning,
   LLM_IF_ANT_PromptCaching,
+<<<<<<< HEAD
   LLM_IF_HOTFIX_NoTemperature, // keep: Bedrock rejects temperature for the same models as the direct API ('"temperature" is deprecated for this model.')
 ] as const);
 
@@ -975,13 +1210,21 @@ const _BEDROCK_ANT_IF_ALLOWLIST: ReadonlySet<string> = new Set([
 // and the forced-tool hotfix bypass parameter specs entirely).
 const _BEDROCK_EFFORT_REJECTING_MODELS = /claude-(opus|sonnet|haiku)-4-5-\d{8}/;
 
+=======
+] as const);
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // NOTE: llmVndAntInfSpeed not available on Bedrock, llmVndAntWebFetch/llmVndAntSkills not available
 const _BEDROCK_ANT_PARAM_ALLOWLIST: ReadonlySet<string> = new Set([
   // bedrock params to not strip
   'llmVndBedrockAPI',
   // supported
   'llmVndAnt1MContext',
+<<<<<<< HEAD
   'llmVndAntEffort', // 4.6+ only: filtered per-model in llmBedrockStripAnthropicMDS via _BEDROCK_EFFORT_REJECTING_MODELS
+=======
+  'llmVndAntEffort',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   'llmVndAntThinkingBudget',
   // Not supported by Bedrock
   // 'llmVndAntInfSpeed', // Bad Request - speed: Extra inputs are not permitted
@@ -1000,10 +1243,14 @@ export function llmBedrockStripAnthropicMDS(model: ModelDescriptionSchema): Mode
     ...model,
     interfaces: model.interfaces.filter(i => _BEDROCK_ANT_IF_ALLOWLIST.has(i)),
     ...(model.parameterSpecs ? {
+<<<<<<< HEAD
       parameterSpecs: model.parameterSpecs.filter(spec =>
         _BEDROCK_ANT_PARAM_ALLOWLIST.has(spec.paramId)
         && (spec.paramId !== 'llmVndAntEffort' || !_BEDROCK_EFFORT_REJECTING_MODELS.test(model.id)),
       ),
+=======
+      parameterSpecs: model.parameterSpecs.filter(spec => _BEDROCK_ANT_PARAM_ALLOWLIST.has(spec.paramId)),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     } : {}),
   };
 }
@@ -1026,15 +1273,25 @@ const _ORT_ANT_PARAM_ALLOWLIST: ReadonlySet<string> = new Set([
  */
 export function llmOrtAntLookup_ThinkingVariants(orModelName: string): OrtVendorLookupResult | undefined {
 
+<<<<<<< HEAD
   // tokenize the OR name into sorted tokens ['3', '7', 'claude', 'sonnet'], ignoring order, dots vs dashes, date suffixes, and OR-specific tags (e.g. ':beta')
   // sorted lists, not sets: repeated tokens must count, or 'claude-opus-5.5' would collapse onto 'claude-opus-5'
   const orTokens = orModelName.replace(/:.*$/, '').replace(/\./g, '-').replace(/-\d{8}$/, '').split('-').sort().join(' ');
+=======
+  // tokenize the OR name into a set of tokens ['claude', '3', '7', 'sonnet'], ignoring order, dots vs dashes, date suffixes, and OR-specific tags (e.g. ':beta')
+  const orTokens = new Set(orModelName.replace(/:.*$/, '').replace(/\./g, '-').replace(/-\d{8}$/, '').split('-'));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // find a known model by matching all tokens
   const _knownModel = hardcodedAnthropicModels.find((m) => {
     // tokenize known model name, removing the '...-date' suffix
+<<<<<<< HEAD
     const antTokens = m.id.replace(/-\d{8}$/, '').split('-').sort().join(' ');
     return antTokens === orTokens;
+=======
+    const antTokens = new Set(m.id.replace(/-\d{8}$/, '').split('-'));
+    return antTokens.size === orTokens.size && [...antTokens].every((t) => orTokens.has(t));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   });
   if (!_knownModel) return undefined;
 

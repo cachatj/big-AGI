@@ -21,6 +21,7 @@ const DEFAULT_SPILL_PART_TYPES: AixMessages_SystemMessage['parts'][number]['pt']
 export const AIX_MISSING_TOOL_RESULT_TEXT = '[result omitted]';
 
 
+<<<<<<< HEAD
 /** FNV-1a 32-bit hex digest - tiny, deterministic, edge-safe; for short stable wire ids derived from longer ones. */
 export function aixFnv1aHex(text: string): string {
   let hash = 0x811c9dc5;
@@ -32,6 +33,8 @@ export function aixFnv1aHex(text: string): string {
 }
 
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 /**
  * CGR Server-side approximate Helper
  * Finds a cut point (if any) in the system message to move everything after it to a user message.

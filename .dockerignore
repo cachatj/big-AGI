@@ -4,11 +4,14 @@
 !pages/
 !public/
 !src/
+<<<<<<< HEAD
 
 # build identity: just the sha-bearing git metadata (KBs), never the object store - see next.config.ts
 !.git/HEAD
 !.git/refs/
 !.git/packed-refs
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 !*.mjs
 !tools/develop/gen-llms-defs/

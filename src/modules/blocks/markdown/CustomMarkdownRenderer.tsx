@@ -7,6 +7,13 @@ import { default as remarkGfm } from 'remark-gfm';
 import { default as remarkMath } from 'remark-math';
 import { remarkMark } from 'remark-mark-highlight';
 
+<<<<<<< HEAD
+=======
+import { Box, Chip } from '@mui/joy';
+
+import { copyToClipboard } from '~/common/util/clipboardUtils';
+import { downloadBlob } from '~/common/util/downloadUtils';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { useUXLabsStore } from '~/common/stores/store-ux-labs';
 
 import type { RenderMarkdownRendererProps } from './RenderMarkdown';
@@ -111,6 +118,7 @@ function preprocessMarkdown(markdownText: string) {
   }
 }
 
+<<<<<<< HEAD
 
 export default function CustomMarkdownRenderer({ content, disablePreprocessor, userTextFlavor, onParseCost, replaceContent }: RenderMarkdownRendererProps) {
 
@@ -163,6 +171,25 @@ export default function CustomMarkdownRenderer({ content, disablePreprocessor, u
     <div
       ref={taskListContainerRef}
       className='markdown-body' // moved this here (formerly in RenderMarkdown.tsx) to avoid changing CSS rules for depth of matching
+=======
+export default function CustomMarkdownRenderer(props: { content: string, disablePreprocessor?: boolean }) {
+
+  // external state
+  const singleDollarLatex = useUXLabsStore((s) => s.labsSingleDollarLatex);
+
+  // memo plugins
+  const remarkPlugins = React.useMemo<UnifiedPluggable[]>(() => [
+    ...remarkPluginsStable,
+    [remarkMath, { singleDollarTextMath: singleDollarLatex }],
+  ], [singleDollarLatex]);
+
+
+  return (
+    <ReactMarkdown
+      components={reactMarkdownComponents}
+      remarkPlugins={remarkPlugins}
+      rehypePlugins={rehypePluginsStable}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     >
       {markdown}
     </div>

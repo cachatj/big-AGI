@@ -13,6 +13,7 @@ const hotFixAntShipNoEmptyTextBlocks = true; // Replace empty text blocks with a
  *
  * ## Updates
  *
+<<<<<<< HEAD
  * ### 2026-10-07 - API Sync: Claude Haiku 5.5 (launch-verified live)
  * - Models: claude-haiku-5-5 - Opus 5's thinking shape: adaptive on by default, 'disabled' at effort <= 'high' only (xhigh/max 400);
  *   'enabled' (budget_tokens) and 'between_tools' 400; 'block_binding' 400 alongside 'disabled'. Forced tool_choice works (200, no
@@ -57,6 +58,8 @@ const hotFixAntShipNoEmptyTextBlocks = true; // Replace empty text blocks with a
  * - Request.thinking.display: added 'updates' (beta thinking-display-updates-2026-08-18) - progress lines only; not sent, 'summarized' includes them
  * - NOT adopted (beta): per-message effort (mid-conversation-output-config-2026-07-01), turn-scoped system messages (mid-conversation-system-clear-at-2026-08-21)
  *
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  * ### 2026-06-30 - API Sync: new tool versions, refusal categories, Sonnet 5 verified
  * - Tools: Added web_search_20260318 / web_fetch_20260318 (GA, 2026-06-11) - adds `response_inclusion` ('full'|'excluded')
  *   to drop the nested search/fetch call+result pair from the response once consumed by a completed code-execution call
@@ -350,7 +353,11 @@ export namespace AnthropicWire_Blocks {
     ]),
     input: z.union([
       z.object({ query: z.string() }), // web_search
+<<<<<<< HEAD
       z.object({ url: z.string(), use_cache: z.boolean().optional() }), // web_fetch (use_cache: the model's per-call cache bypass, seen 2026-09-24 on the _20260318 tool)
+=======
+      z.object({ url: z.string() }), // web_fetch
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       z.object({ code: z.string() }), // code_execution
       z.object({ command: z.string() }), // bash_code_execution
       z.object({ command: z.string(), path: z.string() }), // text_editor_code_execution (+ file_text, old_str, new_str, view_range, etc.)
@@ -954,9 +961,13 @@ export namespace AnthropicWire_API_Message_Create {
    */
   const StopDetails_schema = z.object({
     type: z.enum(['refusal']).or(z.string()),
+<<<<<<< HEAD
     // [2026-09-21] Docs now list 'general_harms' where 'military_weapons' stood on 2026-06-30 - renamed/replaced upstream, not additive.
     // No functional impact (the `.or(z.string())` fallback already covers any category verbatim), comment-only sync.
     category: z.enum(['cyber', 'bio', 'reasoning_extraction', 'frontier_llm', 'general_harms']).or(z.string()).nullish(),
+=======
+    category: z.enum(['cyber', 'bio', 'reasoning_extraction', 'frontier_llm', 'military_weapons']).or(z.string()).nullish(),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     explanation: z.string().nullish(),
     /** [Anthropic, 2026-06-09] Model suggested for a direct retry when a server-side fallback could not run (e.g. fallback model rate-limited). Hint only, may be null. */
     recommended_model: z.string().nullish(),
@@ -1086,22 +1097,32 @@ export namespace AnthropicWire_API_Message_Create {
      * When enabled, responses include thinking content blocks showing Claude's thinking process before the final answer.
      *
      * - display: 'omitted': empty thinking field, preserves signature for multi-turn, faster streaming
+<<<<<<< HEAD
      * - block_binding: [2026-09-01] preserved-thinking controls, see ThinkingBlockBinding_schema
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
      */
     thinking: z.union([
       // [Anthropic, 4.6+] Adaptive thinking - Claude decides when and how much to think
       z.object({
         type: z.literal('adaptive'),
+<<<<<<< HEAD
         // 'updates' (beta thinking-display-updates-2026-08-18): progress lines between tool calls only - 400 without the header
         display: z.enum(['summarized' /* default */, 'omitted', 'updates']).optional(),
         block_binding: ThinkingBlockBinding_schema.optional(),
+=======
+        display: z.enum(['summarized' /* default */, 'omitted']).optional(),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       }),
       // Requires a minimum budget of 1,024 tokens and counts towards your max_tokens limit.
       z.object({
         type: z.literal('enabled'),
         budget_tokens: z.number(),
         display: z.enum(['summarized' /* default */, 'omitted']).optional(),
+<<<<<<< HEAD
         block_binding: ThinkingBlockBinding_schema.optional(),
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       }),
       // having this for completeness, but seems like it's not needed / can be omitted
       z.object({ type: z.literal('disabled') }),
@@ -1193,6 +1214,7 @@ export namespace AnthropicWire_API_Message_Create {
     stop_details: StopDetails_schema.nullish(),
 
     /**
+<<<<<<< HEAD
      * [Anthropic, 2026-09-01] Thinking blocks dropped from the request, only with the `thinking-binding-controls-2026-08-01` header.
      * reason: 'model_binding_mismatch' (an older model can't read a newer block) | 'prefix_binding_mismatch' (history edited, with
      * block_binding 'drop_block'). Streaming: on the message_start message. Loosely typed for forward-compat.
@@ -1204,6 +1226,8 @@ export namespace AnthropicWire_API_Message_Create {
     })).nullish(),
 
     /**
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
      * Billing and rate-limit usage.
      * Token counts represent the underlying cost to Anthropic's systems.
      */

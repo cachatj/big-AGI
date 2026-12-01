@@ -52,6 +52,16 @@ const optionBoldSx: SxProps = {
   ...optionSx,
   fontWeight: 'lg',
 } as const;
+<<<<<<< HEAD
+=======
+
+
+// '1. **text**' -> '1. text', or: **text** -> text
+function _stripMarkdownBold(text: string): { text: string; isBold: boolean } {
+  const stripped = text.replace(/(\*{2,})(.+)\1\s*$/, '$2').trimEnd();
+  return { text: stripped, isBold: stripped !== text };
+}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // '1. **text**' -> '1. text', or: **text** -> text

@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import type { DModelParameterValue } from '~/common/stores/llms/llms.parameters';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import type { DModelsServiceId } from '~/common/stores/llms/llms.service.types';
 
 
@@ -18,7 +21,11 @@ export type T2iContextName = typeof T2I_CONTEXT_NAMES[number];
 
 // T2I Vendor Types (supported image generation providers)
 
+<<<<<<< HEAD
 export type DT2IVendorType = 'openai' | 'azure' | 'localai' | 'openrouter' | 'googleai';
+=======
+export type DT2IVendorType = 'openai' | 'azure' | 'localai' | 'openrouter';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // T2I Engines - instances of T2I Vendor Types - persisted in store-module-t2i
@@ -47,7 +54,10 @@ interface _TypeMap extends Record<DT2IVendorType, { profile: unknown; credential
   'azure': { profile: DProfileDalle; credentials: DCredentialsLLMSService };
   'localai': { profile: DProfileDalle; credentials: DCredentialsLLMSService };
   'openrouter': { profile: DProfileOpenRouterImages; credentials: DCredentialsLLMSService };
+<<<<<<< HEAD
   'googleai': { profile: DProfileGeminiImages; credentials: DCredentialsLLMSService };
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 
@@ -67,12 +77,26 @@ export type DT2IProfile<TVt extends DT2IVendorType> = _TypeMap[TVt]['profile'];
 export interface DProfileDalle {
   dialect: 'dalle';
   dalleModelId: DalleModelSelection; // null = auto-select latest
+<<<<<<< HEAD
+=======
+  dalleNoRewrite: boolean;
+  // -- GPT Image family --
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   dalleSizeGI: DalleSizeGI;
   dalleQualityGI: DalleImageQualityGI;
   dalleBackgroundGI: DalleBackgroundGI;
   dalleOutputFormatGI: DalleOutputFormatGI;
   dalleOutputCompressionGI: number;
   dalleModerationGI: DalleModerationGI;
+<<<<<<< HEAD
+=======
+  // -- DALL·E 3 --
+  dalleSizeD3: DalleSizeD3;
+  dalleQualityD3: DalleImageQualityD3;
+  dalleStyleD3: DalleImageStyleD3;
+  // -- DALL·E 2 --
+  dalleSizeD2: DalleSizeD2;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 }
 
 export interface DProfileOpenRouterImages {
@@ -80,6 +104,7 @@ export interface DProfileOpenRouterImages {
   imageModelId: string | null; // null = auto = first model in the curated list
 }
 
+<<<<<<< HEAD
 /**
  * Gemini (Nano Banana) profile - the models are the linked service's image-output LLMs, so the
  * catalog and the per-model aspect ratio / size support come from the Gemini model definitions.
@@ -108,6 +133,31 @@ export type DalleBackgroundGI = 'auto' | 'transparent' | 'opaque';
 export type DalleOutputFormatGI = 'png' | 'jpeg' | 'webp';
 export type DalleModerationGI = 'auto' | 'low';
 export type DalleSizeGI = '1024x1024' | '1536x1024' | '1024x1536'; // 'auto': would force w/h inference in the server, so we remove it
+=======
+
+// OpenAI/DALL·E-protocol model and output types
+
+// Note: 'chatgpt-image-latest' also exists with same pricing as gpt-image-1.5
+type GPTImageModelId = 'gpt-image-2' | 'gpt-image-1.5' | 'gpt-image-1' | 'gpt-image-1-mini';
+export type DalleModelId = GPTImageModelId | 'dall-e-3' | 'dall-e-2';
+export type DalleModelSelection = DalleModelId | null; // null = auto-select latest
+
+export type DalleImageQuality = DalleImageQualityGI | DalleImageQualityD3;
+export type DalleImageQualityGI = 'high' | 'medium' | 'low'; // GPT Image family
+export type DalleImageQualityD3 = 'hd' | 'standard'; // DALL·E 3
+
+export type DalleImageStyleD3 = 'vivid' | 'natural';
+
+export type DalleBackgroundGI = 'auto' | 'transparent' | 'opaque';
+export type DalleOutputFormatGI = 'png' | 'jpeg' | 'webp';
+export type DalleModerationGI = 'auto' | 'low';
+
+export type DalleImageSize = DalleSizeGI | DalleSizeD3 | DalleSizeD2;
+export type DalleSize = DalleImageSize;
+export type DalleSizeGI = '1024x1024' | '1536x1024' | '1024x1536'; // 'auto': would force w/h inference in the server, so we remove it
+export type DalleSizeD3 = '1024x1024' | '1792x1024' | '1024x1792';
+export type DalleSizeD2 = '256x256' | '512x512' | '1024x1024';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 // Credentials

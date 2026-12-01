@@ -120,9 +120,13 @@ export function CloseablePopup(props: {
     handleClose(event);
   }, [handleClose]);
 
+<<<<<<< HEAD
   const handleKeyDown = React.useCallback((event: React.KeyboardEvent & MuiCancellableEvent) => {
     // A child owns this key - see for instance the onKeyDown in MessageFragmentOrderControl (e.g. Escape cancelling a keyboard drag)
     if (event.defaultMuiPrevented) return;
+=======
+  const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     if (event.key === 'Tab') {
       // NOTE: the following is not needed since we fixed 'tab'
       // Close menu on Tab - this prevents focus from escaping the popup
@@ -152,6 +156,8 @@ export function CloseablePopup(props: {
       options: { altAxis: true, padding: 8 },
     }]),
   ], [props.maxHeightGapPx, props.placementOffset]);
+
+  const popperMemoSx: undefined | SxProps = React.useMemo(() => !props.zIndex ? undefined : ({ zIndex: props.zIndex }), [props.zIndex]);
 
   const popperMemoSx: undefined | SxProps = React.useMemo(() => !props.zIndex ? undefined : ({ zIndex: props.zIndex }), [props.zIndex]);
 
@@ -212,4 +218,8 @@ export function CloseablePopup(props: {
     </Popup>
 
   </>;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d

@@ -10,7 +10,10 @@ import type { ModelVendorId } from '~/modules/llms/vendors/vendors.registry';
 
 import type { DLLM, DLLMId } from './llms.types';
 import type { DModelDomainId } from './model.domains.types';
+<<<<<<< HEAD
 import { getLLMPubDate, isLLMHidden, LLM_IF_Inputs_Video } from './llms.types';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 /**
@@ -58,6 +61,7 @@ type _EditorialDefaultsTable = {
 export const EditorialDefaults = {
 
   primaryChat: [
+<<<<<<< HEAD
     // LAUNCHED 2026-09-22: claude-opus-5-5 is the top pick, ahead of Fable 5.1 ($4/$20 vs $10/$50, 1M ctx, always-on thinking, default effort medium)
     { vendor: 'anthropic',  modelId: 'claude-opus-5-5' },
     { vendor: 'bedrock',    modelId: 'us.anthropic.claude-opus-5-5' },
@@ -70,6 +74,13 @@ export const EditorialDefaults = {
     { vendor: 'bedrock',    modelId: 'global.anthropic.claude-fable-5' },
     { vendor: 'openrouter', modelId: 'anthropic/claude-fable-5-1' },
     { vendor: 'openrouter', modelId: 'anthropic/claude-fable-5' },
+=======
+    // TEMP 2026-06-16: Fable 5 held - not recommended to new users via Auto picks. Uncomment to restore.
+    // { vendor: 'anthropic',  modelId: 'claude-fable-5' },
+    // { vendor: 'bedrock',    modelId: 'us.anthropic.claude-fable-5' },
+    // { vendor: 'bedrock',    modelId: 'global.anthropic.claude-fable-5' },
+    // { vendor: 'openrouter', modelId: 'anthropic/claude-fable-5' },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // LAUNCHED 2026-07-24: claude-opus-5 replaces Opus 4.8 as the top Anthropic pick ($5/$25, 1M ctx, thinking
     // on by default). Single always-adaptive entry (no variant), so no '-thinking' Bedrock suffix.
     { vendor: 'anthropic',  modelId: 'claude-opus-5' },
@@ -84,16 +95,20 @@ export const EditorialDefaults = {
     { vendor: 'bedrock',    modelId: 'us.anthropic.claude-opus-4-7-thinking' },
     { vendor: 'bedrock',    modelId: 'global.anthropic.claude-opus-4-7-thinking' },
     { vendor: 'openrouter', modelId: 'anthropic/claude-opus-4-7' },
+<<<<<<< HEAD
     { vendor: 'openai',     modelId: 'gpt-6.1-sol' }, // 2026-09-29 - "near-Astra" on coding, computer use and professional work at a fifth of Astra's price ($2/$10)
     { vendor: 'openrouter', modelId: 'openai/gpt-6.1-sol' },
     { vendor: 'openai',     modelId: 'gpt-6-astra' }, // 2026-09-03 - new flagship; $10/$50 (2.5x Sol per token, OpenAI claims lower cost per task)
     { vendor: 'openrouter', modelId: 'openai/gpt-6-astra' },
     { vendor: 'openai',     modelId: 'gpt-6-sol' }, // 2026-09-22 - succeeds 5.6 Sol at half the price ($2/$10), ~1.5x its streaming speed
     { vendor: 'openrouter', modelId: 'openai/gpt-6-sol' },
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     { vendor: 'openai',     modelId: 'gpt-5.6-sol' }, // 2026-07-09 GA - flagship tier, same price as 5.5
     { vendor: 'openrouter', modelId: 'openai/gpt-5.6-sol' },
     { vendor: 'openai',     modelId: 'gpt-5.5' },
     { vendor: 'openrouter', modelId: 'openai/gpt-5.5' },
+<<<<<<< HEAD
     { vendor: 'googleai',   modelId: 'models/gemini-4-argon' }, // 2026-10-13 API GA; Elo 1525 prelim (#1), $2/$10 intro through 2026-11-30, then $4/$20
     { vendor: 'openrouter', modelId: 'google/gemini-4-argon' },
     { vendor: 'googleai',   modelId: 'models/gemini-3.8-flash' }, // 2026-09-02 GA - newest Flash flagship, same intro price as 3.6 (3.7 Flash, deprecated 2026-10-08, routes here)
@@ -125,11 +140,43 @@ export const EditorialDefaults = {
     { vendor: 'openai',     modelId: 'gpt-6.1-sol' }, // 2026-09-29 - "exceptionally strong on agentic coding", same price as 6 Sol
     { vendor: 'openai',     modelId: 'gpt-6-sol' }, // 2026-09-22 - "built for complex coding and agentic workflows"
     { vendor: 'openai',     modelId: 'gpt-5.6-sol' }, // 2026-07-09 GA - "strongest yet for agentic coding"
+=======
+    { vendor: 'googleai',   modelId: 'models/gemini-3.7-flash' }, // 2026-08-13 GA - newest Flash flagship (Elo 1490 prelim vs 1485, same intro price as 3.6, big agentic/coding gains)
+    { vendor: 'googleai',   modelId: 'models/gemini-3.6-flash' }, // 2026-07-21 GA - above 3.5 Flash (Elo 1485 vs 1476, cheaper output)
+    { vendor: 'googleai',   modelId: 'models/gemini-3.5-flash' },
+    { vendor: 'anthropic',  modelId: 'claude-opus-4-6' },
+    { vendor: 'googleai',   modelId: 'models/gemini-3.1-pro-preview' },
+    { vendor: 'anthropic',  modelId: 'claude-sonnet-4-6' },
+    { vendor: 'xai',        modelId: 'grok-4.6' }, // 2026-08-12 GA - frontier for coding/agentic/knowledge work, extends 4.5
+    { vendor: 'xai',        modelId: 'grok-4.5' },
+    { vendor: 'xai',        modelId: 'grok-4.3' },
+    { vendor: 'moonshot',   modelId: 'kimi-k3' },
+    { vendor: 'moonshot',   modelId: 'kimi-k2.6' },
+    { vendor: 'zai',        modelId: 'glm-5.2' },
+    { vendor: 'deepseek',   modelId: 'deepseek-v4-pro' },
+    // NVIDIA NIM: free trial catalog, tail picks (native vendors above always win when configured)
+    { vendor: 'nvidianim',  modelId: 'nvidia/nemotron-3-ultra-550b-a55b' }, // NVIDIA flagship, 1M ctx, reliably served
+    { vendor: 'nvidianim',  modelId: 'z-ai/glm-5.2' }, // top Elo on the NIM roster
+    { vendor: 'nvidianim',  modelId: 'deepseek-ai/deepseek-v4-pro' }, // strong but often saturated on the free endpoint
+  ],
+
+  codeApply: [
+    { vendor: 'googleai',   modelId: 'models/gemini-3.7-flash' }, // 2026-08-13 GA - "most intelligent workhorse for coding and agents" (DeepSWE 65.3% vs 3.6's 49.0%)
+    { vendor: 'openrouter', modelId: 'google/gemini-3.7-flash' },
+    { vendor: 'googleai',   modelId: 'models/gemini-3.6-flash' }, // 2026-07-21 GA - "improved code/agentic planning" + token efficiency over 3.5 Flash
+    { vendor: 'openrouter', modelId: 'google/gemini-3.6-flash' },
+    { vendor: 'googleai',   modelId: 'models/gemini-3.5-flash' },
+    { vendor: 'openrouter', modelId: 'google/gemini-3.5-flash' },
+    { vendor: 'openai',     modelId: 'gpt-5.3-codex' },
+    { vendor: 'openrouter', modelId: 'openai/gpt-5.3-codex' },
+    { vendor: 'openai',     modelId: 'gpt-5.6-sol' }, // 2026-07-09 GA - "strongest yet for agentic coding"; codex still preferred for apply
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     { vendor: 'openai',     modelId: 'gpt-5.5' },
     { vendor: 'anthropic',  modelId: 'claude-sonnet-4-6' },
     { vendor: 'bedrock',    modelId: 'us.anthropic.claude-sonnet-4-6' },
     { vendor: 'bedrock',    modelId: 'global.anthropic.claude-sonnet-4-6' },
     { vendor: 'openrouter', modelId: 'anthropic/claude-sonnet-4-6' },
+<<<<<<< HEAD
     { vendor: 'anthropic',  modelId: 'claude-sonnet-5-5' }, // launched 2026-09-28 - after 4.6, which doesn't think by default
     { vendor: 'anthropic',  modelId: 'claude-opus-5-5' }, // launched 2026-09-22
     { vendor: 'anthropic',  modelId: 'claude-opus-5' }, // launched 2026-07-24
@@ -162,6 +209,30 @@ export const EditorialDefaults = {
     { vendor: 'openrouter', modelId: 'openai/gpt-5.6-luna' },
     { vendor: 'openai',     modelId: 'gpt-5.4-mini' },
     { vendor: 'openrouter', modelId: 'openai/gpt-5.4-mini' },
+=======
+    { vendor: 'anthropic',  modelId: 'claude-opus-5' }, // launched 2026-07-24
+    { vendor: 'anthropic',  modelId: 'claude-opus-4-8' },
+    { vendor: 'anthropic',  modelId: 'claude-opus-4-7' },
+    { vendor: 'xai',        modelId: 'grok-4.6' }, // xAI frontier for coding/agentic; new Grok Build default (2026-08-12)
+    { vendor: 'xai',        modelId: 'grok-4.5' },
+    { vendor: 'xai',        modelId: 'grok-build-0.1' },
+    { vendor: 'zai',        modelId: 'glm-5.2' },
+    { vendor: 'zai',        modelId: 'glm-5' },
+    { vendor: 'moonshot',   modelId: 'kimi-k2.6' },
+    { vendor: 'deepseek',   modelId: 'deepseek-v4-flash' },
+    // NVIDIA NIM: free trial catalog, tail picks
+    { vendor: 'nvidianim',  modelId: 'z-ai/glm-5.2' }, // mirrors the native zai codeApply pick
+    { vendor: 'nvidianim',  modelId: 'nvidia/nemotron-3-super-120b-a12b' }, // agentic/tool-use tuned, 12B active
+    { vendor: 'nvidianim',  modelId: 'deepseek-ai/deepseek-v4-flash' },
+  ],
+
+  fastUtil: [
+    { vendor: 'openai',     modelId: 'gpt-5.6-luna' }, // 2026-07-09 GA - measured ~160 tok/s (faster than 5.4-mini), 1M ctx, $1/$6
+    { vendor: 'openrouter', modelId: 'openai/gpt-5.6-luna' },
+    { vendor: 'openai',     modelId: 'gpt-5.4-mini' },
+    { vendor: 'openrouter', modelId: 'openai/gpt-5.4-mini' },
+    { vendor: 'openai',     modelId: 'gpt-5.4-nano' },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     { vendor: 'googleai',   modelId: 'models/gemini-3.5-flash-lite' }, // 2026-07-21 GA - "low-latency subagent for high-volume automation" (Elo 1459 vs 3.1FL's 1432; slightly pricier at $0.30/$2.50 vs $0.25/$1.50)
     { vendor: 'openrouter', modelId: 'google/gemini-3.5-flash-lite' },
     { vendor: 'googleai',   modelId: 'models/gemini-3.1-flash-lite' },
@@ -174,6 +245,7 @@ export const EditorialDefaults = {
     { vendor: 'moonshot',   modelId: 'kimi-k2.5' },
     { vendor: 'xai',        modelId: 'grok-4.20-0309-non-reasoning' },
     { vendor: 'xai',        modelId: 'grok-4.3' },
+<<<<<<< HEAD
     { vendor: 'zai',        modelId: 'glm-5.3-flash' }, // 2026-08-27: 18B active, $0.15/$0.5 - the actual Z.ai fast tier (5.2 was a pre-flash placeholder)
     { vendor: 'zai',        modelId: 'glm-5.2' },
     { vendor: 'deepseek',   modelId: 'deepseek-flash' },
@@ -196,13 +268,42 @@ export const EditorialDefaults = {
     { vendor: 'openrouter', modelId: 'anthropic/claude-sonnet-4-6' },
     { vendor: 'openai',     modelId: 'gpt-6-luna' }, // 2026-09-22 - vision
     { vendor: 'openrouter', modelId: 'openai/gpt-6-luna' },
+=======
+    { vendor: 'zai',        modelId: 'glm-5.2' },
+    { vendor: 'deepseek',   modelId: 'deepseek-v4-flash' },
+    // NVIDIA NIM: free trial catalog, tail picks
+    { vendor: 'nvidianim',  modelId: 'nvidia/nemotron-3-nano-30b-a3b' }, // 3B active, 1M ctx
+    { vendor: 'nvidianim',  modelId: 'openai/gpt-oss-20b' },
+    { vendor: 'nvidianim',  modelId: 'nvidia/nvidia-nemotron-nano-9b-v2' },
+  ],
+
+  imageCaption: [
+    { vendor: 'googleai',   modelId: 'models/gemini-3.7-flash' }, // 2026-08-13 GA - vision (text/image/video/audio/PDF in), same intro price as 3.6
+    { vendor: 'openrouter', modelId: 'google/gemini-3.7-flash' },
+    { vendor: 'googleai',   modelId: 'models/gemini-3.6-flash' }, // 2026-07-21 GA - vision, cheaper output than 3.5 Flash
+    { vendor: 'openrouter', modelId: 'google/gemini-3.6-flash' },
+    { vendor: 'googleai',   modelId: 'models/gemini-3.5-flash' },
+    { vendor: 'openrouter', modelId: 'google/gemini-3.5-flash' },
+    { vendor: 'anthropic',  modelId: 'claude-sonnet-4-6' },
+    { vendor: 'anthropic',  modelId: 'claude-opus-5' }, // launched 2026-07-24
+    { vendor: 'anthropic',  modelId: 'claude-opus-4-8' },
+    { vendor: 'anthropic',  modelId: 'claude-opus-4-7' },
+    { vendor: 'openrouter', modelId: 'anthropic/claude-sonnet-4-6' },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     { vendor: 'openai',     modelId: 'gpt-5.6-luna' }, // 2026-07-09 GA - vision, faster and a generation newer than 5.4-mini
     { vendor: 'openrouter', modelId: 'openai/gpt-5.6-luna' },
     { vendor: 'openai',     modelId: 'gpt-5.4-mini' },
     { vendor: 'openrouter', modelId: 'openai/gpt-5.4-mini' },
+<<<<<<< HEAD
     // NVIDIA NIM: free trial catalog, tail picks (nemotron-nano-12b-v2-vl dropped: NVIDIA EOL 2026-08-25)
     { vendor: 'nvidianim',  modelId: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning' }, // omni-modal Nano: image, video and audio in
     { vendor: 'nvidianim',  modelId: 'meta/muse-glimmer-30b' }, // replaces mistral-medium-3.5-128b (410 Gone on NVIDIA since 2026-08-17)
+=======
+    // NVIDIA NIM: free trial catalog, tail picks
+    { vendor: 'nvidianim',  modelId: 'nvidia/nemotron-nano-12b-v2-vl' }, // small VL, verified image input
+    { vendor: 'nvidianim',  modelId: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning' },
+    { vendor: 'nvidianim',  modelId: 'mistralai/mistral-medium-3.5-128b' },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   ],
 
 } as const satisfies _EditorialDefaultsTable;
@@ -227,14 +328,19 @@ export function llmsEditorialPickForDomain(
       : undefined;
   if (!entries) return undefined;
   for (const { vendor, modelId } of entries) {
+<<<<<<< HEAD
     // exact first: the prefix rule would otherwise take OpenRouter's 'openai/gpt-6-luna-pro' (listed first) for 'openai/gpt-6-luna'
     const hit = filteredLlms.find(llm => llm.vId === vendor && llm.initialParameters?.llmRef === modelId)
       ?? filteredLlms.find(llm => llm.vId === vendor && _editorialMatch(llm, modelId));
+=======
+    const hit = filteredLlms.find(llm => llm.vId === vendor && _editorialMatch(llm, modelId));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     if (hit) return hit.id;
   }
   return undefined;
 }
 
+<<<<<<< HEAD
 // --- Capability picks (editorial suggestions outside the domain system) ---
 
 /** Video-input hint copy - surfaced by the composer when a video URL is pasted on a non-capable model. */
@@ -275,6 +381,12 @@ function _isGeminiFamily(llm: DLLM): boolean {
 function _editorialMatch(llm: DLLM, editorialId: string): boolean {
   const llmRef = llm.initialParameters?.llmRef;
   return typeof llmRef === 'string' && (llmRef === editorialId || llmRef.startsWith(editorialId) || llmRef.replace(/\./g, '-') === editorialId.replace(/\./g, '-'));
+=======
+/** Tolerant id match: exact `llmRef`, dated-suffix prefix on `llmRef`, or service-prefixed DLLM id (e.g. `anthropic-1-claude-opus-4-7`). */
+function _editorialMatch(llm: DLLM, editorialId: string): boolean {
+  const llmRef = llm.initialParameters?.llmRef;
+  return typeof llmRef === 'string' && (llmRef === editorialId || llmRef.startsWith(editorialId));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // this would match the mdoel in alternative services I guess - but also notice we use the llmRef correctly, not the DLLMId
   // return llm.id === editorialId || llm.id.endsWith(`-${editorialId}`);
 }

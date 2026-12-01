@@ -83,7 +83,11 @@ const hotFixAntInjectToolsTextSpacer = true;
 // here) - noted in this file as the spot we track Anthropic protocol deltas pending wider model support past Opus 4.8.
 // See: https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages
 
+<<<<<<< HEAD
 export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicThinkingOrigins): ChatGenerateParseFunction {
+=======
+export function createAnthropicMessageParser(): ChatGenerateParseFunction {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const parserCreationTimestamp = Date.now();
   let responseMessage: AnthropicWire_API_Message_Create.Response;
   let hasErrored = false;
@@ -102,7 +106,11 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
     return true;
   };
 
+<<<<<<< HEAD
   return function(pt: IParticleTransmitter, eventData: string, eventName?: string, context?: ChatGenerateParseContext): void {
+=======
+  return function(pt: IParticleTransmitter, eventData: string, eventName?: string, context?: { retriesAvailable: boolean }): void {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // Time to first event
     if (timeToFirstEvent === undefined)
@@ -163,6 +171,7 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
         if (!responseMessage)
           throw new Error('Unexpected content_block_start');
 
+<<<<<<< HEAD
         const rawEvent = JSON.parse(eventData);
         const { index: requestedIndex, content_block: contentBlock } = AnthropicWire_API_Message_Create.event_ContentBlockStart_schema.parse(rawEvent);
 
@@ -172,6 +181,9 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
         // The stripped fields are also reported (throws in dev, warns in prod) so schema drift is seen, not hidden.
         _reportStrippedBlockFields(rawEvent.content_block, contentBlock);
         Object.assign(contentBlock, rawEvent.content_block);
+=======
+        const { index: requestedIndex, content_block: contentBlock } = AnthropicWire_API_Message_Create.event_ContentBlockStart_schema.parse(JSON.parse(eventData));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
         // [Anthropic, 2026-01-12] Block Start Index issue
         let index = requestedIndex;
@@ -424,9 +436,12 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
             // Re-send operation state with fully accumulated input (during streaming, content_block_start had empty input)
             _handleCBE_ServerToolUse_S(pt, stoppedBlock.id, stoppedBlock.name, stoppedBlock.input);
             break;
+<<<<<<< HEAD
           default:
             // other blocks: no end handling
             break;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         }
 
         // Signal that the tool is ready? (if it is...)
@@ -443,6 +458,10 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
         Object.assign(responseMessage, delta);
         if (usage)
           lastUsage = usage;
+
+        // -> Container state update - arrives here when container was created mid-stream
+        if (delta.container)
+          _emitContainerState(pt, delta.container);
 
         // -> Container state update - arrives here when container was created mid-stream
         if (delta.container)
@@ -466,6 +485,7 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
           if (usage?.output_tokens) {
             const elapsedTimeSeconds = elapsedTimeMilliseconds / 1000;
             const chatOutRate = elapsedTimeSeconds > 0 ? usage.output_tokens / elapsedTimeSeconds : 0;
+<<<<<<< HEAD
             // the delta carries the final input side (server tool results land here, not in message_start)
             Object.assign(metricsUpdate, _fromAnthropicUsage(usage));
             const nCodeExec = _countCodeExecutions(responseMessage.content);
@@ -473,6 +493,13 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
               metricsUpdate.nCodeExec = nCodeExec;
             if (metricsUpdate.TIn === undefined)
               metricsUpdate.TIn = chatInTokens ?? -1;
+=======
+            metricsUpdate.TIn = chatInTokens !== undefined ? chatInTokens : -1;
+            metricsUpdate.TOut = usage.output_tokens;
+            // reasoning tokens are a subset of output_tokens (already in TOut) - surfaced as a breakdown, like OpenAI/Gemini
+            if (typeof usage.output_tokens_details?.thinking_tokens === 'number')
+              metricsUpdate.TOutR = usage.output_tokens_details.thinking_tokens;
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
             metricsUpdate.vTOutInner = Math.round(chatOutRate * 100) / 100; // Round to 2 decimal places
           }
           pt.updateMetrics(metricsUpdate);
@@ -490,7 +517,11 @@ export function createAnthropicMessageParser(thinkingOrigins?: () => AnthropicTh
         // Continuation: when pause_turn, throw to trigger re-dispatch with accumulated content
         if (responseMessage.stop_reason === 'pause_turn')
           throw new DispatchContinuationSignal(
+<<<<<<< HEAD
             _createAnthropicPauseTurnContinuation(responseMessage.content, responseMessage.container?.id, lastUsage),
+=======
+            _createAnthropicPauseTurnContinuation(responseMessage.content, responseMessage.container?.id),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
           );
 
         return pt.setDialectEnded('done-dialect'); // Anthropic: stop message
@@ -560,7 +591,11 @@ export function createAnthropicMessageParserNS(thinkingOrigins?: () => Anthropic
     return true;
   };
 
+<<<<<<< HEAD
   return function(pt: IParticleTransmitter, fullData: string /*, eventName?: string, context?: ChatGenerateParseContext */): void {
+=======
+  return function(pt: IParticleTransmitter, fullData: string /*, eventName?: string, context?: { retriesAvailable: boolean } */): void {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // parse with validation (e.g. type: 'message' && role: 'assistant')
     const rawResponse = JSON.parse(fullData);
@@ -588,10 +623,13 @@ export function createAnthropicMessageParserNS(thinkingOrigins?: () => Anthropic
     if (container)
       _emitContainerState(pt, container);
 
+<<<<<<< HEAD
     // -> [2026-09-01] Preserved thinking: dropped replayed thinking blocks
     if (input_transformations?.length)
       _sendInputTransforms(pt, input_transformations, thinkingOrigins);
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     // -> Content Blocks - Non-Streaming
     for (let i = 0; i < content.length; i++) {
       const contentBlock = content[i];
@@ -700,6 +738,7 @@ export function createAnthropicMessageParserNS(thinkingOrigins?: () => Anthropic
     }
 
     // -> Stats: timing always (measured locally); token/cache fields only when the usage block is present (#1149)
+<<<<<<< HEAD
     const nCodeExec = _countCodeExecutions(content);
     pt.updateMetrics({
       ...(usage ? _fromAnthropicUsage(usage) : {}),
@@ -708,11 +747,36 @@ export function createAnthropicMessageParserNS(thinkingOrigins?: () => Anthropic
       // dtStart / dtInner: // we don't know
       dtAll: Date.now() - parserCreationTimestamp,
     });
+=======
+    const metricsUpdate: AixWire_Particles.CGSelectMetrics = {
+      // vTOutInner: // we don't know the server-side rate
+      // dtStart / dtInner: // we don't know
+      dtAll: Date.now() - parserCreationTimestamp,
+    };
+    if (usage) {
+      metricsUpdate.TIn = usage.input_tokens;
+      metricsUpdate.TOut = usage.output_tokens;
+      if (usage.cache_read_input_tokens || usage.cache_creation_input_tokens) {
+        if (typeof usage.cache_read_input_tokens === 'number')
+          metricsUpdate.TCacheRead = usage.cache_read_input_tokens;
+        if (typeof usage.cache_creation_input_tokens === 'number')
+          metricsUpdate.TCacheWrite = usage.cache_creation_input_tokens;
+      }
+      // reasoning tokens are a subset of output_tokens (already in TOut) - surfaced as a breakdown, like OpenAI/Gemini
+      if (typeof usage.output_tokens_details?.thinking_tokens === 'number')
+        metricsUpdate.TOutR = usage.output_tokens_details.thinking_tokens;
+    }
+    pt.updateMetrics(metricsUpdate);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
     // Continuation: when pause_turn, throw to trigger re-dispatch with accumulated content
     if (stop_reason === 'pause_turn')
       throw new DispatchContinuationSignal(
+<<<<<<< HEAD
         _createAnthropicPauseTurnContinuation(content, container?.id, usage ?? undefined),
+=======
+        _createAnthropicPauseTurnContinuation(content, container?.id),
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       );
 
     // -> Token Stop Reason (pause_turn already thrown above)
@@ -756,6 +820,7 @@ function _emitContainerState(pt: IParticleTransmitter, container: { id: string; 
   });
 }
 
+<<<<<<< HEAD
 /**
  * Schema drift detector: fields the response carried (non-null) that the wire schema stripped. The echo restores
  * them regardless; this makes the drift visible through the resilience channel (throws in dev, warns in prod).
@@ -911,6 +976,8 @@ function _numberRanges(sorted: number[]): string {
   return ranges.join(', ');
 }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 /** Compose a human-readable error string from Anthropic's stop_details. Returns undefined when nothing useful to surface. */
 function _formatAnthropicStopError(stopDetails: { type: string; category?: string | null; explanation?: string | null; recommended_model?: string | null } | null | undefined): string | undefined {
   if (!stopDetails) return undefined;
@@ -1260,6 +1327,7 @@ function _handleCBS_ToolSearchToolResult(pt: IParticleTransmitter, block: Extrac
 function _createAnthropicPauseTurnContinuation(
   accumulatedContent: AnthropicWire_API_Message_Create.Response['content'],
   containerId: string | undefined,
+<<<<<<< HEAD
   usage: Parameters<typeof _fromAnthropicUsage>[0] | undefined,
 ): DispatchContinuationSignal['continuation'] {
   return {
@@ -1269,6 +1337,11 @@ function _createAnthropicPauseTurnContinuation(
       text: 'Anthropic `pause_turn`',
       detail: _describePausedTurn(accumulatedContent, usage),
     },
+=======
+): { reason: string; mutateBody: (body: Record<string, unknown>) => Record<string, unknown> } {
+  return {
+    reason: 'pause_turn',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     mutateBody(body: Record<string, unknown>): Record<string, unknown> {
       const messages = [...(body.messages as { role: string; content: unknown }[])];
 
@@ -1309,6 +1382,7 @@ function _createAnthropicPauseTurnContinuation(
 }
 
 
+<<<<<<< HEAD
 /** The pause divider's detail: what the paused request did (hosted calls by tool, direct vs from code), its size, and its own token usage. */
 function _describePausedTurn(content: AnthropicWire_API_Message_Create.Response['content'], usage: Parameters<typeof _fromAnthropicUsage>[0] | undefined): string {
   const calls = new Map<string, { direct: number, nested: number }>();
@@ -1385,6 +1459,8 @@ function _antPriceMultiplier(usage: { service_tier?: string | null, inference_ge
   return Math.round(multiplier * 1000) / 1000;
 }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 function _fromAnthropicStopReason(stopReason: AnthropicWire_API_Message_Create.Response['stop_reason'], debugCaller: string) {
   switch (stopReason) {
 

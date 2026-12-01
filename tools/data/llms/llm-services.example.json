@@ -175,6 +175,7 @@
     "oaiOrg": "",
     "oaiHost": "",
     "heliKey": ""
+<<<<<<< HEAD
   },
   "metaai": {
     "_comment": "Meta AI (api.meta.ai, the Meta Model API) - Muse Spark family over the Responses API, curated catalog (ids-only list)",
@@ -183,5 +184,7 @@
     "oaiOrg": "",
     "oaiHost": "",
     "heliKey": ""
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 }

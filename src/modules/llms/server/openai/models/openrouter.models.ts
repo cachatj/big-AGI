@@ -1,11 +1,16 @@
 import * as z from 'zod/v4';
 
+<<<<<<< HEAD
 import { LLM_IF_ANT_PromptCaching, LLM_IF_Inputs_Video, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_Outputs_Audio, LLM_IF_Outputs_Image } from '~/common/stores/llms/llms.types';
+=======
+import { LLM_IF_ANT_PromptCaching, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_Outputs_Audio, LLM_IF_Outputs_Image } from '~/common/stores/llms/llms.types';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { Release } from '~/common/app.release';
 
 import type { ModelDescriptionSchema, OrtVendorLookupResult } from '../../llm.server.types';
 import { formatPubDate, fromManualMapping } from '../../models.mappings';
 import { llmOrtAntLookup_ThinkingVariants } from '../../anthropic/anthropic.models';
+<<<<<<< HEAD
 import { GEM_IMAGE_AR_NO_EXTREMES, llmOrtGemLookup } from '../../gemini/gemini.models';
 import { llmOrtMoonshotLookup } from './moonshot.models';
 import { llmOrtOaiLookup } from './openai.models';
@@ -13,6 +18,11 @@ import { llmOrtMetaLookup } from './metaai.models';
 import { llmOrtSakLookup } from './sakanaai.models';
 import { llmOrtXaiLookup } from './xai.models';
 import { llmOrtZaiLookup } from './zai.models';
+=======
+import { llmOrtGemLookup } from '../../gemini/gemini.models';
+import { llmOrtOaiLookup } from './openai.models';
+import { llmOrtXaiLookup } from './xai.models';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { wireOpenrouterModelsListOutputSchema } from '../wiretypes/openrouter.wiretypes';
 
 
@@ -35,16 +45,25 @@ const orModelFamilyOrder = [
   // Other major providers
   'mistralai/', 'meta-llama/', 'amazon/', 'cohere/',
   // Specialized/AI companies
+<<<<<<< HEAD
   'perplexity/', 'inclusionai/', 'inception/', 'arcee-ai/', 'thinkingmachines/', 'sakana/', 'upstage/', 'nex-agi/', 'fireworks/',
   // Chinese majors (surfaced on OpenRouter directly)
   'minimax/', 'bytedance/', 'bytedance-seed/', 'tencent/', 'stepfun/', 'meituan/',
   // Research/open models
   'nvidia/', 'microsoft/', 'nousresearch/', 'ibm-granite/', 'poolside/', 'xiaomi/', 'reflection/',
+=======
+  'perplexity/', 'inflection/', 'inclusionai/', 'arcee-ai/', 'thinkingmachines/',
+  // Chinese majors (surfaced on OpenRouter directly)
+  'minimax/', 'bytedance/', 'bytedance-seed/', 'tencent/', 'baidu/', 'stepfun/', 'meituan/',
+  // Research/open models
+  'nvidia/', 'microsoft/', 'nousresearch/', 'ibm-granite/', 'poolside/', 'xiaomi/',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ] as const;
 
 // llmVndMiscEffort thinking levels we expose, in canonical order ('xhigh' deliberately absent) - see llms.parameters.ts
 const _MISC_EFFORTS = ['low', 'high', 'max'] as const;
 
+<<<<<<< HEAD
 // llmVndOaiEffort levels, canonical ascending order ('none' handled separately) - see llms.parameters.ts
 const _OAI_EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 
@@ -62,6 +81,17 @@ const orOldModelIDs = [
 // would also hide gpt-4o / gpt-4.1 / gpt-4-turbo
 const orOldExactModelIDs = [
   'openai/gpt-4',
+=======
+const orOldModelIDs = [
+  // Older OpenAI models (no longer on OR but kept for safety)
+  'openai/gpt-3.5-turbo-', 'openai/gpt-4-0314', 'openai/gpt-4-32k-0314',
+  // Older Anthropic models
+  'anthropic/claude-1', 'anthropic/claude-2', 'anthropic/claude-instant-',
+  // Older Google models
+  'google/palm-2-',
+  // Older Meta models (Llama 2 and Llama 3.0; keeps 3.1/3.2/3.3/4 visible)
+  'meta-llama/llama-3-', 'meta-llama/llama-2-',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ] as const;
 
 
@@ -103,8 +133,13 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
 
   // drop ':batch' variants: async batch tiers (50%-off resold vendor batch APIs) can't serve
   // synchronous chat; they'd list as half-price chat models and fail or queue on send.
+<<<<<<< HEAD
   // They came back and stayed: 76 across 9 vendors as of 2026-10-21 (17 openai/* at the 2026-07-22 debut).
   // Before ever removing this gate, re-verify the semantics:
+=======
+  // OR briefly published them on 2026-07-22 (17 openai/*:batch) then withdrew - expected to return.
+  // When OR relaunches batch for real, do NOT just remove this gate - re-verify the semantics first:
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // - if batch stays async (jobs API / delayed delivery), keep the gate; proper support means a batch
   //   job surface (submit/poll/retrieve) outside the chat list, a product feature not a parser change
   // - if OR ships them as sync-callable discounted endpoints, replace the gate with a visible variant:
@@ -112,6 +147,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
   if (model.id.endsWith(':batch'))
     return null;
 
+<<<<<<< HEAD
   // [OpenRouter, 2026-08-17] listed but unusable - same rationale as ':batch': they'd list as chat models and fail on send
   // - google/lyria-3-*: music generation billed per song ($0.08) / clip ($0.04), with pricing.prompt '0' so they'd
   //   also carry the free tag; a chat completion returns 500 'Internal error encountered' (probed)
@@ -122,6 +158,12 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
   // model they point at (`alias_target`) everywhere (vendor inheritance, visibility), or they'd fall
   // through to the generic branch - dropping the '~' alone leaves refs like 'claude-opus-latest', which
   // no vendor index can look up (verified: all missed their native interfaces/params before this)
+=======
+  // the 11 '~vendor/model-latest' aliases are full members of their vendor family: resolve them to the
+  // model they point at (`alias_target`) everywhere (vendor inheritance, visibility), or they'd fall
+  // through to the generic branch - dropping the '~' alone leaves refs like 'claude-opus-latest', which
+  // no vendor index can look up (verified: all 11 missed their native interfaces/params before this)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   const modelIdUnaliased = model.alias_target?.slug || _orUnalias(model.id);
 
 
@@ -133,6 +175,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
   // -- Pricing --
 
   const pricing = model.pricing;
+<<<<<<< HEAD
 
   // [OpenRouter, 2026-08-06] `pricing.overrides` are long-context surcharge tiers, ascending by
   // `min_prompt_tokens` (e.g. google/gemini-2.5-pro: 1.25/10 up to 200K, then 2.50/15 above it). Roughly
@@ -182,10 +225,44 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
   const isPostRoutingPrice = typeof inputPrice === 'number' && inputPrice < 0;
 
   const chatPrice: ModelDescriptionSchema['chatPrice'] | undefined = isPostRoutingPrice ? undefined : {
+=======
+
+  // [OpenRouter, 2026-08-06] `pricing.overrides` are long-context surcharge tiers, ascending by
+  // `min_prompt_tokens` (e.g. google/gemini-2.5-pro: 1.25/10 up to 200K, then 2.50/15 above it). 57 of the
+  // 399 listed models are tiered today (Gemini Pro, GPT-5.x, Grok 4.x, Qwen, Claude Sonnet 4.x): without
+  // folding them in, long prompts would be costed at the cheapest tier.
+  const priceTiers = pricing.overrides?.length ? pricing.overrides : undefined;
+
+  /** per-token price string -> our per-1M price, tiered when the model has long-context overrides */
+  function _orPricePerM(field: 'prompt' | 'completion' | 'input_cache_read' | 'input_cache_write'): NonNullable<ModelDescriptionSchema['chatPrice']>['input'] {
+    const basePrice = pricing[field];
+    if (basePrice === undefined) return undefined;
+    const baseValue = parseFloat(basePrice) * 1000 * 1000;
+    if (isNaN(baseValue)) return undefined;
+    if (!priceTiers) return baseValue;
+    // 'upTo' is the tier's inclusive upper bound, i.e. where the next tier's `min_prompt_tokens` starts
+    let value = baseValue;
+    const tieredValues = priceTiers.map((tier, index) => {
+      const tierPrice = tier[field];
+      if (tierPrice !== undefined) value = parseFloat(tierPrice) * 1000 * 1000;
+      return { upTo: priceTiers[index + 1]?.min_prompt_tokens ?? null, price: value };
+    });
+    return tieredValues.every(tier => tier.price === baseValue) ? baseValue
+      : [{ upTo: priceTiers[0].min_prompt_tokens, price: baseValue }, ...tieredValues];
+  }
+
+  const inputPrice = _orPricePerM('prompt');
+  const outputPrice = _orPricePerM('completion');
+  const cacheWritePrice = _orPricePerM('input_cache_write');
+  const cacheReadPrice = _orPricePerM('input_cache_read');
+
+  const chatPrice: ModelDescriptionSchema['chatPrice'] = {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     input: inputPrice || 'free',
     output: outputPrice || 'free',
   };
 
+<<<<<<< HEAD
   if (chatPrice) {
     // one cache shape: write only when quoted (OpenAI 5.6+, Anthropic). A quoted 1h write marks the base write as the
     // 5-minute TTL our ephemeral breakpoints buy (Anthropic, billed at that rate, probed 2026-10-21)
@@ -195,6 +272,22 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
     const webSearchPerCall = parseFloat(pricing.web_search ?? '');
     if (webSearchPerCall > 0)
       chatPrice.tools = { webSearch: webSearchPerCall * 1000 };
+=======
+  if (cacheWritePrice && cacheReadPrice) {
+    // if writing, assume anthropic-style
+    chatPrice.cache = {
+      cType: 'ant-bp',
+      read: cacheReadPrice,
+      write: cacheWritePrice,
+      duration: 300, // 5 minutes default
+    };
+  } else if (cacheReadPrice) {
+    // if only reading, assume openai-style
+    chatPrice.cache = {
+      cType: 'oai-ac',
+      read: cacheReadPrice,
+    };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   }
 
   // -- Pricing: free --
@@ -266,6 +359,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
   // -- Parameters --
 
   const parameterSpecs: ModelDescriptionSchema['parameterSpecs'] = [
+<<<<<<< HEAD
     { paramId: 'llmVndOrtWebSearch' }, // every model: the server tool on tool-capable endpoints, the legacy plugin elsewhere (see Web tools below)
   ] as const;
 
@@ -276,6 +370,13 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
   // every suffix would hand the lookup the base id and silently un-deny the variant.
   // OR lists 18 non-':batch' colon ids today, all ':free' (2026-08-27; the one ':thinking' id is gone).
   const llmRef = modelIdUnaliased.replace(/^[^/]+\//, '').replace(/:free$/, '');
+=======
+    { paramId: 'llmVndOrtWebSearch' }, // OpenRouter web search is available for all models
+  ] as const;
+
+  // -- Vendor parameter & interface inheritance --
+  const llmRef = modelIdUnaliased.replace(/^[^/]+\//, '');
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   let initialTemperature: number | undefined;
   let pubDate: string | undefined;
 
@@ -322,6 +423,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
         if (!parameterSpecs.some(p => p.paramId === 'llmVndAntEffort'))
           parameterSpecs.push({ paramId: 'llmVndAntEffort', enumValues: ['low', 'medium', 'high', 'xhigh', 'max'] }); // tunneled via OpenRouter's `verbosity` field
       }
+<<<<<<< HEAD
 
       // [Anthropic, 2026-08-17] The Claude 5 generation thinks by default THROUGH OpenRouter (probed: sonnet-5
       // with no `reasoning` field spends reasoning tokens, 4.8 and older spend none), and Fable 5/5.1 reject
@@ -338,6 +440,8 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
         if (budgetIndex !== -1)
           parameterSpecs.splice(budgetIndex, 1);
       }
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       break;
 
     case modelIdUnaliased.startsWith('google/'):
@@ -359,7 +463,11 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
       // 0-day: Gemini image generation params
       if (interfaces.includes(LLM_IF_Outputs_Image) && !parameterSpecs.some(p => p.paramId === 'llmVndGeminiAspectRatio' || p.paramId === 'llmVndGeminiImageSize')) {
         DEV_DEBUG_OPENROUTER_MODELS && console.log(`[DEV] openRouterModelToModelDescription: tagging ${gemLookup ? 'KNOWN' : 'unknown'} Gemini image output model:`, model.id);
+<<<<<<< HEAD
         parameterSpecs.push({ paramId: 'llmVndGeminiAspectRatio', enumValues: GEM_IMAGE_AR_NO_EXTREMES }); // unknown model: only the ratios every Gemini image model takes
+=======
+        parameterSpecs.push({ paramId: 'llmVndGeminiAspectRatio' });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         // NOTE: temporarily disable the size, as the returned data is a > 16MB pic which will cause issues
         // to the Zod parser, with "Maximum call stack size exceeded"
         // parameterSpecs.push({ paramId: 'llmVndGeminiImageSize' });
@@ -382,6 +490,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
       }
       break;
 
+<<<<<<< HEAD
     case modelIdUnaliased.startsWith('x-ai/') || modelIdUnaliased.startsWith('moonshotai/') || modelIdUnaliased.startsWith('z-ai/') || modelIdUnaliased.startsWith('deepseek/') || modelIdUnaliased.startsWith('sakana/') || modelIdUnaliased.startsWith('meta/'):
       // inherit native truth (pubDate + real effort ladders): OR's own reasoning fields and `created` are unreliable here
       if (modelIdUnaliased.startsWith('x-ai/'))
@@ -396,6 +505,18 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
         _mergeLookup(llmOrtMetaLookup(llmRef)); // Muse Spark, Wonder, Spark Open; 'meta/muse-glimmer-30b' (open weights, not on api.meta.ai) falls through
 
       // 0-day: xAI/Grok/Moonshot/Z.ai/DeepSeek/Sakana models get default reasoning effort if not inherited.
+=======
+    case modelIdUnaliased.startsWith('x-ai/') || modelIdUnaliased.startsWith('moonshotai/') || modelIdUnaliased.startsWith('z-ai/') || modelIdUnaliased.startsWith('deepseek/'):
+      // [Moonshot, 2026-07-17] Kimi K3: thinking is always-on at 'max' (its only valid effort) - no thinking toggle;
+      // probe-verified via OR: reasoning.enabled=false 400s ('Reasoning is mandatory ... cannot be disabled')
+      if (modelIdUnaliased.startsWith('moonshotai/kimi-k3'))
+        break;
+      // [xAI, 2026-07-31] inherit native effort specs (medium/xhigh, which llmVndMiscEffort cannot express)
+      if (modelIdUnaliased.startsWith('x-ai/'))
+        _mergeLookup(llmOrtXaiLookup(llmRef));
+
+      // 0-day: xAI/Grok/Moonshot/Z.ai/DeepSeek models get default reasoning effort if not inherited.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       // Checks llmVndOaiEffort too (else an inherited spec gets a 2nd control stacked); skips mandatory models,
       // where a binary on/off is meaningless.
       if (interfaces.includes(LLM_IF_OAI_Reasoning) && !parameterSpecs.some(p => p.paramId === 'llmVndMiscEffort' || p.paramId === 'llmVndOaiEffort')
@@ -406,10 +527,13 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
         // honor it (OR itself accepts reasoning.effort='max' since GPT-5.6, see openai.chatCompletions.ts).
         // [DeepSeek, 2026-08-14] Exception: OR's supported_efforts is right here, separating the dated flash 0731
         // and pro 0813 (max/high/low) from the April ids (xhigh/high -> binary). deepseek/ only - for xAI it is wrong.
+<<<<<<< HEAD
         // [2026-08-17] Re-evaluated widening it to every family, and rejected: OR omits xhigh for grok-4.5 (native
         // has it), Z.ai reports [xhigh,high] where the real ladder is none/high/max (folding LOSES 'max'), and
         // Qwen/Meta/ByteDance report xhigh+medium, which llmVndMiscEffort cannot express - they'd collapse to a
         // single degenerate tier. Native truth keeps arriving via llmOrt*Lookup, not via raw OR values.
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         const orEfforts = modelIdUnaliased.startsWith('deepseek/') ? model.reasoning?.supported_efforts : undefined;
         const derived = _MISC_EFFORTS.filter(e => orEfforts?.includes(e));
         parameterSpecs.push({
@@ -418,6 +542,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
           enumValues: !derived.length ? ['none', 'high'] : ['none', ...derived],
         });
       }
+<<<<<<< HEAD
       // 0-day, mandatory: with no native def to inherit and no on/off to offer, the model shipped with NO reasoning
       // control at all (x-ai/grok-4.7, z-ai/glm-5.3-flashx at their debut). OR accepts its own advertised ladder on
       // these (probed on both), so offer it as the generic branch below does - the native def wins once indexed.
@@ -436,10 +561,26 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
       // Guard: only when the model advertises reasoning AND no equivalent reasoning control is already present
       // (so we never double up or override a vendor-specific one).
       if (interfaces.includes(LLM_IF_OAI_Reasoning) && !parameterSpecs.some(p =>
+=======
+      break;
+
+    default:
+      // 0-day: generic reasoning models with no upstream-specific vendor mapping get the shared
+      // on/off/Default thinking toggle (llmVndMiscEffort). OpenRouter's unified reasoning API (2025-11-11)
+      // translates it via the OAI-compatible branch in openai.chatCompletions.ts to `reasoning: { enabled }`:
+      // 'high' -> enabled:true, 'none' -> enabled:false, unset ('Default') -> no field (model default).
+      // We pin enumValues to ['none', 'high'] (binary on/off, no effort levels) since generic models may
+      // not honor effort granularity. Guard: only when the model advertises reasoning AND no equivalent
+      // reasoning control is already present (so we never double up or override a vendor-specific one)
+      // AND reasoning is not mandatory (where 'none' 400s and a binary on/off is meaningless - same rule
+      // as the xAI/Moonshot/Z.ai/DeepSeek branch above; hits Qwen thinking, MiniMax M2.x, StepFun, ...).
+      if (interfaces.includes(LLM_IF_OAI_Reasoning) && !model.reasoning?.mandatory && !parameterSpecs.some(p =>
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         p.paramId === 'llmVndMiscEffort'
         || p.paramId === 'llmVndAntEffort' || p.paramId === 'llmVndAntThinkingBudget'
         || p.paramId === 'llmVndGemEffort' || p.paramId === 'llmVndGeminiThinkingBudget'
         || p.paramId === 'llmVndOaiEffort',
+<<<<<<< HEAD
       )) {
         // [OpenRouter, 2026-08-28] use OR's per-model `supported_efforts` where it exists: it is the only truth we
         // have for these families (no native defs to inherit from), and the binary fallback was both lossy and
@@ -456,10 +597,15 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
           // on/off is meaningless - same rule as the xAI/Moonshot/Z.ai/DeepSeek branch above.
           parameterSpecs.push({ paramId: 'llmVndMiscEffort', enumValues: ['none', 'high'] });
       }
+=======
+      ))
+        parameterSpecs.push({ paramId: 'llmVndMiscEffort', enumValues: ['none', 'high'] });
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       break;
   }
 
 
+<<<<<<< HEAD
   // ':free' tiers are thinner than their paid twin (glm-5.2:free has no tool endpoints, probed 2026-08-17): OR's
   // per-endpoint `supported_parameters` wins over an Fn interface inherited from the native defs, in every vendor
   // branch - the web tools below and the client's plugin fallback both read the merged interface
@@ -468,6 +614,8 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
     if (fnIndex !== -1) interfaces.splice(fnIndex, 1);
   }
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   // 'none' 400s where OR marks reasoning mandatory (verified: grok-4.5, grok-4.20-multi-agent, grok-build-0.1),
   // and that holds in every vendor branch (gemini-3.5/3.6-flash, gpt-5.x-pro/-codex, claude-fable-5, ...), so
   // the strip runs on the merged specs. Replace, don't mutate - specs may be shared with the native defs.
@@ -476,6 +624,7 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
       if ((spec.paramId === 'llmVndOaiEffort' || spec.paramId === 'llmVndMiscEffort') && spec.enumValues?.includes('none'))
         parameterSpecs[i] = { ...spec, enumValues: spec.enumValues.filter(v => v !== 'none') };
     });
+<<<<<<< HEAD
 
 
   // -- Web tools --
@@ -489,16 +638,24 @@ export function openRouterModelToModelDescription(wireModel: object): ModelDescr
       if (spec.paramId === 'llmVndOrtWebSearch')
         parameterSpecs[i] = { ...spec, enumValues: ['auto'] };
     });
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // -- Hidden --
 
+<<<<<<< HEAD
   // hidden: hide by default older models, models not in known families, and routers (unknown model, price and
   // capabilities until routed); match with startsWith for both orOldModelIDs and orModelFamilyOrder
   const hidden = orOldModelIDs.some(prefix => modelIdUnaliased.startsWith(prefix))
     || orOldExactModelIDs.some(oldId => modelIdUnaliased === oldId)
     || !orModelFamilyOrder.some(prefix => modelIdUnaliased.startsWith(prefix))
     || isPostRoutingPrice;
+=======
+  // hidden: hide by default older models or models not in known families; match with startsWith for both orOldModelIDs and orModelFamilyOrder
+  const hidden = orOldModelIDs.some(prefix => modelIdUnaliased.startsWith(prefix))
+    || !orModelFamilyOrder.some(prefix => modelIdUnaliased.startsWith(prefix));
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   // -- pubDate fallback --

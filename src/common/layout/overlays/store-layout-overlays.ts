@@ -25,9 +25,12 @@ export type GlobalOverlayId = // string - disabled so we keep an orderliness
   | 'chat-message-delete-confirmation'
   | 'chat-message-delete-aux'
   | 'chat-message-delete-hosted-resource'
+<<<<<<< HEAD
   | 'chat-message-delete-block'
   | 'chat-message-edit-discard'
   | 'chat-message-edit-overwrite'
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   | 'chat-message-auto-embed-notice'
   | 'chat-message-inline-aux'
   | 'livefile-overwrite'

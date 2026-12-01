@@ -74,7 +74,11 @@ export function MoonshotServiceSetup(props: { serviceId: DModelsServiceId }) {
             <Link level='body-sm' href={KIMI_CODE_API_LINK} target='_blank'>Kimi Code</Link>
           </>
           : isKimiCodeKey ? 'Kimi Code subscription' : 'Kimi Platform'
+<<<<<<< HEAD
         : <AlreadySet overridden={!!moonshotKey} />}
+=======
+        : <AlreadySet />}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       </>}
       value={moonshotKey} onChange={value => updateSettings({ moonshotKey: value })}
       required={needsUserKey} isError={showKeyError}

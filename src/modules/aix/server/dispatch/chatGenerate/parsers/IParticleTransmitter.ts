@@ -5,7 +5,10 @@ export type ParticleServerLogLevel = false | 'srv-log' | 'srv-warn';
 
 export type ParticleCGDialectEndReason = Extract<AixWire_Particles.CGEndReason, 'done-dialect' | 'issue-dialect'>;
 
+<<<<<<< HEAD
 /** Rule: parsers translate each vendor unit 1:1, presentation is a render concern - kb/modules/AIX-ingestion.md lists where this does not hold yet */
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 export interface IParticleTransmitter {
 
   // Parser-initiated Control //
@@ -16,10 +19,14 @@ export interface IParticleTransmitter {
   /** End the current part and flush it, which also calls `setDialectEnded('issue-dialect')` */
   setDialectTerminatingIssue(dialectText: string, symbol: string | null, serverLog: ParticleServerLogLevel): void;
 
+<<<<<<< HEAD
   /**
    * Communicates the finish reason to the client - Data only. Optional `errorText` is a vendor-composed string rendered as a complementary error fragment alongside the generic classification message.
    * Call it after the response content: after a clean or truncated stop reason, an issue is sent as a notice, not as content.
    */
+=======
+  /** Communicates the finish reason to the client - Data only. Optional `errorText` is a vendor-composed string rendered as a complementary error fragment alongside the generic classification message. */
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   setTokenStopReason(reason: AixWire_Particles.GCTokenStopReason, errorText?: string): void;
 
 
@@ -54,9 +61,12 @@ export interface IParticleTransmitter {
 
   /** Appends a hosted resource (e.g. Anthropic container file) - inline content between text fragments */
   appendHostedResource(hres: Extract<AixWire_Particles.PartParticleOp, { p: 'hres' }>): void;
+<<<<<<< HEAD
 
   /** Appends a void notice - inline, display-only, dismissible, never sent upstream (e.g. replayed thinking dropped, file export discarded) */
   appendVoidNotice(vnt: Extract<AixWire_Particles.PartParticleOp, { p: 'vnt' }>): void;
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   /**
    * Creates a FC part, flushing the previous one if needed, and starts adding data to it

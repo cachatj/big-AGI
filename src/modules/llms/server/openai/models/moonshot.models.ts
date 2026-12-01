@@ -2,9 +2,13 @@ import * as z from 'zod/v4';
 
 import { LLM_IF_HOTFIX_NoTemperature, LLM_IF_HOTFIX_StripImages, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision } from '~/common/stores/llms/llms.types';
 
+<<<<<<< HEAD
 import type { DModelParameterId } from '~/common/stores/llms/llms.parameters';
 
 import type { ModelDescriptionSchema, OrtVendorLookupResult } from '../../llm.server.types';
+=======
+import type { ModelDescriptionSchema } from '../../llm.server.types';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 import { llmsDefineModels, fromManualMapping, KnownModel, llmsLabelUncurated } from '../../models.mappings';
 
 // --- Moonshot Model ID inference (auto-derived from _knownMoonshotModels) ---
@@ -33,29 +37,153 @@ const _PS_ReasoningEffort: ModelDescriptionSchema['parameterSpecs'] = [
   { paramId: 'llmVndMiscEffort', enumValues: ['none', 'low', 'high', 'max'] },
 ] as const;
 
+<<<<<<< HEAD
 const _PS_ReasoningEffortNoOff: ModelDescriptionSchema['parameterSpecs'] = [
   { paramId: 'llmVndMiscEffort', enumValues: ['low', 'high', 'max'] },
 ] as const;
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /**
  * Moonshot AI (Kimi) models.
  * - models list: https://platform.kimi.ai/docs/models (was platform.moonshot.ai - now 301 redirect)
+<<<<<<< HEAD
  * - pricing: https://platform.kimi.ai/docs/pricing/chat
  * - API docs: https://platform.kimi.ai/docs/api/chat + https://platform.kimi.ai/docs/api/models-overview (per-model parameter matrix)
  * - updated: 2026-10-23
  * - NOTE: K2 series discontinued on 2026-05-25, kimi-k2.5 on 2026-08-31 (calls 404); kept hidden as OpenRouter still serves them.
  * - NOTE: K2.6 and K2.7 Code close to new accounts on 2026-10-31 and retire by the end of 2026-12.
  * - NOTE: 'sk-kimi-' subscription keys list a separate 6-model catalog from api.kimi.com/coding (see the Kimi Code section below);
+=======
+ * - pricing: https://platform.kimi.ai/docs/pricing/chat is just an index; per-model pages are chat-k3, chat-k27-code, chat-k26, chat-k25, chat-v1
+ * - API docs: https://platform.kimi.ai/docs/api/chat + https://platform.kimi.ai/docs/api/models-overview (per-model parameter matrix)
+ * - updated: 2026-08-06
+ * - NOTE: K2 series (non-2.5/2.6) discontinued on 2026-05-25, removed from API; kept hidden for fallback.
+ * - NOTE: kimi-k2.5 and the moonshot-v1 series are closed to new accounts, with full platform sunset on 2026-08-31.
+ * - NOTE: 'sk-kimi-' subscription keys list a separate 3-model catalog from api.kimi.com/coding (see the Kimi Code section below);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  *   the two catalogs never mix, as each endpoint only lists its own models.
  */
 type _MoonshotModelDef = KnownModel & { pubDate: string };
 
 const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
+<<<<<<< HEAD
+=======
+
+  // Kimi Code subscription models - only listed for 'sk-kimi-' keys via api.kimi.com/coding (probe-verified 2026-07-18).
+  // Subscription-billed: no per-token pricing. All support image/video inputs; prompt caching confirmed (cached_tokens in usage).
+  {
+    idPrefix: 'k3',
+    label: 'Kimi K3', // API display_name: 'K3'
+    pubDate: '20260716',
+    description: 'Kimi K3 on the Kimi Code subscription. Native multimodal with adjustable thinking effort. 1M context (Allegretto+ plans; 262K below).',
+    contextWindow: 1048576,
+    maxCompletionTokens: 131072,
+    interfaces: IF_K2_7_CODE,
+    // API think_efforts: valid ['low', 'high', 'max'], default 'max'; 'none' undocumented but probe-verified to disable thinking
+    parameterSpecs: _PS_ReasoningEffort,
+    benchmark: { cbaElo: 1485 }, // same weights as kimi-k3
+  },
+  {
+    idPrefix: 'kimi-for-coding',
+    label: 'Kimi K2.7 Coding', // API display_name: 'K2.7 Coding'
+    pubDate: '20260601',
+    description: 'K2.7 Code on the Kimi Code subscription. Always-on thinking, native multimodal. 256K context.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2_7_CODE,
+    // no effort spec - thinking is always on and reasoning_effort is ignored (probe-verified)
+    benchmark: { cbaElo: 1461 + 2 }, // same weights as kimi-k2.7-code
+  },
+  {
+    idPrefix: 'kimi-for-coding-highspeed',
+    label: 'Kimi K2.7 Coding Highspeed', // API display_name: 'K2.7 Coding Highspeed'
+    pubDate: '20260601',
+    description: 'High-speed K2.7 Code variant on the Kimi Code subscription (Allegretto+ plans). Always-on thinking, native multimodal. 256K context.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2_7_CODE,
+    benchmark: { cbaElo: 1461 + 1 }, // same weights as kimi-k2.7-code-highspeed
+  },
+
+  // Kimi K3 - 1M-context flagship (native multimodal, always-on thinking at 'max' effort)
+  {
+    idPrefix: 'kimi-k3',
+    label: 'Kimi K3',
+    pubDate: '20260716',
+    description: 'Native multimodal flagship (text, image, video inputs) with thinking on by default. 1M context.',
+    contextWindow: 1048576,
+    maxCompletionTokens: 131072, // API default; configurable up to 1M
+    interfaces: IF_K2_7_CODE, // same surface as K2.7-code: Vision, NoTemperature (probe-verified 2026-07-17: temperature != 1 rejected), always-on Reasoning
+    // reasoning_effort low/high/max is now honored on this endpoint too (re-probed 2026-08-04: 20/87/83 reasoning tokens, vs 129
+    // when unset) - it was silently ignored at K3 launch; thinking {type:'disabled'} still zeroes reasoning despite metadata
+    // 'supports_thinking_type: only' and the OpenAPI K3 schema dropping `thinking`, so keep the Off level
+    parameterSpecs: _PS_ReasoningEffort,
+    chatPrice: { input: 3.00, output: 15.00, cache: { cType: 'oai-ac', read: 0.30 } },
+    benchmark: { cbaElo: 1485 }, // kimi-k3-max
+  },
+
+  // Kimi K2.7-code Series - Code-focused flagship (native multimodal, always-on thinking)
+  {
+    idPrefix: 'kimi-k2.7-code',
+    label: 'Kimi K2.7 Code',
+    pubDate: '20260601',
+    description: 'Code-focused multimodal model (text, image, video inputs) with always-on thinking. ~180 tok/s output (up to 260 in short contexts for highspeed). 256K context.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2_7_CODE,
+    // no _PS_Reasoning - thinking is always on (cannot be disabled)
+    chatPrice: { input: 0.95, output: 4.00, cache: { cType: 'oai-ac', read: 0.19 } },
+    benchmark: { cbaElo: 1461 + 2 } // not available yet, assuming kimi-k2.6 + 2
+  },
+  {
+    idPrefix: 'kimi-k2.7-code-highspeed',
+    label: 'Kimi K2.7 Code Highspeed',
+    pubDate: '20260601',
+    description: 'High-speed code variant with ~180 tok/s output (up to 260 in short contexts). Native multimodal with always-on thinking. 256K context.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2_7_CODE,
+    chatPrice: { input: 1.90, output: 8.00, cache: { cType: 'oai-ac', read: 0.38 } },
+    benchmark: { cbaElo: 1461 + 1 } // not available yet, assuming kimi-k2.6 + 1
+  },
+
+  // Kimi K2.6 Series - General-purpose flagship (native multimodal, thinking + non-thinking)
+  {
+    idPrefix: 'kimi-k2.6',
+    label: 'Kimi K2.6',
+    pubDate: '20260420',
+    description: 'Native multimodal flagship (text, image, video inputs) with thinking and non-thinking modes. Stronger long-form coding, improved instruction compliance and self-correction. 256K context.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2_5,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 0.95, output: 4.00, cache: { cType: 'oai-ac', read: 0.16 } },
+    benchmark: { cbaElo: 1461 } // kimi-k2.6
+  },
+
+  // Kimi K2.5 Series - still API-listed and priced, but closed to new accounts and sunset on 2026-08-31
+  {
+    idPrefix: 'kimi-k2.5',
+    label: 'Kimi K2.5',
+    pubDate: '20260127',
+    description: 'Supports vision (images/videos), thinking mode, and Agent tasks. 256K context. Sunset on 2026-08-31.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2_5,
+    parameterSpecs: _PS_Reasoning,
+    chatPrice: { input: 0.60, output: 3.00, cache: { cType: 'oai-ac', read: 0.10 } },
+    benchmark: { cbaElo: 1451 }, // kimi-k2.5-thinking
+  },
+
+  // Kimi K2 Series - discontinued on 2026-05-25, removed from API
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Kimi Code subscription models - only listed for 'sk-kimi-' keys via api.kimi.com/coding (probe-verified 2026-07-18).
   // Subscription-billed: no per-token pricing. All support image/video inputs (k3-256k: image only); prompt caching confirmed (cached_tokens in usage).
   {
+<<<<<<< HEAD
     idPrefix: 'k3.1-pro',
     label: 'Kimi K3.1 Pro',
     pubDate: '20261023',
@@ -65,6 +193,19 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     interfaces: IF_K2_7_CODE,
     parameterSpecs: _PS_ReasoningEffortNoOff, // effort low/high/max (default 'max'); thinking off is rejected (HTTP 400)
     benchmark: { cbaElo: 1489 + 2 }, // same weights as kimi-k3.1-pro
+=======
+    hidden: true,
+    idPrefix: 'kimi-k2-thinking-turbo',
+    label: 'Kimi K2 Thinking Turbo',
+    pubDate: '20251106',
+    description: 'Discontinued. High-speed reasoning model with thinking and tool calling. 256K context.',
+    contextWindow: 262144,
+    maxCompletionTokens: 65536,
+    interfaces: IF_K2_REASON,
+    // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }], // NOT WORKING YET
+    chatPrice: { input: 1.15, output: 8.00, cache: { cType: 'oai-ac', read: 0.15 } },
+    benchmark: { cbaElo: 1430 }, // kimi-k2-thinking-turbo
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   },
   {
     idPrefix: 'k3.1-pro-highspeed',
@@ -233,7 +374,11 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     maxCompletionTokens: 65536,
     interfaces: IF_K2_REASON,
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
+<<<<<<< HEAD
     chatPrice: { input: 0.60, output: 2.50, cache: { read: 0.15 } },
+=======
+    chatPrice: { input: 0.60, output: 2.50, cache: { cType: 'oai-ac', read: 0.15 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     benchmark: { cbaElo: 1418 + 2 }, // UNKNOWN +2 over 0905, to be at the top here
   },
 
@@ -248,7 +393,11 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     maxCompletionTokens: 32768,
     interfaces: IF_K2,
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
+<<<<<<< HEAD
     chatPrice: { input: 0.60, output: 2.50, cache: { read: 0.15 } },
+=======
+    chatPrice: { input: 0.60, output: 2.50, cache: { cType: 'oai-ac', read: 0.15 } },
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
     isPreview: true,
     benchmark: { cbaElo: 1418 }, // kimi-k2-0905-preview
   },
@@ -262,11 +411,99 @@ const _knownMoonshotModels = llmsDefineModels<_MoonshotModelDef>()([
     maxCompletionTokens: 16384,
     interfaces: IF_K2,
     // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
+<<<<<<< HEAD
     chatPrice: { input: 0.60, output: 2.50, cache: { read: 0.15 } },
     isPreview: true,
     benchmark: { cbaElo: 1418 }, // kimi-k2-0711-preview
   },
 
+=======
+    chatPrice: { input: 0.60, output: 2.50, cache: { cType: 'oai-ac', read: 0.15 } },
+    isPreview: true,
+    benchmark: { cbaElo: 1418 }, // kimi-k2-0711-preview
+  },
+  {
+    hidden: true,
+    idPrefix: 'kimi-k2-turbo-preview',
+    label: 'Kimi K2 Turbo (Preview)',
+    pubDate: '20250801',
+    description: 'High-speed variant with 60-100 tokens/second output. 256K context. Optimized for real-time applications and agentic tasks.',
+    contextWindow: 262144,
+    maxCompletionTokens: 32768,
+    interfaces: IF_K2,
+    // parameterSpecs: [{ paramId: 'llmVndMoonshotWebSearch' }],
+    chatPrice: { input: 1.15, output: 8.00, cache: { cType: 'oai-ac', read: 0.15 } },
+    isPreview: true,
+  },
+
+  // Legacy Moonshot V1 Models (deprecated, closed to new accounts, sunset on 2026-08-31)
+  {
+    idPrefix: 'moonshot-v1-128k',
+    label: 'V1 128K',
+    pubDate: '20240206',
+    description: 'Legacy V1 model with 128K context. Sunset on 2026-08-31 - use Kimi K3 instead.',
+    contextWindow: 131072,
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
+    chatPrice: { input: 2.00, output: 5.00 },
+    hidden: true,
+  },
+  {
+    idPrefix: 'moonshot-v1-32k',
+    label: 'V1 32K',
+    pubDate: '20240206',
+    description: 'Legacy V1 model with 32K context. Sunset on 2026-08-31 - use Kimi K3 instead.',
+    contextWindow: 32768,
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
+    chatPrice: { input: 1.00, output: 3.00 },
+    hidden: true,
+  },
+  {
+    idPrefix: 'moonshot-v1-8k',
+    label: 'V1 8K',
+    pubDate: '20240206',
+    description: 'Legacy V1 model with 8K context. Sunset on 2026-08-31 - use Kimi K3 instead.',
+    contextWindow: 8192,
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
+    chatPrice: { input: 0.20, output: 2.00 },
+    hidden: true,
+  },
+
+  // Vision Models (same 2026-08-31 sunset as the rest of the V1 series)
+  {
+    // hidden: false, not hidden - only non-hidden vision for now
+    idPrefix: 'moonshot-v1-128k-vision-preview',
+    label: 'V1 128K Vision (Preview)',
+    pubDate: '20250115',
+    description: 'Legacy vision model with 128K context. Sunset on 2026-08-31 - use Kimi K3 instead.',
+    contextWindow: 131072,
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
+    chatPrice: { input: 2.00, output: 5.00 },
+    isPreview: true,
+  },
+  {
+    idPrefix: 'moonshot-v1-32k-vision-preview',
+    label: 'V1 32K Vision (Preview)',
+    pubDate: '20250115',
+    description: 'Legacy vision model with 32K context. Sunset on 2026-08-31 - use Kimi K3 instead.',
+    contextWindow: 32768,
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
+    chatPrice: { input: 1.00, output: 3.00 },
+    isPreview: true,
+    hidden: true,
+  },
+  {
+    idPrefix: 'moonshot-v1-8k-vision-preview',
+    label: 'V1 8K Vision (Preview)',
+    pubDate: '20250115',
+    description: 'Legacy vision model with 8K context. Sunset on 2026-08-31 - use Kimi K3 instead.',
+    contextWindow: 8192,
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
+    chatPrice: { input: 0.20, output: 2.00 },
+    isPreview: true,
+    hidden: true,
+  },
+
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 ]);
 
 

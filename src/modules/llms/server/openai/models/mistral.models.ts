@@ -12,9 +12,15 @@ const DEV_DEBUG_MISTRAL_MODELS = Release.IsNodeDevBuild; // not in staging to re
 
 
 // [Mistral]
+<<<<<<< HEAD
 // Updated 2026-10-11
 // - models on: https://docs.mistral.ai/models/overview (redirects to /models; cards at /models/<slug>)
 // - pricing on: https://docs.mistral.ai/inference/pricing (now server-rendered; cards carry the same numbers)
+=======
+// Updated 2026-08-04
+// - models on: https://docs.mistral.ai/models/overview
+// - pricing on: https://docs.mistral.ai/models/model-cards/ (per-model card; the mistral.ai/pricing table is client-rendered)
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 // - benchmark elo on CBA
 // - prompt caching: the pricing table publishes a 'Cached input' rate (10% of input) for every priced row, modeled below as cache.read;
 //   it is opt-in, not automatic (2026-08-17 probe on mistral-small-latest, 32617-token prompt: 3 identical requests without
@@ -24,12 +30,17 @@ const DEV_DEBUG_MISTRAL_MODELS = Release.IsNodeDevBuild; // not in staging to re
 type _MistralModelDef = {
   label?: string; // override the API-provided name
   pubDate: string; // YYYYMMDD - earliest public availability (announcement / La Plateforme / HF upload)
+<<<<<<< HEAD
   chatPrice?: { input: number; output: number; cache?: { read: number } };
+=======
+  chatPrice?: { input: number; output: number };
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   benchmark?: { cbaElo: number };
   parameterSpecs?: ModelDescriptionSchema['parameterSpecs'];
   hidden?: boolean;
 };
 
+<<<<<<< HEAD
 // [Mistral, 2026-08-17] reasoning_effort: Medium 3.5 (2604) and Small 4 (2603) accept exactly none|high (probed), every
 // other Mistral-built model rejects the field. Alias rows carry their own defs, so each repeats the spec.
 // [Mistral, 2026-10-07] Large 4 accepts the same none|high (probed; it thinks when the field is omitted).
@@ -106,6 +117,56 @@ const _knownMistralModelDetails: Record<string, _MistralModelDef> = {
   'zai-glm-latest': { pubDate: '20260814', chatPrice: { input: 1.4, output: 4.4, cache: { read: 0.14 } }, parameterSpecs: _PS_MistralGlm53Effort, hidden: true }, // -> zai-glm-5-3
   'zai-glm-5-2': { label: 'Z.ai GLM 5.2', pubDate: '20260616', chatPrice: { input: 1.4, output: 4.4, cache: { read: 0.14 } }, parameterSpecs: _PS_MistralGlmEffort, benchmark: { cbaElo: 1471 - 2 }, hidden: true }, // DEPRECATED 2026-09-29, retires 2026-10-31 -> GLM 5.3; 1M ctx, 128k max output (lmarena: glm-5.2-max - 2, yield to native vendor)
   'glm-5-2': { pubDate: '20260616', chatPrice: { input: 1.4, output: 4.4, cache: { read: 0.14 } }, parameterSpecs: _PS_MistralGlmEffort, hidden: true }, // -> zai-glm-5-2
+=======
+const _knownMistralModelDetails: Record<string, _MistralModelDef> = {
+
+  // Premier models - Mistral 3 (Dec 2025)
+  'mistral-large-2512': { pubDate: '20251202', chatPrice: { input: 0.5, output: 1.5 }, benchmark: { cbaElo: 1415 } }, // Mistral Large 3 - MoE 41B active / 675B total (leaderboard: mistral-large-3 = 1415)
+  'mistral-large-latest': { pubDate: '20251202', chatPrice: { input: 0.5, output: 1.5 }, hidden: true }, // → 2512
+
+  'mistral-medium-2604': { label: 'Mistral Medium (2604)', pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, benchmark: { cbaElo: 1427 } }, // Mistral Medium 3.5 - frontier-class multimodal, adjustable reasoning (reasoning_effort: none|high), Modified MIT (leaderboard: mistral-medium-3.5 = 1427)
+  'mistral-medium-2508': { pubDate: '20250812', chatPrice: { input: 0.4, output: 2 }, benchmark: { cbaElo: 1409 }, hidden: true }, // Mistral Medium 3.1 (retires 2026-08-31)
+  'mistral-medium-2505': { pubDate: '20250507', chatPrice: { input: 0.4, output: 2 }, benchmark: { cbaElo: 1387 }, hidden: true }, // Mistral Medium 3 (retires 2026-08-31)
+  'mistral-medium-latest': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604
+  'mistral-medium': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604 (the legacy 2312 prototype ID was reassigned)
+  'mistral-medium-3-5': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604
+  'mistral-medium-3.5': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604
+  'mistral-medium-3': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604
+  'mistral-vibe-cli-latest': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604 (Vibe CLI alias)
+  'mistral-vibe-cli-with-tools': { pubDate: '20260428', chatPrice: { input: 1.5, output: 7.5 }, hidden: true }, // → 2604 (Vibe CLI alias)
+
+  'devstral-2512': { label: 'Devstral 2 (2512)', pubDate: '20251209', chatPrice: { input: 0.4, output: 2 }, hidden: true }, // Devstral 2 - 123B coding agents (deprecated, retires 2026-08-31 → Mistral Medium 3.5)
+  'devstral-latest': { label: 'Devstral 2 (latest)', pubDate: '20251209', chatPrice: { input: 0.4, output: 2 }, hidden: true }, // symlink
+  'devstral-medium-latest': { label: 'Devstral 2 (latest)', pubDate: '20251209', chatPrice: { input: 0.4, output: 2 }, hidden: true }, // symlink
+  'mistral-code-agent-latest': { label: 'Devstral 2 (latest)', pubDate: '20251209', chatPrice: { input: 0.4, output: 2 }, hidden: true }, // alternate ID for devstral-latest
+
+  'codestral-2508': { pubDate: '20250730', chatPrice: { input: 0.3, output: 0.9 } }, // code generation (Codestral 25.08)
+  'codestral-latest': { pubDate: '20250730', chatPrice: { input: 0.3, output: 0.9 }, hidden: true }, // symlink
+  'mistral-code-latest': { pubDate: '20250730', chatPrice: { input: 0.3, output: 0.9 }, hidden: true }, // symlink
+  'mistral-code-fim-latest': { pubDate: '20250730', chatPrice: { input: 0.3, output: 0.9 }, hidden: true }, // symlink
+
+  'voxtral-small-2507': { pubDate: '20250715', chatPrice: { input: 0.1, output: 0.3 } }, // voice (text tokens)
+  'voxtral-small-latest': { pubDate: '20250715', chatPrice: { input: 0.1, output: 0.3 }, hidden: true }, // symlink
+
+  // Ministral 3 family (Dec 2025) - multimodal, multilingual, Apache 2.0
+  'ministral-14b-2512': { pubDate: '20251202', chatPrice: { input: 0.2, output: 0.2 } }, // Ministral 3 14B
+  'ministral-14b-latest': { pubDate: '20251202', chatPrice: { input: 0.2, output: 0.2 }, hidden: true }, // symlink
+
+  'ministral-8b-2512': { pubDate: '20251202', chatPrice: { input: 0.15, output: 0.15 } }, // Ministral 3 8B
+  'ministral-8b-latest': { pubDate: '20251202', chatPrice: { input: 0.15, output: 0.15 }, hidden: true }, // symlink
+
+  'ministral-3b-2512': { pubDate: '20251202', chatPrice: { input: 0.1, output: 0.1 } }, // Ministral 3 3B
+  'ministral-3b-latest': { pubDate: '20251202', chatPrice: { input: 0.1, output: 0.1 }, hidden: true }, // symlink
+
+  // Open models
+  'mistral-small-2603': { pubDate: '20260316', chatPrice: { input: 0.15, output: 0.6 } }, // Mistral Small 4 - 119B hybrid (instruct+reasoning+coding), 256k ctx, reasoning_effort: none|high
+  'mistral-small-latest': { pubDate: '20260316', chatPrice: { input: 0.15, output: 0.6 }, hidden: true }, // → 2603
+  'magistral-small-latest': { pubDate: '20260316', chatPrice: { input: 0.15, output: 0.6 }, hidden: true }, // → 2603 (the Magistral Small line was folded into Small 4)
+  'mistral-vibe-cli-fast': { pubDate: '20260316', chatPrice: { input: 0.15, output: 0.6 }, hidden: true }, // → 2603 (Vibe CLI alias)
+
+  'labs-leanstral-1-5-1': { label: 'Leanstral 1.5', pubDate: '20260630', chatPrice: { input: 0, output: 0 } }, // Lean 4 formal proof engineering, Small 4 derivative (Labs, free, retires 2026-09-30)
+  'labs-leanstral-1-5': { pubDate: '20260630', chatPrice: { input: 0, output: 0 }, hidden: true }, // symlink
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // Legacy (kept for reference, no longer in API)
   'open-mistral-7b': { pubDate: '20230927', chatPrice: { input: 0.25, output: 0.25 }, hidden: true },
@@ -261,7 +322,11 @@ export function mistralModels(wireModels: unknown): ModelDescriptionSchema[] {
       contextWindow: max_context_length ?? null, // schema requires the field today; null (not a guess) if it ever loosens
       interfaces: _mistralCapabilitiesToInterfaces(capabilities, id),
       // maxCompletionTokens: ...
+<<<<<<< HEAD
       // benchmark, chatPrice, parameterSpecs, hidden: provided by extraDetails below:
+=======
+      // benchmark, chatPrice, hidden: provided by extraDetails below:
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       ...extraDetails,
       // Override hidden only if not explicitly set in extraDetails
       hidden: extraDetails.hidden ?? !notSymlinks.includes(id),

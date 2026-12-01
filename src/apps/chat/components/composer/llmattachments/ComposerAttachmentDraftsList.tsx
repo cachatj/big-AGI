@@ -1,6 +1,11 @@
 import * as React from 'react';
 
+<<<<<<< HEAD
 import { Box, ListDivider } from '@mui/joy';
+=======
+import { CircularProgress, ListDivider, ListItemDecorator, MenuItem } from '@mui/joy';
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 import type { AgiAttachmentPromptsData } from '~/modules/aifn/agiattachmentprompts/useAgiAttachmentPrompts';
 
@@ -10,12 +15,21 @@ import type { AttachmentEnrichmentSummary, IAttachmentEnrichment } from '~/commo
 import { AttachmentDraftsList } from '~/common/attachment-drafts/attachment-drafts-ui/AttachmentDraftsList';
 
 import { LLMAttachmentsPromptsButtonMemo } from './LLMAttachmentsPromptsButton';
+<<<<<<< HEAD
 import { MessageFragmentOrderControl } from './MessageFragmentOrderControl';
+=======
+import { ViewDocPartModal } from '../../message/fragments-content/ViewDocPartModal';
+import { ViewImageRefPartModal } from '../../message/fragments-content/ViewImageRefPartModal';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 /**
  * Composer-specific wrapper around the generic AttachmentDraftsList.
+<<<<<<< HEAD
  * Provides: the AI prompts button and the group ordering menu item.
+=======
+ * Provides: viewer modals, AI prompts button, "What can I do?" menu item.
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
  */
 export function ComposerAttachmentDraftsList(props: {
   attachmentDrafts: AttachmentDraft[],
@@ -23,15 +37,21 @@ export function ComposerAttachmentDraftsList(props: {
   enrichment: IAttachmentEnrichment,
   enrichmentSummary: AttachmentEnrichmentSummary,
   agiAttachmentPrompts: AgiAttachmentPromptsData,
+<<<<<<< HEAD
   hasLiveImages?: boolean,
   hasPendingMedia?: boolean,
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   onAttachmentDraftsAction: (attachmentDraftId: AttachmentDraftId | null, actionId: AttachmentDraftsAction) => void,
 }) {
 
   const { agiAttachmentPrompts, attachmentDrafts } = props;
 
+<<<<<<< HEAD
   const hasOtherContent = props.hasLiveImages || props.hasPendingMedia;
 
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
   // memo components
 
@@ -43,6 +63,7 @@ export function ComposerAttachmentDraftsList(props: {
 
   // memo rendering functions
 
+<<<<<<< HEAD
   const renderOverallMenuExtra = React.useCallback(() => <>
 
     {/* Group ordering control  */}
@@ -60,12 +81,32 @@ export function ComposerAttachmentDraftsList(props: {
     {/*</>}*/}
 
   </>, []);
+=======
+  const renderDocViewer = React.useCallback(
+    (part: React.ComponentProps<typeof ViewDocPartModal>['docPart'], onClose: () => void) =>
+      <ViewDocPartModal docPart={part} onClose={onClose} />
+    , []);
+
+  const renderImageViewer = React.useCallback(
+    (part: React.ComponentProps<typeof ViewImageRefPartModal>['imageRefPart'], onClose: () => void) =>
+      <ViewImageRefPartModal imageRefPart={part} onClose={onClose} />
+    , []);
+
+  const renderOverallMenuExtra = React.useCallback(() => <>
+    <MenuItem color='primary' variant='soft' onClick={agiAttachmentPrompts.refetch} disabled={!attachmentDrafts.length || agiAttachmentPrompts.isFetching}>
+      <ListItemDecorator>{agiAttachmentPrompts.isFetching ? <CircularProgress size='sm' /> : <AutoFixHighIcon />}</ListItemDecorator>
+      What can I do?
+    </MenuItem>
+    <ListDivider />
+  </>, [agiAttachmentPrompts.isFetching, agiAttachmentPrompts.refetch, attachmentDrafts.length]);
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
   return (
     <AttachmentDraftsList
       attachmentDraftsStoreApi={props.attachmentDraftsStoreApi}
       attachmentDrafts={attachmentDrafts}
+<<<<<<< HEAD
       showWhenEmpty={hasOtherContent}
       enrichment={props.enrichment}
       enrichmentSummary={props.enrichmentSummary}
@@ -77,6 +118,14 @@ export function ComposerAttachmentDraftsList(props: {
           </Box>
         )
       }
+=======
+      enrichment={props.enrichment}
+      enrichmentSummary={props.enrichmentSummary}
+      onAttachmentDraftsAction={props.onAttachmentDraftsAction}
+      startDecorator={startDecorator}
+      renderDocViewer={renderDocViewer}
+      renderImageViewer={renderImageViewer}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
       renderOverallMenuExtra={renderOverallMenuExtra}
     />
   );

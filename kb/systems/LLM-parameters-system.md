@@ -63,7 +63,11 @@ The AIX client transforms DLLM parameters to wire protocol format. This layer ha
 
 Server-side adapters translate AIX parameters to vendor APIs. Each vendor may interpret parameters differently:
 
+<<<<<<< HEAD
 - **OpenAI Chat Completions**: `reasoningEffort` -> `reasoning_effort`. GPT-6 there: `max` 400s, and function tools need effort `none` (Sol, Luna) or fail at any effort (Astra)
+=======
+- **OpenAI**: `vndEffort` -> `reasoning_effort`
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 - **Perplexity**: Reuses OpenAI parameter format
 - **OpenAI Responses API**: Maps to structured reasoning config with additional logic (`reasoning.effort`, `summary`, `context: 'all_turns'` on gpt-5.4+, `mode`, `service_tier`; see `kb/modules/LLM-openai-responses.md`)
 

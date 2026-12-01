@@ -9,8 +9,13 @@ import { findServiceAccessOrThrow } from '~/modules/llms/vendors/vendor.helpers'
 
 // IMPORTANT: Import TYPE (!)
 import type { T2iCreateImageOutput, T2iGenerateOptions } from '../t2i.server';
+<<<<<<< HEAD
 import type { DalleImageQualityGI, DalleModelId, DalleModelSelection, DalleSizeGI, DProfileDalle } from '../t2i.types';
 import { clampGPTImageQuality, isGPTImage25ModelId, resolveDalleModelId } from '../t2i.config';
+=======
+import type { DalleImageQuality, DalleModelId, DalleModelSelection, DalleSize, DProfileDalle } from '../t2i.types';
+import { getImageModelFamily, resolveDalleModelId } from '../t2i.config';
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 
 /**
@@ -35,6 +40,15 @@ export async function openAIGenerateImagesOrThrow(
     dalleOutputFormatGI,
     dalleOutputCompressionGI,
     dalleModerationGI,
+<<<<<<< HEAD
+=======
+    // -- D3
+    dalleSizeD3,
+    dalleQualityD3,
+    dalleStyleD3,
+    // -- D2
+    dalleSizeD2,
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   } = profile;
 
   // Resolve the actual model to use (null = latest)
@@ -72,7 +86,16 @@ export async function openAIGenerateImagesOrThrow(
       access: findServiceAccessOrThrow<{}, OpenAIAccessSchema>(modelServiceIdForAccess).transportAccess,
       // [LocalAI, 2025-11-18] LocalAI uses the default model 'stablediffusion' and we don't have any dynamic model selection yet
       generationConfig: modelVendor === 'localai' ? {
+<<<<<<< HEAD
         model: dalleModelId === 'gpt-image-1-mini' ? 'dreamshaper' : 'stablediffusion',
+=======
+        model: dalleModelId === 'gpt-image-2' ? 'stablediffusion'
+          : dalleModelId === 'gpt-image-1' ? 'stablediffusion'
+            : dalleModelId === 'gpt-image-1-mini' ? 'dreamshaper'
+              : dalleModelId === 'dall-e-3' ? 'sd-3.5-large-ggml'
+                : dalleModelId === 'dall-e-2' ? 'sd-3.5-medium-ggml'
+                  : 'dreamshaper',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         prompt,
         count: imageCount,
         // [LocalAI] size mapping - FIXME! - TEMP CODE
@@ -80,8 +103,13 @@ export async function openAIGenerateImagesOrThrow(
           : dalleSizeGI === '1024x1536' ? '256x256'
             : '1024x1024',
         response_format: 'b64_json',
+<<<<<<< HEAD
       } : {
         model: dalleModelId,
+=======
+      } : getImageModelFamily(dalleModelId) === 'gpt-image' ? {
+        model: dalleModelId as 'gpt-image-2' | 'gpt-image-1.5' | 'gpt-image-1' | 'gpt-image-1-mini',
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
         prompt: prompt.slice(0, 32000 - 1), // GPT Image family accepts much longer prompts
         count: imageCount,
         size: dalleSizeGI,
@@ -166,8 +194,11 @@ export async function openAIGenerateImagesOrThrow(
 
 export function openAIImageModelsGeneratorName(dalleModelSelection: DalleModelSelection) {
   const dalleModelId = resolveDalleModelId(dalleModelSelection);
+<<<<<<< HEAD
   if (dalleModelId === 'gpt-image-2.5-flare') return 'GPT Image 2.5 Flare';
   if (dalleModelId === 'gpt-image-2.5-sunburst') return 'GPT Image 2.5 Sunburst';
+=======
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
   if (dalleModelId === 'gpt-image-2') return 'GPT Image 2';
   if (dalleModelId === 'gpt-image-1.5') return 'GPT Image 1.5';
   if (dalleModelId === 'gpt-image-1') return 'GPT Image 1';
@@ -176,6 +207,7 @@ export function openAIImageModelsGeneratorName(dalleModelSelection: DalleModelSe
 }
 
 /**
+<<<<<<< HEAD
  * Pricing data for the GPT Image family, per $1M tokens. Source: https://platform.openai.com/docs/pricing
  * Cached-input discounts exist (gpt-image-2.5/2/1.5: $2/img $1.25/txt, gpt-image-1: $2.50/img $1.25/txt,
  * gpt-image-1-mini: $0.25/img $0.20/txt) but are not tracked here yet - add when the usage field is wired up.
@@ -188,12 +220,34 @@ const IMAGE_MODEL_PRICING = {
   'gpt-image-1':            { inputText: 5.00, inputImage: 10.00, outputImage: 40.00 },
   'gpt-image-1-mini':       { inputText: 2.00, inputImage:  2.50, outputImage:  8.00 },
 } as const satisfies Record<DalleModelId, { inputText: number, inputImage: number, outputImage: number }>;
+=======
+ * Pricing data for OpenAI image models (per 1M tokens/images)
+ * Source: https://platform.openai.com/docs/pricing
+ */
+const IMAGE_MODEL_PRICING = {
+  // Token-based pricing (GPT Image family). Per $1M tokens. Note: chatgpt-image-latest mirrors gpt-image-1.5.
+  // Cached-input discounts exist (gpt-image-2/1.5: $2/img $1.25/txt, gpt-image-1: $2.50/img $1.25/txt,
+  // gpt-image-1-mini: $0.25/img $0.20/txt) but are not tracked here yet - add when the usage field is wired up.
+  'gpt-image-2':      { inputText: 5.00, inputImage:  8.00, outputImage: 30.00 },
+  'gpt-image-1.5':    { inputText: 5.00, inputImage:  8.00, outputImage: 32.00 },
+  'gpt-image-1':      { inputText: 5.00, inputImage: 10.00, outputImage: 40.00 },
+  'gpt-image-1-mini': { inputText: 2.00, inputImage:  2.50, outputImage:  8.00 },
+  // Fixed pricing models handled separately in openAIImageModelsPricing()
+  'dall-e-3': null,
+  'dall-e-2': null,
+} as const;
+
+function openAIImageModelsPrice(modelId: DalleModelId): undefined | { inputText: number, inputImage: number, outputImage: number } {
+  return IMAGE_MODEL_PRICING[modelId] || undefined;
+}
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /**
  * Output image tokens per quality and size - the billing basis for the GPT Image family (x outputImage price).
  * OpenAI only publishes the gpt-image-1 table; the 2.5 and 2 rows are `usage.output_tokens` measured on 2026-09-09.
  * Each generation re-ladders: gpt-image-2 'medium' = gpt-image-2.5 'high', gpt-image-2 'high' = gpt-image-2.5 'max'.
  */
+<<<<<<< HEAD
 type _GITokensBySize = Record<DalleSizeGI, number>; // [1024x1024, 1536x1024, 1024x1536]
 const _giTok = (square: number, landscape: number, portrait: number): _GITokensBySize => ({ '1024x1024': square, '1536x1024': landscape, '1024x1536': portrait });
 const GPT_IMAGE_OUTPUT_TOKENS: Record<'gpt-image-2.5' | 'gpt-image-2' | 'gpt-image-1', Partial<Record<DalleImageQualityGI, _GITokensBySize>>> = {
@@ -215,6 +269,10 @@ const GPT_IMAGE_OUTPUT_TOKENS: Record<'gpt-image-2.5' | 'gpt-image-2' | 'gpt-ima
     high: _giTok(4160, 6208, 6240),
   },
 };
+=======
+export function openAIImageModelsPricing(modelId: DalleModelId, quality: DalleImageQuality, size: DalleSize): string {
+  if (getImageModelFamily(modelId) === 'gpt-image') {
+>>>>>>> 98238cdbe3eaa47ed17bf788727e8a367094f84d
 
 /** Estimated output-image cost for one image, from the measured token table and the per-model output price. */
 export function openAIImageModelsPricing(modelId: DalleModelId, quality: DalleImageQualityGI, size: DalleSizeGI): string {
