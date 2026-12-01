@@ -29,25 +29,26 @@ const _togetherAIDenyList: string[] = [
   'devuser/test',
   'test-lora',
   'test/test',
+  'together/Tev1-', // single-letter decision classifier, not a chat model
 ];
 
-// Retired from serverless but still listed WITH a non-zero price (so the 0/0 'not serverless-priced' rule below
-// does not catch them): a chat call returns 400 'Unable to access non-serverless model'. /v1/models exposes no
-// field that separates the two - only a live probe or the docs serverless table does, so this is an exact-id list.
-// Full sweep 2026-08-27 (1-token probe over all 73 priced chat rows): 20 answer, 3 (Qwen3.6-Plus/3.7-Plus/3.7-Max)
-// 400 'only supports streaming' (alive - the probe is non-streaming), 49 return the non-serverless 400, and
-// zai-org/GLM-4.5-Air-FP8 answers a persistent 503. The 23 survivors match the chat rows on
-// https://docs.together.ai/docs/serverless-models except two: that page also carries Prism-ML/Ternary-Bonsai-27B
-// (serverless but 0/0-priced, so outside the 73) and omits arize-ai/qwen-2-1.5b-instruct (priced 0.1/0.1 and
-// answering) - re-run the sweep when either page moves.
-// Accepted cost: a user who owns a dedicated endpoint for one of these ids no longer sees it.
+// Retired from serverless but still priced non-zero, so the 0/0 rule below misses them: chat calls return
+// 400 'Unable to access non-serverless model' (Kimi-K2.6: 'all configured deployments are stopped'). /v1/models
+// has no field for this - only a live probe or the docs serverless table separates the two, hence this exact-id list.
+// Sweep 2026-10-21 (1-token probe, 78 priced chat rows; send a curl-like User-Agent, Cloudflare 403s Python's with
+// error 1010): all 54 entries below dead, 20 alive. The other 4, Qwen3.6-Plus/3.7-Plus/3.7-Max/3.8-Flash, are proxied
+// to Alibaba and 403 'third_party_data_sharing_blocked' until the org opts in at api.together.ai/settings/privacy - kept.
+// Alive but off https://docs.together.ai/docs/serverless-models: DeepSeek-V4-Flash-0731, Llama-3.3-70B-Instruct-Turbo,
+// arize-ai/qwen-2-1.5b-instruct.
+// Membership rotates fast in both directions ('created' gets re-stamped) - probe, never trust this list's age.
+// Accepted cost: a user with a dedicated endpoint for one of these ids no longer sees it.
 const _togetherAIRetiredIds = new Set<string>([
   // zai-org
   'zai-org/GLM-5.1', // deprecated 2026-07-10 (row now labeled 'GLM 5.1 FP4')
   'zai-org/GLM-5', // deprecated 2026-06-22
   'zai-org/GLM-4.7', // deprecated 2026-04-02
   'zai-org/GLM-4.6', // 400 non-serverless (fine-tuning removal 2026-07-29)
-  'zai-org/GLM-4.5-Air-FP8', // deprecated 2026-04-02 (503 'Service unavailable', not the usual 400)
+  'zai-org/GLM-4.5-Air-FP8', // deprecated 2026-04-02
   // Qwen
   'Qwen/QwQ-32B',
   'Qwen/Qwen2-1.5B-Instruct',
@@ -94,10 +95,14 @@ const _togetherAIRetiredIds = new Set<string>([
   'NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO',
   'arcee-ai/trinity-mini',
   'google/gemma-2-27b-it',
+  'google/gemma-4-31B-it',
   'moonshotai/Kimi-K2.5-fp4',
   'moonshotai/Kimi-K2.6', // retired between the 2026-08-17 and -27 sweeps
+  'moonshotai/Kimi-K2.7-Code',
   'nvidia/Llama-3.1-Nemotron-70B-Instruct-HF',
+  'nvidia/nemotron-3-ultra-550b-a55b', // off serverless 2026-08-28
   'nvidia/NVIDIA-Nemotron-Nano-9B-v2',
+  'openai/gpt-oss-20b',
 ]);
 
 // Vision (image input) id patterns - Together publishes no modality field, so these are the explicit
@@ -116,15 +121,17 @@ const _togetherVisionMatches: readonly (string | RegExp)[] = [
   'kimi-k2.6', 'kimi-k2.7', 'kimi-k3', // Moonshot: native visual understanding from K2.6 on
   'inkling', // Thinking Machines: text + image + audio
   'minimax-m3', // MiniMax: M3 only (M2.x accept an image part and drop it)
-  'muse-glimmer', // Meta Muse Glimmer: built-in vision encoder
+  'muse-glimmer', 'muse-spark-open', // Meta Muse open weights: Spark Open scaling (156 -> 1516 prompt tokens) + color check 2026-10-21
   'bonsai-27b', // PrismML Bonsai: low-bit build of the multimodal Qwen3.6-27B
   'molmo', // AI2 vision-language
   'gemma-4', // verified live, see gemini.models.ts
   'gemma-3n', // Gemma 3n E2B/E4B are multimodal
   /gemma-3-(4b|12b|27b)/, // Gemma 3 4B+ are multimodal (1B/270M are text-only)
   /qwen3\.[56]-/, 'qwen3.7-plus', // Qwen 3.5/3.6 (all variants) and 3.7-Plus take image (3.7-Max does not)
+  'qwen3.8-flash', // scaling (123 -> 843 prompt tokens) + color check 2026-08-31; NOT all of qwen3.8: Together's Qwen3.8-2.4T-A95B is a text-only NVFP4 quant ('is not a multimodal model'), unlike Fireworks' serving of the same weights
   /glm-\d[\d.]*v\b/, // Z.ai vision line (GLM-4.5V, GLM-5V)
   'glm-5.3-flash', // multimodal Flash base, scaling+color check 2026-08-27 (the glm-5.3 text flagship rejects images), see zai.models.ts
+  'deepseek-v4.1-flash', // natively multimodal, incl. -1017; flat +186/image up to 512px, +654 at 1024px, color check passes
   '-omni', // omni-modal (Nemotron 3 Nano Omni)
   '-ocr', // OCR models are image-in by definition
 ];
@@ -138,12 +145,12 @@ const _togetherVisionMatches: readonly (string | RegExp)[] = [
 // Editorial release dates for Together-hosted third-party models, keyed by Together model id.
 // The ONLY source of pubDate for this vendor (besides the manual mappings above); keep dates
 // consistent with the publisher's own catalog where we have one (e.g. deepseek.models.ts).
+// Keys for currently-retired ids stay - the serverless set rotates back, and a deleted date must be re-researched.
 const _togetherEditorialPubDates: Record<string, string> = {
   'openai/gpt-oss-120b': '20250805', // = groq.models.ts / cerebras.models.ts 'gpt-oss-120b'
   'openai/gpt-oss-20b': '20250805',
   'Qwen/Qwen3.5-9B': '20260302', // HF public 2026-03-02, follow-up to the 20260225 Qwen3.5 open-weights drop (no alibaba.models.ts id)
   'google/gemma-4-31B-it': '20260402', // = gemini.models.ts 'models/gemma-4-31b-it'
-  'pearl-ai/gemma-4-31b-it': '20260402', // = google/gemma-4-31B-it above (same weights, third-party serve)
   'Qwen/Qwen3.6-Plus': '20260402', // = alibaba.models.ts 'qwen3.6-plus'
   'moonshotai/Kimi-K2.6': '20260420', // = moonshot.models.ts 'kimi-k2.6' (fireworksai.models.ts still says 20260417)
   'deepseek-ai/DeepSeek-V4-Pro': '20260424', // = deepseek.models.ts 'deepseek-v4-pro' (undated id = the 0424 launch weights)
@@ -152,6 +159,7 @@ const _togetherEditorialPubDates: Record<string, string> = {
   'nvidia/nemotron-3-ultra-550b-a55b': '20260604', // = nvidianim.models.ts (NVIDIA HF card: 'Release Date: 06/04/2026 via Hugging Face')
   'moonshotai/Kimi-K2.7-Code': '20260612',
   'zai-org/GLM-5.2': '20260616', // = zai.models.ts 'glm-5.2'
+  'zai-org/GLM-5.2-FP8': '20260616', // dedicated-only quant of the above (0/0-priced, no serverless row)
   'Qwen/Qwen3.7-Max': '20260622', // = alibaba.models.ts 'qwen3.7-max'
   'Prism-ML/Ternary-Bonsai-27B': '20260714', // PrismML announcement (prismml.com/news/bonsai-27b)
   'thinkingmachines/Inkling': '20260714', // = fireworksai.models.ts 'inkling'
@@ -161,8 +169,15 @@ const _togetherEditorialPubDates: Record<string, string> = {
   'meta-models/Muse-Glimmer-30B': '20260810', // Meta announcement (HF repo 2026-08-09)
   'Qwen/Qwen3.8-2.4T-A95B': '20260812', // = alibaba.models.ts 'qwen3.8-2.4t-a95b'
   'deepseek-ai/DeepSeek-V4-Pro-0813': '20260813', // 0813 GA weights, unlike the undated id above
-  'zai-org/GLM-5.3': '20260814', // = zai.models.ts 'glm-5.3' - pre-announced id, delisted from /v1/models by 2026-08-27 (weights still private); kept for relisting
+  'zai-org/GLM-5.3': '20260814', // = zai.models.ts 'glm-5.3' - pre-announced then delisted by 2026-08-27; relisted and serving as of 2026-08-31
+  'zai-org/GLM-5.3-FP8': '20260814', // dedicated-only quant of the above (0/0-priced, no serverless row)
   'zai-org/GLM-5.3-Flash': '20260825', // = zai.models.ts 'glm-5.3-flash' (HF weights 2026-08-25)
+  'Qwen/Qwen3.8-Flash': '20260826', // = alibaba.models.ts 'qwen3.8-flash'
+  'deepseek-ai/DeepSeek-V4.1-Flash': '20260910', // = deepseek.models.ts 'deepseek-flash'
+  'meta-models/Muse-Spark-Open-816B-A42B': '20261015', // = metaai.models.ts 'muse-spark-open'
+  'nvidia/NVIDIA-Nemotron-3.5-Super-VL': '20261015', // NVIDIA launch + OpenRouter slug (HF repos pre-staged 10-12)
+  'reflection/Beam-1.0-501B-A23B': '20261016', // weights public + OpenRouter slug (announced 10-05, signup-only early access)
+  'deepseek-ai/DeepSeek-V4.1-Flash-1017': '20261017', // HF weights + OpenRouter slug; post-training update of V4.1-Flash
 };
 
 /** 'YYYYMMDD' -> Unix epoch seconds (UTC midnight), 0 when absent - for list placement only */
@@ -197,7 +212,7 @@ export function togetherAIModelsToModelDescriptions(wireModels: unknown): ModelD
       if (!_togetherAllowTypes.includes(model.type))
         return false;
 
-      // NOTE: shall we filter out the non-running models?
+      // NOTE: do not filter on `running` - it is false on every row, serverless ones included (2026-10-21).
 
       // filter-out retired-but-still-priced ids
       if (_togetherAIRetiredIds.has(model.id))
@@ -215,7 +230,7 @@ export function togetherAIModelsToModelDescriptions(wireModels: unknown): ModelD
       // no '[?]' marker (evaluated 2026-08-14): API-characterized (`type` filter above) - see llmsLabelUncurated
       const contextWindow = model.context_length || null;
       // pricing: input/output 0/0 means 'not serverless-priced' (dedicated/LoRA-only endpoints,
-      // 96/169 chat models on 2026-08-27), NOT free - Together's actual free tier uses explicit
+      // 98/176 chat models on 2026-10-21), NOT free - Together's actual free tier uses explicit
       // '-Free' id suffixes (none listed today), which we keep honoring as truly free.
       // Exception (2026-08-17): Prism-ML/Ternary-Bonsai-27B is 0/0 yet serverless and priced 'Free' on
       // docs/serverless-models, so it surfaces with no price rather than as free
@@ -225,7 +240,7 @@ export function togetherAIModelsToModelDescriptions(wireModels: unknown): ModelD
         if (input > 0 || output > 0 || model.id.endsWith('-Free'))
           chatPrice = {
             input,
-            ...(!!cached_input && cached_input > 0 && cached_input < input && { cache: { cType: 'oai-ac' as const, read: cached_input } }),
+            ...(!!cached_input && cached_input > 0 && cached_input < input && { cache: { read: cached_input } }),
             output,
           };
       }

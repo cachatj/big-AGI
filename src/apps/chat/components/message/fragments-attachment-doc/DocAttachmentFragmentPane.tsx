@@ -53,7 +53,7 @@ function _inferInitialViewAsCode(attachmentFragment: DMessageAttachmentFragment)
 }
 
 
-export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragment(props: {
+export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragmentPane(props: {
   fragment: DMessageAttachmentFragment,
   controlledEditor: boolean,
   editedText?: string,
@@ -61,7 +61,6 @@ export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragme
   messageRole: DMessageRole,
   contentScaling: ContentScaling,
   isMobile: boolean,
-  zenMode: boolean,
   disableMarkdownText: boolean,
   onFragmentDelete?: (fragmentId: DMessageFragmentId) => void,
   onFragmentReplace?: (fragmentId: DMessageFragmentId, newContent: DMessageAttachmentFragment) => void,
@@ -78,7 +77,7 @@ export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragme
   const { skipNextAutoScroll } = useScrollToBottom();
 
   // derived state
-  const { editedText, fragment, onFragmentDelete, onFragmentReplace } = props;
+  const { editedText, fragment, onFragmentDelete, onFragmentReplace, setEditedText } = props;
 
 
   const fragmentId = fragment.fId;
@@ -201,6 +200,21 @@ export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragme
     }
     setIsEditing(on => !on);
   }, [isEditing, skipNextAutoScroll]);
+
+
+  // replace fragment with the blocks text - e.g. clicking on a checkbox
+
+  const handleSetTextFromBlocks = React.useCallback((newText: string) => {
+    // sync the edit state to this text (for future edits)
+    setEditedText(fragmentId, newText);
+
+    // stops any editing operation
+    setIsEditing(false);
+    setIsEditingTitle(false); // just in case
+
+    // replace the fragment content
+    handleReplaceDocFragmentText(newText);
+  }, [fragmentId, handleReplaceDocFragmentText, setEditedText]);
 
 
   // view as code
@@ -344,7 +358,7 @@ export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragme
               startDecorator={showDeleteInstead ? <DeleteForeverIcon /> : props.controlledEditor ? undefined : <CheckRoundedIcon />}
               sx={_styles.button}
             >
-              {!showDeleteInstead ? 'Save' : 'Delete'}
+              {!showDeleteInstead ? (props.controlledEditor ? 'Ok' : 'Save') : 'Delete'}
             </Button>
           )}
         </Box>
@@ -384,13 +398,18 @@ export const DocAttachmentFragmentPane = React.memo(function DocAttachmentFragme
           <AutoBlocksRenderer
             // text={marshallWrapText(fragmentDocPart.data.text, /*part.meta?.srcFileName || part.ref*/ undefined, 'markdown-code')}
             text={fragmentDocPart.data.text}
-            renderAsCodeWithTitle={viewAsCode ? (fragmentDocPart.data?.mimeType || fragmentDocPart.ref || fragmentTitle) : undefined}
             fromRole={props.messageRole}
             contentScaling={props.contentScaling}
             fitScreen={props.isMobile}
             isMobile={props.isMobile}
-            codeRenderVariant='plain'
+            blocksProcessor={undefined}
+            inputAsCodeWithTitle={viewAsCode ? (fragmentDocPart.data?.mimeType || fragmentDocPart.ref || fragmentTitle) : undefined}
+            inputAsWordsDiff={undefined}
+            codeRenderVariant='embedded-plain' // for embedding in this pane
+            htmlRenderVariant='show-code'
             textRenderVariant={props.disableMarkdownText ? 'text' : 'markdown'}
+            disableTextCollapser // the pane is opened on purpose: show the whole document
+            setText={!props.onFragmentReplace ? undefined : handleSetTextFromBlocks}
           />
         </Box>
       )}

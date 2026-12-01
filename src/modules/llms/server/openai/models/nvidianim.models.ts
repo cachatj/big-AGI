@@ -19,31 +19,17 @@ export type LlmsNvidiaNIMModelId = typeof _knownNvidiaNIMModels[number]['id'];
  *   NVIDIA is frequently the first host of new open models, so day-0 access matters).
  * - Context windows below are MEASURED live against the endpoint (oversized-prompt probe), NOT taken from
  *   build.nvidia.com pages, which mis-state them on ~25% of models (in both directions, up to 8x).
- * - The catalog retires models about every 2 weeks: NGC publishes a DEPRECATION date, the id keeps serving
- *   until then, and on the date it drops out of `/v1/models` altogether - so a dated entry stops being
- *   listed without any edit here. Such entries carry an `// EOL <date>` marker and go on the next refresh.
+ * - The catalog retires models about every 2 weeks. NGC DEPRECATION dates are a weak signal: they move, get
+ *   withdrawn, and most retirements arrive undated - the id drops out of `/v1/models` and 410s with the EOL
+ *   date in the body. A dated entry self-delists without any edit here: it carries an `// EOL <date>` marker
+ *   and goes on the next refresh. A free-tier timeout is not a retirement signal: such entries get hidden.
  * - All models are served free of charge; NVIDIA's trial ToS allow prompt retention/training and disallow
  *   production use - surfaced to the user in the vendor setup UI.
  */
 
-// [NVIDIA NIM, 2026-08-17] Harvest refresh - the catalog turned over hard since the 2026-07-25 run:
-// - EOL 2026-08-24/25: NGC dates 13 curated ids for removal - most of the Llama 3.x tail, Nemotron Super v1/v1.5,
-//   Nano 9B v2 / 12B VL / 30B, Nemotron Mini and glm-5.2. All but one still answer, so they are marked, not
-//   deleted; llama-3.3-70b-instruct is already draining and is hidden.
-// - Gone from /v1/models (410): deepseek-v4-pro, deepseek-v4-flash, mistral-medium-3.5-128b (defs kept, see the
-//   tail of the table), plus ising-calibration-1-35b-a3b and qwen3.5-397b-a17b (deleted).
-// - Added: nemotron-3.5-lightning-30b-a3b, muse-glimmer-30b, deepseek-v4-flash-0731 (NVIDIA's DeepSeek
-//   replacement, and it gets the full 1M window the V4 Pro entry never had), riva-translate-4b-instruct-v2.
-// - Re-measured windows moved on two models: nemotron-3-ultra 1000000 -> 1048576, minimax-m3 524288 -> 262144.
-// - llama-guard-4-12b, mistral-nemotron and the small Llamas timed out for our key this run; kept as-is, since
-//   a timeout on the free tier is not a retirement signal (only the NGC date and the listing are).
-
-// [NVIDIA NIM, 2026-08-24] Metadata refresh + targeted probes (no full re-probe, so measured windows stand):
-// - glm-5.2 reached its EOL date: gone from /v1/models and probes 'retired' - entry deleted (no editorial pin held it).
-// - Added kimi-k3, a 0-day arrival: probed alive at a measured 1M window, with tool calls, image input and a working
-//   thinking toggle. Its predecessor kimi-k2.6 is still listed but stays denied (dead entitlement).
-// - inkling picked up an NGC DEPRECATION of 2026-08-24 (it had none on 08-17); still listed, so marked, not deleted.
-// - The 13 entries dated EOL 2026-08-25 still carry that date and still list - left alone, they delist themselves.
+// [NVIDIA NIM, 2026-10-21] Full harvest + live probes. Added nemotron-3.5-super-vl-120b-a12b and step-5-preview (0-day).
+// kimi-k3 retired (410, EOL 2026-10-15, undated). Hidden while still listed: nemotron-3-super (404 'Function not found for
+// account' for our key) and gpt-oss-20b (invokes time out). glm-5.3 dated EOL 2026-10-27.
 
 // Shared param specs
 // - gpt-oss: native `reasoning_effort`, strictly validated to low|medium|high (verified: 'none'/'max' -> 400)
@@ -74,15 +60,14 @@ const _knownNvidiaNIMModels = [
     pubDate: '20260604',
   },
   {
-    id: 'nvidia/nemotron-3-super-120b-a12b',
-    label: 'Nemotron 3 Super 120B',
-    description: 'Open hybrid Mamba-Transformer MoE (120B, 12B active), 1M context, reasoning and tool use.',
-    contextWindow: 1000000, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    benchmark: { cbaElo: 1360 - 2 }, // lmarena: nvidia-nemotron-3-super-120b-a12b - 2 (free trial catalog: yield to paid hosts of the same weights - NVIDIA is the native vendor here)
+    id: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+    label: 'Nemotron 3.5 Super VL 120B',
+    description: 'Nemotron 3.5 Super early access: multimodal MoE (120B, 12B active) with image inputs, 1M context, reasoning and tool use.',
+    contextWindow: 1000000, // measured 2026-10-21 (build.nvidia.com advertises 262144)
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
+    parameterSpecs: _PS_Thinking, // verified 2026-10-21: chat_template_kwargs thinking:false zeroes reasoning_content
     chatPrice: _freePrice,
-    pubDate: '20260311',
+    pubDate: '20261015', // harvest: catalog createdDate
   },
   {
     id: 'nvidia/nemotron-3.5-lightning-30b-a3b',
@@ -95,17 +80,7 @@ const _knownNvidiaNIMModels = [
     chatPrice: _freePrice,
     pubDate: '20260811', // harvest: catalog createdDate
   },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/nemotron-3-nano-30b-a3b',
-    label: 'Nemotron 3 Nano 30B',
-    description: 'Efficient open MoE (30B, 3B active) for high-volume tasks, 1M context, reasoning and tool use. Retires on NVIDIA 2026-08-25.',
-    contextWindow: 1000000, // measured 2026-08-17 (build.nvidia.com understates this as 256K)
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20251215',
-  },
+  // DELETED 2026-09-14 (EOL 2026-09-01 enforced: delisted + 410): nvidia/nemotron-3-nano-30b-a3b
   {
     id: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
     label: 'Nemotron 3 Nano Omni 30B',
@@ -116,52 +91,9 @@ const _knownNvidiaNIMModels = [
     chatPrice: _freePrice,
     pubDate: '20260428',
   },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/llama-3.3-nemotron-super-49b-v1.5',
-    label: 'Llama 3.3 Nemotron Super 49B v1.5',
-    description: 'Llama 3.3 70B distilled and post-trained by NVIDIA for reasoning and agentic tasks. Retires on NVIDIA 2026-08-25.',
-    contextWindow: 131072, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20250725',
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/nvidia-nemotron-nano-9b-v2',
-    label: 'Nemotron Nano 9B v2',
-    description: 'Small hybrid Mamba-Transformer for fast, cheap reasoning and tool use. Retires on NVIDIA 2026-08-25.',
-    contextWindow: 128000, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20250818',
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/nemotron-nano-12b-v2-vl',
-    label: 'Nemotron Nano 12B v2 VL',
-    description: 'Vision-language Nemotron Nano for image and video understanding (verified image input). Retires on NVIDIA 2026-08-25.',
-    contextWindow: 131072, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20251028',
-  },
 
   // --- OpenAI open-weights ---
-  {
-    id: 'openai/gpt-oss-120b',
-    label: 'GPT-OSS 120B',
-    description: 'OpenAI open-weight MoE (117B, 5.1B active) with adjustable reasoning effort.',
-    contextWindow: 131072, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_OaiEffort,
-    benchmark: { cbaElo: 1352 - 2 }, // lmarena: gpt-oss-120b - 2 (yield to native vendor)
-    chatPrice: _freePrice,
-    pubDate: '20250805',
-  },
+  // DELETED 2026-09-14 (EOL 2026-09-03: delisted + 410, no NGC date was ever published): openai/gpt-oss-120b
   {
     id: 'openai/gpt-oss-20b',
     label: 'GPT-OSS 20B',
@@ -172,31 +104,23 @@ const _knownNvidiaNIMModels = [
     benchmark: { cbaElo: 1318 - 2 }, // lmarena: gpt-oss-20b - 2 (yield to native vendor)
     chatPrice: _freePrice,
     pubDate: '20250805',
+    hidden: true, // 2026-10-21: still listed, no NGC date, but 4 invokes over 1h timed out (no first byte in 150s, streaming too)
   },
 
   // --- Third-party frontier open models ---
   {
-    id: 'deepseek-ai/deepseek-v4-flash-0731',
-    label: 'DeepSeek V4 Flash 0731',
-    description: 'Fast DeepSeek V4 MoE (284B, 13B active) with the full 1M context and reasoning.',
-    contextWindow: 1048576, // measured 2026-08-17 - the full native window, unlike the truncated V4 Pro that preceded it here
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking, // verified 2026-08-17: NVIDIA serves it with thinking OFF by default, thinking:true turns it on
-    benchmark: { cbaElo: 1435 - 2 }, // lmarena: deepseek-v4-flash - 2 (yield to native vendor)
-    chatPrice: _freePrice,
-    pubDate: '20260731', // the 0731 checkpoint; deepseek.models.ts carries 20260424 for the undated 'deepseek-v4-flash' id
-  },
-  {
-    id: 'moonshotai/kimi-k3',
-    label: 'Kimi K3',
-    description: 'Moonshot flagship MoE, natively multimodal (image inputs), with the full 1M context and reasoning.',
-    contextWindow: 1048576, // measured 2026-08-24
+    id: 'deepseek-ai/deepseek-v4.1-flash',
+    label: 'DeepSeek V4.1 Flash',
+    description: 'DeepSeek V4.1 multimodal MoE (552B, 8B active) with image inputs, tool calling, the full 1M context and reasoning.',
+    contextWindow: 1048576, // measured by bracketing (1.044M-token prompt accepted, 1.1M 400s) - its 400 body states no limit
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
-    parameterSpecs: _PS_Thinking, // verified 2026-08-24: chat_template_kwargs thinking:false zeroes reasoning_content
-    benchmark: { cbaElo: 1489 - 2 }, // lmarena: kimi-k3-max - 2 (yield to native vendor)
+    parameterSpecs: _PS_Thinking, // thinking ON by default here (the 0731 checkpoint defaulted OFF); thinking:false zeroes reasoning_content
+    // no benchmark: not on lmarena yet (see deepseek.models.ts)
     chatPrice: _freePrice,
-    pubDate: '20260716', // = moonshot.models.ts 'kimi-k3'
+    pubDate: '20260910', // GA weights (HF deepseek-ai/DeepSeek-V4.1-Flash); 2026-10-21: card unchanged since 09-18, no 1017 id
   },
+  // DELETED 2026-09-14 (EOL 2026-09-14: delisted + 410, no NGC date, 19 days after onboarding): deepseek-ai/deepseek-v4-pro-0813
+  // DELETED 2026-10-21 (EOL 2026-10-15: delisted + 410, no NGC date): moonshotai/kimi-k3
   {
     id: 'meta/muse-glimmer-30b',
     label: 'Muse Glimmer 30B',
@@ -210,25 +134,42 @@ const _knownNvidiaNIMModels = [
     pubDate: '20260810', // harvest: catalog createdDate
   },
   {
-    id: 'minimaxai/minimax-m3',
-    label: 'MiniMax M3',
-    description: 'MiniMax M3 reasoning model with image inputs. NVIDIA serves a reduced 256K context (native: 1M).',
-    contextWindow: 262144, // measured 2026-08-17 (was 524288 on 2026-07-25) - NVIDIA halved its truncation of the native 1M
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
-    parameterSpecs: _PS_Thinking,
+    // EOL 2026-10-27 (NGC DEPRECATION)
+    id: 'z-ai/glm-5.3',
+    label: 'GLM 5.3',
+    description: 'Z.ai text flagship (753B MoE) for coding and agentic work, with tool calling and the full 1M context. Always reasons. Retires on NVIDIA 2026-10-27.',
+    contextWindow: 1048576, // measured
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+    // no _PS_Thinking: chat_template_kwargs thinking:false still returns reasoning_content (compulsory, as on Z.ai)
+    benchmark: { cbaElo: 1487 - 2 }, // lmarena: glm-5.3-max - 2 (yield to native vendor)
     chatPrice: _freePrice,
-    pubDate: '20260601', // = minimax.models.ts 'MiniMax-M3'
+    pubDate: '20260814', // = zai.models.ts 'glm-5.3'
   },
   {
-    id: 'stepfun-ai/step-3.7-flash',
-    label: 'Step 3.7 Flash',
-    description: 'StepFun fast multimodal reasoning model, 256K context.',
-    contextWindow: 262144, // measured 2026-07-25
+    id: 'z-ai/glm-5.3-flash',
+    label: 'GLM 5.3 Flash',
+    description: 'Z.ai multimodal Flash on a new 320B MoE base (18B active), with image inputs, tool calling and the full 1M context. Always reasons.',
+    contextWindow: 1048576, // measured 2026-09-14
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
-    parameterSpecs: _PS_Thinking,
+    // no _PS_Thinking: chat_template_kwargs thinking:false is byte-identical to no kwargs
+    // (reasoning_content either way, as on Z.ai where thinking is compulsory), enable_thinking:false likewise, and
+    // top-level reasoning_effort is accepted but unvalidated ('xhigh' 200s) - any toggle here would lie
+    // no benchmark: GLM-5.3-Flash is not on lmarena (see zai.models.ts)
     chatPrice: _freePrice,
-    pubDate: '20260529',
+    pubDate: '20260825', // = zai.models.ts 'glm-5.3-flash' (MIT weights, HF zai-org/GLM-5.3-Flash)
   },
+  {
+    id: 'stepfun-ai/step-5-preview',
+    label: 'Step 5 Preview',
+    description: 'StepFun multimodal MoE preview (~600B, 27B active) with image inputs, tool calling and the full 1M context. Always reasons.',
+    contextWindow: 1048576, // measured 2026-10-21 by bracketing (1.04M-token prompt accepted untruncated, 1.1M 400s) - its 400 body states no limit
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
+    // no _PS_Thinking: thinking:false, enable_thinking:false and reasoning_effort 'none' all leak the trace into content
+    // (ending in '</think>'); reasoning_effort low..max is validated and scales the trace, but the adapter does not send it here
+    chatPrice: _freePrice,
+    pubDate: '20261015', // harvest: catalog createdDate
+  },
+  // DELETED 2026-09-14 (EOL 2026-09-09 enforced: delisted + 410): minimaxai/minimax-m3
   {
     id: 'google/gemma-4-31b-it',
     label: 'Gemma 4 31B',
@@ -240,75 +181,18 @@ const _knownNvidiaNIMModels = [
     chatPrice: _freePrice,
     pubDate: '20260402', // = gemini.models.ts 'gemma-4-31b-it' (actual release; NVIDIA onboarding was later)
   },
-  {
-    // EOL 2026-08-24 (NGC DEPRECATION)
-    id: 'thinkingmachines/inkling',
-    label: 'Inkling',
-    description: 'Thinking Machines reasoning model (preview). Can be unstable under load on the free endpoint. Retires on NVIDIA 2026-08-24.',
-    contextWindow: 131072, // conservative: probes returned 500s before revealing the real limit (upstream claims 1M)
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20260714', // = fireworksai.models.ts 'inkling' (upstream release, not the NVIDIA catalog date)
-  },
-
-  // --- Meta Llama ---
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION), and already draining: no answer to a 4-token completion at 45s nor on
-    // the 120s retry, re-probed independently at 60s - hidden so it stops being offered while it still resolves
-    id: 'meta/llama-3.3-70b-instruct',
-    label: 'Llama 3.3 70B',
-    description: 'Meta Llama 3.3 70B instruction-tuned, with tool calling. Retires on NVIDIA 2026-08-25 and is already unresponsive.',
-    contextWindow: 131072, // measured 2026-07-25
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
-    chatPrice: _freePrice,
-    pubDate: '20241206', // = groq.models.ts 'llama-3.3-70b'
-    hidden: true,
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'meta/llama-3.1-8b-instruct',
-    label: 'Llama 3.1 8B',
-    description: 'Small fast Llama for utility tasks, with tool calling. Retires on NVIDIA 2026-08-25.',
-    contextWindow: 131072, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
-    chatPrice: _freePrice,
-    pubDate: '20240723', // = groq.models.ts 'llama-3.1-8b'
-  },
 
   // --- Hidden: alive but niche, superseded, unreliable, or non-chat ---
   {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'meta/llama-3.1-70b-instruct',
-    label: 'Llama 3.1 70B',
-    description: 'Meta Llama 3.1 70B instruction-tuned (superseded by Llama 3.3 70B).',
-    contextWindow: 131072, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
+    id: 'nvidia/nemotron-3-super-120b-a12b',
+    label: 'Nemotron 3 Super 120B',
+    description: 'Open hybrid Mamba-Transformer MoE (120B, 12B active), 1M context, reasoning and tool use.',
+    contextWindow: 1000000, // measured 2026-08-17
+    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
+    parameterSpecs: _PS_Thinking,
     chatPrice: _freePrice,
-    pubDate: '20240723',
-    hidden: true,
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'meta/llama-3.2-1b-instruct',
-    label: 'Llama 3.2 1B',
-    description: 'Tiny Llama for edge-class tasks.',
-    contextWindow: 131072, // measured 2026-07-25
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
-    chatPrice: _freePrice,
-    pubDate: '20240925',
-    hidden: true,
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'meta/llama-3.2-3b-instruct',
-    label: 'Llama 3.2 3B',
-    description: 'Small Llama for lightweight tasks.',
-    contextWindow: 131072, // measured 2026-07-25
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
-    chatPrice: _freePrice,
-    pubDate: '20240925',
-    hidden: true,
+    pubDate: '20260311',
+    hidden: true, // 2026-10-21: still listed, no NGC date, but 404 'Function not found for account' for our key (other accounts unverified)
   },
   {
     id: 'meta/llama-3.2-11b-vision-instruct',
@@ -328,40 +212,6 @@ const _knownNvidiaNIMModels = [
     interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
     chatPrice: _freePrice,
     pubDate: '20240925',
-    hidden: true,
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/llama-3.3-nemotron-super-49b-v1',
-    label: 'Llama 3.3 Nemotron Super 49B v1',
-    description: 'Superseded by v1.5.',
-    contextWindow: 131072, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20250318',
-    hidden: true,
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/llama-3.1-nemotron-nano-vl-8b-v1',
-    label: 'Nemotron Nano VL 8B',
-    description: 'Small vision-language model, 16K context.',
-    contextWindow: 16384, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Vision],
-    chatPrice: _freePrice,
-    pubDate: '20250528',
-    hidden: true,
-  },
-  {
-    id: 'mistralai/mistral-nemotron',
-    label: 'Mistral Nemotron',
-    description: 'Mistral model post-trained by NVIDIA.',
-    contextWindow: 262144,
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20250611',
     hidden: true,
   },
   {
@@ -385,27 +235,6 @@ const _knownNvidiaNIMModels = [
     chatPrice: _freePrice,
     pubDate: '20260610',
     hidden: true, // 82% observed failure rate on our traffic (long hangs) - keep discoverable but not default
-  },
-  {
-    // EOL 2026-08-25 (NGC DEPRECATION)
-    id: 'nvidia/nemotron-mini-4b-instruct',
-    label: 'Nemotron Mini 4B',
-    description: 'Tiny legacy Nemotron, 4K context.',
-    contextWindow: 4096, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn],
-    chatPrice: _freePrice,
-    pubDate: '20240910',
-    hidden: true,
-  },
-  {
-    id: 'nvidia/riva-translate-4b-instruct-v1.1',
-    label: 'Riva Translate 4B v1.1',
-    description: 'Translation-specialized model, 8K context.',
-    contextWindow: 8192, // measured 2026-08-17
-    interfaces: [LLM_IF_OAI_Chat],
-    chatPrice: _freePrice,
-    pubDate: '20251212', // harvest: NGC dateCreated (first-party model, catalog date = release date)
-    hidden: true,
   },
   {
     id: 'nvidia/riva-translate-4b-instruct-v2',
@@ -479,57 +308,20 @@ const _knownNvidiaNIMModels = [
     hidden: true,
   },
 
-  // --- Delisted 2026-08-17: dropped from /v1/models and 410 Gone, so never emitted. These defs survive ONLY
-  //     because model.domains.editorial.ts pins the ids by literal type - drop the picks and these together.
-  //     Kept out of the DEV drift check via _delistedNvidiaNIMIds below (they are stale by construction).
-  {
-    id: 'deepseek-ai/deepseek-v4-pro',
-    label: 'DeepSeek V4 Pro',
-    description: 'DeepSeek flagship reasoning MoE. No longer served by NVIDIA.',
-    contextWindow: 262144,
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20260424', // = deepseek.models.ts 'deepseek-v4-pro'
-    hidden: true,
-  },
-  {
-    id: 'deepseek-ai/deepseek-v4-flash',
-    label: 'DeepSeek V4 Flash',
-    description: 'Fast DeepSeek V4 MoE. Superseded here by the dated deepseek-v4-flash-0731 id.',
-    contextWindow: 1000000,
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20260424', // = deepseek.models.ts 'deepseek-v4-flash'
-    hidden: true,
-  },
-  {
-    id: 'mistralai/mistral-medium-3.5-128b',
-    label: 'Mistral Medium 3.5',
-    description: 'Mistral frontier-class multimodal model. No longer served by NVIDIA.',
-    contextWindow: 262144,
-    interfaces: [LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision],
-    parameterSpecs: _PS_Thinking,
-    chatPrice: _freePrice,
-    pubDate: '20260428', // = mistral.models.ts 'mistral-medium-2604'
-    hidden: true,
-  },
-
 ] as const satisfies readonly _NvidiaNIMModelDef[];
 
-// Ids of the 'Delisted' tail group: defs that outlive their listing to keep the editorial pins type-valid.
-// They are permanently absent from /v1/models, so they are subtracted from the DEV drift check below -
+// Ids of a 'Delisted' tail group: defs that outlive their listing to keep the editorial pins type-valid.
+// Such ids are permanently absent from /v1/models, so they are subtracted from the DEV drift check below -
 // otherwise they would fire the 'stale model defs (remove)' warning on every dev listing, and a real
-// stale entry would be lost in the noise. Empty this when the pins move off these ids and the defs go.
-const _delistedNvidiaNIMIds = new Set<string>(['deepseek-ai/deepseek-v4-pro', 'deepseek-ai/deepseek-v4-flash', 'mistralai/mistral-medium-3.5-128b']);
+// stale entry would be lost in the noise. Empty: no def currently outlives its listing.
+const _delistedNvidiaNIMIds = new Set<string>([]);
 
 
 /**
- * DENY LIST - ids verified dead or non-chat by the harvest tool (2026-08-17 run), and still listed.
+ * DENY LIST - ids verified dead or non-chat by the harvest tool (2026-10-21 run), and still listed.
  * These are dropped from the listing entirely. Anything NOT curated and NOT here is a genuinely-new
  * catalog arrival and gets a '[?]' 0-day entry. Regenerated by the harvest refresh: an id that left
- * /v1/models leaves this list too (nothing to filter), which is why the 2026-07-27 EOL group is gone.
+ * /v1/models leaves this list too (nothing to filter).
  */
 const _retiredNvidiaNIMIds = [
   // dead-entitlement: 404 "Function not found for account" - deployment removed
@@ -543,21 +335,17 @@ const _retiredNvidiaNIMIds = [
   'moonshotai/kimi-k2.6', 'nv-mistralai/mistral-nemo-12b-instruct',
   'nvidia/cosmos-reason2-8b', 'nvidia/llama-3.1-nemotron-51b-instruct', 'nvidia/llama-3.1-nemotron-70b-instruct', 'nvidia/llama-3.1-nemotron-ultra-253b-v1',
   'nvidia/llama3-chatqa-1.5-70b', 'nvidia/mistral-nemo-minitron-8b-8k-instruct', 'nvidia/nemotron-4-340b-instruct', 'nvidia/nemotron-4-340b-reward',
-  'nvidia/neva-22b', 'nvidia/riva-translate-4b-instruct', 'nvidia/vila',
+  'nvidia/nemotron-nano-3-30b-a3b', 'nvidia/neva-22b', 'nvidia/riva-translate-4b-instruct', 'nvidia/vila',
   'writer/palmyra-creative-122b', 'writer/palmyra-fin-70b-32k', 'writer/palmyra-med-70b', 'writer/palmyra-med-70b-32k',
   'zyphra/zamba2-7b-instruct',
   // no-chat-route: embeddings / rerankers / CLIP - not servable on /chat/completions
-  'baai/bge-m3', 'bigcode/starcoder2-15b', 'snowflake/arctic-embed-l',
+  'bigcode/starcoder2-15b', 'snowflake/arctic-embed-l',
   'nvidia/embed-qa-4', 'nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1', 'nvidia/llama-3.2-nv-embedqa-1b-v1',
-  'nvidia/llama-nemotron-embed-1b-v2', 'nvidia/llama-nemotron-embed-vl-1b-v2', 'nvidia/nemotron-3-embed-1b',
-  'nvidia/nv-embed-v1', 'nvidia/nv-embedcode-7b-v1', 'nvidia/nv-embedqa-e5-v5', 'nvidia/nv-embedqa-mistral-7b-v2', 'nvidia/nvclip',
-  // probe-error: document parsers (no text input) or persistent 5xx
-  'nvidia/ai-synthetic-video-detector', 'nvidia/nemoretriever-parse',
-  'nvidia/nemotron-nano-3-30b-a3b', 'nvidia/nemotron-parse',
-  // slow-or-dead: timed out at 45s and 120s across runs
-  // NOT here: 'poolside/laguna-xs-2.1' (429 this run) and the small Llamas, which answered on an earlier run
-  // and time out now - curated (hidden) rather than denied, since a free-tier timeout is not a retirement
-  'nvidia/llama-3.1-nemotron-nano-8b-v1',
+  'nvidia/llama-nemotron-embed-vl-1b-v2', 'nvidia/nemotron-3-embed-1b', 'nvidia/nemotron-3.5-embed-1b', 'nvidia/nemotron-3.5-embed-8b',
+  'nvidia/nv-embedqa-mistral-7b-v2', 'nvidia/nvclip',
+  // probe-error: document parsers (no usable text path) or persistent 5xx
+  'nvidia/ai-synthetic-video-detector', 'nvidia/nemotron-parse',
+  'nvidia/nemotron-parse-2.0', // unlike parse 1.x it takes text, but answers gibberish at a 4K window - same doc-parser family
 ] as const;
 
 

@@ -6,7 +6,7 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
 
 import type { DModelDomainId } from '~/common/stores/llms/model.domains.types';
-import { AIVndAntInlineFilesPolicy, useAIPreferencesStore } from '~/common/stores/store-ai';
+import { AIVndAntInlineFilesPolicy, AIVndGeminiVertexLinksPolicy, useAIPreferencesStore } from '~/common/stores/store-ai';
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
 import { FormSelectControl, FormSelectOption } from '~/common/components/forms/FormSelectControl';
 import { useLLMSelect } from '~/common/components/forms/useLLMSelect';
@@ -38,6 +38,12 @@ const _vndAntInlineFilesOptions: FormSelectOption<AIVndAntInlineFilesPolicy>[] =
   { value: 'off', label: 'Show', description: 'Keep as links' },
   { value: 'inline-file', label: 'Embed', description: 'Default, embed in chat' },
   { value: 'inline-file-and-delete', label: 'Embed + Free', description: 'Embed, then free' },
+  { value: 'discard', label: 'Discard', description: 'Free, never embed' },
+] as const;
+
+const _vndGeminiVertexLinksOptions: FormSelectOption<AIVndGeminiVertexLinksPolicy>[] = [
+  { value: 'as-is', label: 'As-Is', description: 'Keep redirect URLs' },
+  { value: 'resolve', label: 'Resolve', description: 'Show destination URLs' },
 ] as const;
 
 const _tokenCountingMethodOptions: FormSelectOption<TokenCountingMethod>[] = [
@@ -95,6 +101,7 @@ export function AppChatSettingsAI() {
     tokenCountingMethod, setTokenCountingMethod,
   } = useChatAutoAI();
   const vndAntInlineFiles = useAIPreferencesStore(state => state.vndAntInlineFiles);
+  const vndGeminiVertexLinks = useAIPreferencesStore(state => state.vndGeminiVertexLinks);
 
   const showModelIcons = false; // useUIComplexityMode() === 'extra';
 
@@ -174,12 +181,21 @@ export function AppChatSettingsAI() {
           <li><b>Show</b>: keep as references.</li>
           <li><b>Embed</b>: download and embed text/images (default).</li>
           <li><b>Embed + Free</b>: embed, then delete from Anthropic to free storage.</li>
+          <li><b>Discard</b>: delete from Anthropic without embedding; the file stays in the code sandbox for the model.</li>
         </ul>
         Only affects Anthropic models.
       </>}
       options={_vndAntInlineFilesOptions}
       value={vndAntInlineFiles}
       onChange={useAIPreferencesStore.getState().setVndAntInlineFiles}
+    />
+
+    <FormSelectControl<AIVndGeminiVertexLinksPolicy>
+      title='Vertex AI Links'
+      tooltip='Resolve Google redirect links in live search steps and save destination URLs when a message completes. Sends requests to Google’s redirect service. Failed or expired links stay unchanged.'
+      options={_vndGeminiVertexLinksOptions}
+      value={vndGeminiVertexLinks}
+      onChange={useAIPreferencesStore.getState().setVndGeminiVertexLinks}
     />
 
     <ListDivider inset='gutter'>Automatic AI Functions</ListDivider>
@@ -220,7 +236,7 @@ export function AppChatSettingsAI() {
         title='Generative UIs'
         description={autoSuggestHTMLUI ? 'Add HTML' : 'Off'}
         tooltipWarning={autoSuggestHTMLUI}
-        tooltip={<>
+        tooltip={!autoSuggestHTMLUI ? undefined : <>
           [Coding model] Creates interactive UI components within chat responses when appropriate.
           <hr />
           SECURITY WARNING: THIS TURNS ON JS/HTML CODE EXECUTION WITHIN CHAT MESSAGES
