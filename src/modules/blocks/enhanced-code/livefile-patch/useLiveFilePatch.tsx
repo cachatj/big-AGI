@@ -25,7 +25,7 @@ export function useLiveFilePatch(title: string, code: string, isPartial: boolean
   const [liveFileId, setLiveFileId] = React.useState<LiveFileId | null>(null);
 
   // external state
-  const isEnabled = isLiveFileSupported();
+  const isEnabled = !disable && isLiveFileSupported();
 
 
   const { status, patchState, targetOverwriteWithPatch } = usePatchingWorkflow(liveFileId, code);

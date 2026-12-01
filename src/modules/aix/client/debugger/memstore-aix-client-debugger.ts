@@ -23,19 +23,6 @@ const BACKGROUND_CONTEXT_NAMES = [
   'aifn-image-caption',
 ] as const satisfies (AixAPI_Context_ChatGenerate['name'] | string)[];
 
-// Context names that should NOT auto-select when created (background operations)
-const BACKGROUND_CONTEXT_NAMES = [
-  'chat-ai-summarize',
-  'chat-ai-summary',
-  'chat-ai-title',
-  'chat-attachment-prompts',
-  'chat-followup-chartjs',
-  'chat-followup-diagram',
-  'chat-followup-htmlui',
-  'fixup-code',
-  'aifn-image-caption',
-] as const satisfies (AixAPI_Context_ChatGenerate['name'] | string)[];
-
 
 /// Types ///
 
@@ -230,6 +217,25 @@ export const useAixClientDebuggerStore = create<AixClientDebuggerStore>((_set) =
   }),
 
 }));
+
+
+function _flushPendingParticles(): void {
+  if (_pendingFlushTimerId) {
+    clearTimeout(_pendingFlushTimerId);
+    _pendingFlushTimerId = null;
+  }
+  if (!_pendingParticles.size) return;
+  const batch = _pendingParticles;
+  _pendingParticles = new Map();
+
+  // frames evicted by maxFrames or clearHistory drop their particles without a store update
+  useAixClientDebuggerStore.setState(state => !state.frames.some(frame => batch.has(frame.id)) ? state : {
+    frames: state.frames.map(frame => {
+      const particles = batch.get(frame.id);
+      return !particles ? frame : { ...frame, particles: frame.particles.concat(particles) };
+    }),
+  });
+}
 
 
 export function aixClientDebuggerActions(): AixClientDebuggerActions {

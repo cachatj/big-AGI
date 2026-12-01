@@ -299,6 +299,10 @@ export namespace GeminiWire_ContentParts {
     return { inlineData: { mimeType, data } };
   }
 
+  export function FileDataPart(fileUri: string, mimeType?: string, videoMetadata?: { startOffset?: string, endOffset?: string, fps?: number }): z.infer<typeof FileDataPart_schema> {
+    return { fileData: { ...(mimeType !== undefined ? { mimeType } : {}), fileUri }, ...(videoMetadata !== undefined ? { videoMetadata } : {}) };
+  }
+
   export function FunctionCallPart({ id, name, args }: { id?: string, name: string, args?: Record<string, any> }): z.infer<typeof FunctionCallPart_schema> {
     return { functionCall: { ...(id !== undefined ? { id } : {}), name, ...(args !== undefined ? { args } : {}) } };
   }
@@ -702,9 +706,9 @@ export namespace GeminiWire_API_Generate_Content {
     // Image generation configuration
     imageConfig: z.object({
       /** Controls the aspect ratio of generated images */
-      aspectRatio: z.enum(['1:1', '2:3', '3:2', '3:4', '4:3', '9:16', '16:9', '21:9']).optional(),
+      aspectRatio: ImageAspectRatio_enum.optional(),
       /** [Gemini, 2025-11-20] Controls output resolution */
-      imageSize: z.enum(['1K', '2K', '4K']).optional(),
+      imageSize: ImageSize_enum.optional(),
       /** [Gemini, 2026-03] 4 new fields - Unused yet */
       personGeneration: z.enum(['DONT_ALLOW', 'ALLOW_ADULT', 'ALLOW_ALL']).optional(),
       prominentPeople: z.enum(['PROMINENT_PEOPLE_UNSPECIFIED', 'ALLOW_PROMINENT_PEOPLE', 'BLOCK_PROMINENT_PEOPLE']).optional(),

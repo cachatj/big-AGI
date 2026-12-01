@@ -97,7 +97,6 @@ function _fragmentTokens(llm: DLLM, role: DMessageRole, fragment: DMessageFragme
         break; // warn
       case 'tool_invocation':
       case 'tool_response':
-      case 'hosted_resource':
         break; // warn
       default:
         const _exhaustiveCheck: never = cPt;

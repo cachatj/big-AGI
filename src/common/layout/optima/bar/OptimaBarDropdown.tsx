@@ -5,7 +5,8 @@ import { Box, ListDivider, listItemButtonClasses, ListItemDecorator, listItemDec
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
 import { ListItemGroupCollapser } from '~/common/components/ListItemGroupCollapser';
-
+import { Starred } from '~/common/components/StarIcons';
+import { countKeys } from '~/common/util/objectUtils';
 
 
 // configuration
@@ -171,8 +172,10 @@ function OptimaBarDropdown<TValue extends string>(props: {
   showGone?: boolean,
   showFaded?: boolean,
   // collapsible separators: when provided, separators become clickable toggle buttons
-  collapsedSeparators?: ReadonlySet<string>,
-  onSeparatorClick?: (key: string) => void,
+  collapsedSeparators?: Readonly<Partial<Record<string, true>>>,
+  onSeparatorClick?: (key: OptimaBarDropdownItemKey) => void,
+  onCollapseAllSeparators?: () => void,
+  separatorsReadOnly?: boolean, // render separators as static labels (collapse bypassed, e.g. while filtering)
 }, ref: React.Ref<OptimaBarControlMethods>) {
 
   // state
@@ -310,49 +313,8 @@ function OptimaBarDropdown<TValue extends string>(props: {
       {/*{hasRest && !!props.prependOption && hasItems && <ListDivider sx={_styles.divider} />}*/}
 
       {/* Scrollable Items list*/}
-      {hasItems && <Box sx={_styles.itemsScrollable}>
-        {itemsKeys.map((_itemKey: string, idx: number) => {
-          const _item = props.items[_itemKey];
-          const isActive = _itemKey === props.value;
-
-          // Label & Decorators
-          const safeTitle = _item.title || '';
-          const label = (props.showSymbols && _item.symbol && !(_item.title === 'Default' && _item.symbol === '🧠')) ? `${_item.symbol} ${safeTitle}` : safeTitle;
-          const iconOrSymbol = _item.icon || _item.symbol || '';
-
-          if (_item.type === 'separator')
-            return props.onSeparatorClick ? (
-              <ListItemGroupCollapser
-                key={_itemKey}
-                id={_itemKey}
-                label={safeTitle}
-                isCollapsed={!!props.collapsedSeparators?.has(_itemKey)}
-                onToggleCollapse={props.onSeparatorClick}
-              />
-            ) : (
-              <ListDivider key={_itemKey || `sep-${idx}`}>
-                {/*<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, '--Icon-fontSize': 'var(--joy-fontSize-lg)' }}>*/}
-                {/*{_item.icon} */}
-                {_item.title}
-                {/*</Box>*/}
-              </ListDivider>
-            );
-
-          return (
-            <Option key={_itemKey} value={_itemKey} label={label}>
-              {/* Icon / Symbol */}
-              {(props.showSymbols === true || (props.showSymbols === 'compact' && !!iconOrSymbol)) && <ListItemDecorator>
-                {iconOrSymbol}
-              </ListItemDecorator>}
-
-              {/* Text */}
-              <div className='agi-ellipsize'>{safeTitle}</div>
-
-              {/* Optional End Decorator */}
-              {isActive && props.activeEndDecorator}
-            </Option>
-          );
-        })}
+      {hasItems && <Box role='items-list' sx={_styles.itemsScrollable}>
+        {selectOptions}
       </Box>}
 
       {/* Appender */}

@@ -7,10 +7,6 @@ import { default as remarkGfm } from 'remark-gfm';
 import { default as remarkMath } from 'remark-math';
 import { remarkMark } from 'remark-mark-highlight';
 
-import { Box, Chip } from '@mui/joy';
-
-import { copyToClipboard } from '~/common/util/clipboardUtils';
-import { downloadBlob } from '~/common/util/downloadUtils';
 import { useUXLabsStore } from '~/common/stores/store-ux-labs';
 
 import type { RenderMarkdownRendererProps } from './RenderMarkdown';
@@ -115,23 +111,58 @@ function preprocessMarkdown(markdownText: string) {
   }
 }
 
-export default function CustomMarkdownRenderer(props: { content: string, disablePreprocessor?: boolean }) {
+
+export default function CustomMarkdownRenderer({ content, disablePreprocessor, userTextFlavor, onParseCost, replaceContent }: RenderMarkdownRendererProps) {
+
+  const enableCustomTaskList = replaceContent !== undefined;
 
   // external state
   const singleDollarLatex = useUXLabsStore((s) => s.labsSingleDollarLatex);
+  const taskListContainerRef = useMarkdownTaskListToggler(content, replaceContent);
+
 
   // memo plugins
-  const remarkPlugins = React.useMemo<UnifiedPluggable[]>(() => [
-    ...remarkPluginsStable,
+
+  const remarkPluginsStable = React.useMemo<UnifiedPluggable[]>(() => [
+    ...remarkPlugins,
     [remarkMath, { singleDollarTextMath: singleDollarLatex }],
-  ], [singleDollarLatex]);
+    ...(userTextFlavor ? [remarkUserText] : []),
+  ], [singleDollarLatex, userTextFlavor]);
+  const rehypePluginsStable: UnifiedPluggable[] = React.useMemo(() => [
+    rehypeKatex, // KaTeX
+    ...(enableCustomTaskList ? [rehypeTaskListRenumber] : []), // supports numbering of checkboxes
+  ], [enableCustomTaskList]);
+
+
+  // -- Measure Parse Time --
+
+  // parse here, called directly - `Markdown` is a plain function (the hooks live in `MarkdownHooks`) - so an in-flux block
+  // measured by a render decay zone can time it; reported after the commit, as the zone's update re-renders other components
+  const parseMsRef = React.useRef(0);
+  const tStart = onParseCost ? performance.now() : 0;
+  const markdown = ReactMarkdown({
+    components: reactMarkdownComponents,
+    remarkPlugins: remarkPluginsStable,
+    rehypePlugins: rehypePluginsStable,
+    urlTransform: urlTransformKeepSandbox,
+    children: disablePreprocessor ? content : preprocessMarkdown(content),
+  });
+  if (onParseCost) parseMsRef.current = performance.now() - tStart;
+
+  // -- Report Parse Time (outside the Render function) --
+
+  // report after commit, once per committed parse: streaming renders are SyncLane, so this runs in the same task
+  React.useEffect(() => {
+    if (!onParseCost || !parseMsRef.current) return;
+    onParseCost(parseMsRef.current);
+    parseMsRef.current = 0;
+  });
 
 
   return (
-    <ReactMarkdown
-      components={reactMarkdownComponents}
-      remarkPlugins={remarkPlugins}
-      rehypePlugins={rehypePluginsStable}
+    <div
+      ref={taskListContainerRef}
+      className='markdown-body' // moved this here (formerly in RenderMarkdown.tsx) to avoid changing CSS rules for depth of matching
     >
       {markdown}
     </div>

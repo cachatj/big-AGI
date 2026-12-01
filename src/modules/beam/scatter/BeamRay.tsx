@@ -28,7 +28,9 @@ import { messageFragmentsReduceText } from '~/common/stores/chat/chat.message';
 import { useLLMSelect } from '~/common/components/forms/useLLMSelect';
 
 import { BeamCard, beamCardClasses, beamCardMessageScrollingSx, beamCardMessageSx, beamCardMessageWrapperSx } from '../BeamCard';
+import { beamStatusColor } from '../beam.status';
 import { BeamUpstreamResume } from '../BeamUpstreamResume';
+import { BeamCardNotice, BeamModelUnavailable } from '../components/BeamCardNotice';
 import { BeamStoreApi, useBeamStore } from '../store-beam.hooks';
 import { BEAM_SHOW_REASONING_ICON, GATHER_COLOR, SCATTER_COLOR, SCATTER_RAY_SHOW_DRAG_HANDLE } from '../beam.config';
 import { TooltipOutlined } from '~/common/components/TooltipOutlined';
@@ -97,7 +99,7 @@ function RayControls(props: {
     )}
 
     {/* Letter / LLM Icon (default) */}
-    <TooltipOutlined asLargePane enableInteractive title={props.rayAvatarTooltip} placement='top-start'>
+    <TooltipOutlined asLargePane enableInteractive title={props.rayAvatarTooltip || props.llmLabel} placement='top-start'>
       <Box sx={{ display: 'flex', '--Icon-fontSize': 'var(--joy-fontSize-lg)' }} onClick={props.onIconClick}>
         {props.rayLetter ? (
           <Typography level='title-sm' color={SCATTER_COLOR !== 'neutral' ? SCATTER_COLOR : undefined}>
@@ -293,7 +295,7 @@ export function BeamRay(props: {
               isMobile={props.isMobile}
               hideAvatar
               blocksStretch
-              showUnsafeHtmlCode={true}
+              htmlRenderVariant='render'
               adjustContentScaling={-1}
               onMessageFragmentsReplace={handleFragmentsReplace}
               sx={!cardScrolling ? beamCardMessageSx : beamCardMessageScrollingSx}

@@ -6,14 +6,11 @@ import { AixChatGenerateContent_DMessageGuts, aixChatGenerateContent_DMessage_Fr
 import { bareBonesPromptMixer } from '~/modules/persona/pmix/pmix';
 
 import { createDMessageTextContent, DMessage, messageFragmentsReduceText, messageWasInterruptedAtStart } from '~/common/stores/chat/chat.message';
-import { getIsMobile } from '~/common/components/useMatchMedia';
 import { getLabsHighPerformance } from '~/common/stores/store-ux-labs';
+import { getVndOaiBeamSandbox } from '~/common/stores/store-ai';
 import { isErrorContentFragment, isVoidThinkingFragment } from '~/common/stores/chat/chat.fragments';
 
 import type { BaseInstruction, ExecutionInputState } from './beam.gather.execution';
-
-// NOTE: we are making Beam depend on AppChat with this?
-import { getChatThinkingPolicy } from '../../../../apps/chat/store-app-chat';
 
 // NOTE: we are making Beam depend on AppChat with this?
 import { getChatThinkingPolicy } from '../../../../apps/chat/store-app-chat';
@@ -48,7 +45,7 @@ export async function executeGatherInstruction(_i: GatherInstruction, inputs: Ex
   if (!inputs.chatMessages.length)
     throw new Error('No conversation history available');
   if (!inputs.rayMessages.length)
-    throw new Error('Needs two Beams at least');
+    throw new Error('Needs two responses at least');
   for (let rayMessage of inputs.rayMessages)
     if (rayMessage.role !== 'assistant')
       throw new Error('Invalid response role');
@@ -76,7 +73,10 @@ export async function executeGatherInstruction(_i: GatherInstruction, inputs: Ex
     createDMessageTextContent('user', _mixChatGeneratePrompt(_i.userPrompt, inputs.rayMessages.length, prevStepOutput)),
   ];
 
-  // update the UI
+  // update the UI: the body streams through the fusion's outputDMessage (as a ray's through ray.message);
+  // 'mute' and 'character-count' keep the header live (timer, metrics) with a hidden body
+  const hideFragments = _i.display === 'mute' || _i.display === 'character-count';
+  inputs.publishIntermediateToOutput(hideFragments); // placeholder; the header timer runs from `created`, the merge start
   const onMessageUpdated = (messageOverwriteShallow: AixChatGenerateContent_DMessageGuts, completed: boolean) => {
     // fragments and generator are already immutable (new refs per update) - no deep clone needed
     const { fragments, ...rest } = messageOverwriteShallow;
@@ -88,33 +88,12 @@ export async function executeGatherInstruction(_i: GatherInstruction, inputs: Ex
     if (completed)
       delete inputs.intermediateDMessage.pendingIncomplete;
 
-    switch (_i.display) {
-      case 'mute':
-        return;
-
-      case 'character-count':
-        inputs.updateInstructionComponent(
-          <Typography level='body-xs' sx={{ opacity: 0.5 }}>{messageFragmentsReduceText(fragments || []).length} characters</Typography>,
-        );
-        return;
-
-      case 'chat-message':
-      default:
-        const isMobile = getIsMobile(); // no need to react to this
-        // recreate the UI for this
-        inputs.updateInstructionComponent(
-          <ChatMessage /* Not Memo as this changes frequently */
-            message={inputs.intermediateDMessage}
-            fitScreen={isMobile}
-            isMobile={isMobile}
-            hideAvatar
-            blocksStretch
-            adjustContentScaling={-1}
-            sx={!getBeamCardScrolling() ? beamCardMessageSx : beamCardMessageScrollingSx}
-          />,
-        );
-        return;
-    }
+    if (!hideFragments || completed) // hidden bodies: no per-token store writes, just the completion
+      inputs.publishIntermediateToOutput(hideFragments);
+    if (_i.display === 'character-count')
+      inputs.updateInstructionComponent(
+        <Typography level='body-xs' sx={{ opacity: 0.5 }}>{messageFragmentsReduceText(fragments || []).length} characters</Typography>,
+      );
   };
 
   // stream the gathered message
@@ -123,7 +102,7 @@ export async function executeGatherInstruction(_i: GatherInstruction, inputs: Ex
     gatherSystemInstruction,
     gatherHistory,
     'beam-gather', inputs.contextRef,
-    { abortSignal: inputs.chainAbortController.signal, throttleParallelThreads: getLabsHighPerformance() ? 0 : 1 },
+    { abortSignal: inputs.chainAbortController.signal, throttleParallelThreads: getLabsHighPerformance() ? 0 : 1, oaiContainerShare: getVndOaiBeamSandbox() },
     onMessageUpdated,
   ).then((status) => {
 

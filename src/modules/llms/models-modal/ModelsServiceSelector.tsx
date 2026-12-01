@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import type { SxProps } from '@mui/joy/styles/types';
-import { Badge, Box, IconButton, MenuItem, Option, Select, Typography } from '@mui/joy';
+import { Badge, Box, IconButton, ListDivider, MenuItem, Option, Select, Typography } from '@mui/joy';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
@@ -21,8 +21,8 @@ import { useIsMobile } from '~/common/components/useMatchMedia';
 
 import type { IModelVendor } from '../vendors/IModelVendor';
 import { LLMVendorIconSprite } from '../components/LLMVendorIconSprite';
-import { findAllModelVendors, findModelVendor } from '../vendors/vendors.registry';
-import { vendorHasBackendCap } from '../vendors/vendor.helpers';
+import { findAllModelVendors, findModelVendor, type ModelVendorId } from '../vendors/vendors.registry';
+import { vendorHasServerConf } from '../vendors/vendor.helpers';
 // import { MODELS_WIZARD_OPTION_ID } from '~/modules/llms/models-modal/ModelsModal';
 
 
@@ -332,7 +332,8 @@ export function ModelsServiceSelector(props: {
     setSelectedServiceId(modelsService.id);
   }, [setSelectedServiceId, modelsServices]);
 
-  const enableDeleteButton = !!props.selectedServiceId && (ENABLE_DELETE_LAST || modelsServices.length > 1);
+  const isAllServices = props.selectedServiceId === ALL_SERVICES_OPTION_ID;
+  const enableDeleteButton = !!props.selectedServiceId && !isAllServices && (ENABLE_DELETE_LAST || modelsServices.length > 1);
 
 
   // memo popup 'vendor' items
@@ -463,6 +464,8 @@ export function ModelsServiceSelector(props: {
         menuOpen={!!vendorsMenuAnchor}
         onClick={handleShowVendors}
       />
+
+      {isAllServices && props.allServicesControl}
 
       {enableDeleteButton && (
         <TooltipOutlined title={`Remove ${selectedServiceItem?.service.label || 'Service'}`}>

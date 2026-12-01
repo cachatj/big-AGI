@@ -119,6 +119,14 @@ export const useFolderStore = create<FolderStore>()(/*devtools(*/
           return { folders };
         }),
 
+      removeConversationFromAll: (conversationId: DConversationId) =>
+        set(state => ({
+          folders: state.folders.map(folder => !folder.conversationIds.includes(conversationId) ? folder : ({
+            ...folder,
+            conversationIds: folder.conversationIds.filter(id => id !== conversationId),
+          })),
+        })),
+
       removeConversationFromFolder: (folderId: string, conversationId: DConversationId) =>
         set(state => ({
           folders: state.folders.map(folder =>

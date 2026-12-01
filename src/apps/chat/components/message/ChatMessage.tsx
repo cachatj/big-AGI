@@ -4,50 +4,43 @@ import { shallow } from 'zustand/vanilla/shallow';
 import TimeAgo from 'react-timeago';
 
 import type { SxProps } from '@mui/joy/styles/types';
-import { Box, ButtonGroup, CircularProgress, Divider, IconButton, ListDivider, ListItemDecorator, MenuItem, Tooltip, Typography } from '@mui/joy';
-import { ClickAwayListener, Popper } from '@mui/base';
+import { Box, Button, IconButton, Tooltip, Typography } from '@mui/joy';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
-import FormatBoldIcon from '@mui/icons-material/FormatBold';
-import FormatPaintOutlinedIcon from '@mui/icons-material/FormatPaintOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import ReplyAllRoundedIcon from '@mui/icons-material/ReplyAllRounded';
-import ReplyRoundedIcon from '@mui/icons-material/ReplyRounded';
-import StrikethroughSIcon from '@mui/icons-material/StrikethroughS';
 
 import type { AixReattachMode } from '~/modules/aix/client/aix.client';
+import type { AutoBlocksHtmlRenderVariant } from '~/modules/blocks/AutoBlocksRenderer';
 import { ModelVendorAnthropic } from '~/modules/llms/vendors/anthropic/anthropic.vendor';
+import { useERCDiffActions } from '~/modules/blocks/enhanced-code/ERCDiffContext';
 import { vertexLinksCountInFragments, vertexLinksResolveFragments } from '~/modules/google/vertexai.client';
 
-import { CloseablePopup } from '~/common/components/CloseablePopup';
-import { DMessage, DMessageGenerator, DMessageId, DMessageUserFlag, DMetaReferenceItem, MESSAGE_FLAG_AIX_SKIP, MESSAGE_FLAG_NOTIFY_COMPLETE, MESSAGE_FLAG_STARRED, MESSAGE_FLAG_VND_ANT_CACHE_AUTO, MESSAGE_FLAG_VND_ANT_CACHE_USER, messageFragmentsReduceText, messageHasUserFlag } from '~/common/stores/chat/chat.message';
-import { MarkHighlightIcon } from '~/common/components/icons/MarkHighlightIcon';
-import { PhTreeStructure } from '~/common/components/icons/phosphor/PhTreeStructure';
-import { PhVoice } from '~/common/components/icons/phosphor/PhVoice';
+import { DMessage, DMessageGenerator, DMessageId, DMessageRole, DMessageUserFlag, DMetaReferenceItem, MESSAGE_FLAG_AIX_SKIP, MESSAGE_FLAG_NOTIFY_COMPLETE, MESSAGE_FLAG_STARRED, MESSAGE_FLAG_VND_ANT_CACHE_AUTO, MESSAGE_FLAG_VND_ANT_CACHE_USER, messageFragmentsInFluxId, messageFragmentsReduceText, messageHasUserFlag } from '~/common/stores/chat/chat.message';
+import { messageOutcome, messageOutcomeColor } from '~/common/stores/chat/chat.message.outcome';
 import { Release } from '~/common/app.release';
 import { TooltipOutlined } from '~/common/components/TooltipOutlined';
 import { adjustContentScaling, themeScalingMap } from '~/common/app.theme';
 import { avatarIconSx, makeMessageAvatarIcon, messageBackground, useMessageAvatarLabel } from '~/common/util/dMessageUtils';
 import { clipboardCopyDOMSelectionOrFallback, copyToClipboard } from '~/common/util/clipboardUtils';
-import { createTextContentFragment, DMessageFragment, DMessageFragmentId, updateFragmentWithEditedText } from '~/common/stores/chat/chat.fragments';
-import { useFragmentBuckets } from '~/common/stores/chat/hooks/useFragmentBuckets';
+import { createTextContentFragment, DMessageFragment, DMessageFragmentId, isContentFragment, isTextContentFragment, reorderFragmentsInSlots, updateFragmentWithEditedText } from '~/common/stores/chat/chat.fragments';
+import { findFirstUserPromptFragment } from '~/common/stores/chat/chat.fragment-order';
 import { useUIPreferencesStore } from '~/common/stores/store-ui';
+import { useUXLabsStore } from '~/common/stores/store-ux-labs';
 
 import { BlockOpContinue } from './BlockOpContinue';
-import { BlockOpOptions, optionsExtractFromFragments_dangerModifyFragment } from './BlockOpOptions';
+import { BlockOpOptions } from './BlockOpOptions';
 import { BlockOpResolveLinks } from './BlockOpResolveLinks';
 import { BlockOpUpstreamResume } from './BlockOpUpstreamResume';
-import { ChatMessageEditAttachments, type EditModeAttachmentsHandle } from './ChatMessageEditAttachments';
+import { ChatMessageBubble } from './ChatMessageBubble';
 import { ChatMessageInfoPopup } from './ChatMessageInfoPopup';
 import { ChatMessageMenu } from './ChatMessageMenu';
-import { ContentFragments } from './fragments-content/ContentFragments';
-import { DocumentAttachmentFragments } from './fragments-attachment-doc/DocumentAttachmentFragments';
-import { ImageAttachmentFragments } from './fragments-attachment-image/ImageAttachmentFragments';
+import { ChatMessageTimestamp } from './ChatMessageTimestamp';
+import type { CMBuildOptions } from './render-tree/cmRenderTree.build';
+import { CMRenderTreeNodes } from './render-tree/CMRenderTreeNodes';
 import { InReferenceToList } from './in-reference-to/InReferenceToList';
-import { VoidFragments } from './fragments-void/VoidFragments';
-import { messageAsideColumnSx, messageAvatarLabelAnimatedSx, messageAvatarLabelSx, messageZenAsideColumnSx } from './ChatMessage.styles';
+import { useCMRenderTree } from './render-tree/useCMRenderTree';
+import { useCMEditSession, useCMHostFragmentCalls } from './useCMEditSession';
+import { messageAsideColumnSx, messageAvatarLabelAnimatedSx, messageAvatarLabelSx, messageEditBeamControlsTopSx, messageMobileHeaderSx, messageZenAsideColumnSx } from './ChatMessage.styles';
 import { useSelHighlighterMemo } from './useSelHighlighterMemo';
 
 
@@ -329,6 +322,7 @@ export function ChatMessage(props: {
   isSpeaking?: boolean,
   hideAvatar?: boolean,
   blocksStretch?: boolean, // overrides 'messageFullWidth'
+  showTimestamp?: boolean,
   showAntPromptCaching?: boolean,
   showBlocksDate?: boolean,
   htmlRenderVariant?: AutoBlocksHtmlRenderVariant,
@@ -360,18 +354,27 @@ export function ChatMessage(props: {
   const [selText, setSelText] = React.useState<string | null>(null);
   const [bubbleAnchor, setBubbleAnchor] = React.useState<HTMLElement | null>(null);
   const [opsMenuAnchor, setOpsMenuAnchor] = React.useState<HTMLElement | null>(null);
-  const [textContentEditState, setTextContentEditState] = React.useState<ChatMessageTextPartEditState | null>(null);
   const [showInfoModal, setShowInfoModal] = React.useState(false);
-  const attachmentsEditRef = React.useRef<EditModeAttachmentsHandle>(null);
+  const [userMarkdownFlipped, setUserMarkdownFlipped] = React.useState(false); // 'View as text/markdown', this message only, not saved
+
+  // latest-message ref: lets stable callbacks read the current message without putting it in deps
+  const messageRef = React.useRef(props.message);
+  messageRef.current = props.message;
 
   // external state
-  const { adjContentScaling, disableMarkdown, doubleClickToEdit, messageFullWidth, uiComplexityMode } = useUIPreferencesStore(useShallow(state => ({
+  const { adjContentScaling, devsUISymbolHighlight, disableMarkdown, doubleClickToEdit, messageFullWidth, uiComplexityMode } = useUIPreferencesStore(useShallow(state => ({
     adjContentScaling: adjustContentScaling(state.contentScaling, props.adjustContentScaling),
     devsUISymbolHighlight: state.devsUISymbolHighlight,
     disableMarkdown: state.disableMarkdown,
     doubleClickToEdit: state.doubleClickToEdit,
     messageFullWidth: state.messageFullWidth,
     uiComplexityMode: state.complexityMode,
+  })));
+  const _setContextHighlightText = useERCDiffActions()?.setContextHighlightText;
+  const setContextHighlightText = devsUISymbolHighlight ? _setContextHighlightText : undefined;
+  const { labsUngroupedFragments, labsUserMarkdown } = useUXLabsStore(useShallow(state => ({
+    labsUngroupedFragments: state.labsUngroupedFragments,
+    labsUserMarkdown: state.labsUserMarkdown,
   })));
 
 
@@ -402,22 +405,36 @@ export function ChatMessage(props: {
   const isVndAndCacheAuto = !!props.showAntPromptCaching && messageHasUserFlag(props.message, MESSAGE_FLAG_VND_ANT_CACHE_AUTO);
   const isVndAndCacheUser = !!props.showAntPromptCaching && messageHasUserFlag(props.message, MESSAGE_FLAG_VND_ANT_CACHE_USER);
 
-  const {
-    annotationFragments,    // Web Citations, References (rendered at top)
-    interleavedFragments,   // Reasoning, Placeholders, Text, Code, Tools (interleaved in temporal order)
-    imageAttachments,       // Stamp-sized Images
-    nonImageAttachments,    // Document Attachments, likely the User dropped them in
-  } = useFragmentBuckets(messageFragments);
+  // Text editing state (handlers below): a working copy of the fragments, shown by the render tree in edit mode
+  const { onMessageFragmentsReplace } = props;
+  const { onMessageFragmentDelete, onMessageFragmentReplace } = useCMHostFragmentCalls(messageRef, onMessageFragmentsReplace);
+  const { editable: editableFragments, editedFragmentIds, drafts: editDrafts, draftsBusy, update: editFragments, apply: editApply, begin: editBegin, cancel: handleEditsCancel } =
+    useCMEditSession(messageId, messageFragments, !!messagePendingIncomplete, onMessageFragmentsReplace);
+  const [editFocus, setEditFocus] = React.useState<{ fragmentId: DMessageFragmentId, seq: number } | null>(null);
+  const editableRef = React.useRef(editableFragments);
+  editableRef.current = editableFragments;
+  const handleEditsBegin = React.useCallback(() => {
+    setEditFocus(null);
+    editBegin();
+  }, [editBegin]);
+  const isEditingText = !!editableFragments;
+  const canEditText = !!onMessageFragmentsReplace && !messagePendingIncomplete;
+
+  // Options interceptor: a trailing option list on the last text block becomes continuation buttons
+  const lookForOptions = props.onMessageContinue !== undefined && props.isBottom === true && !msgGenOutOfTokens && fromAssistant && !messagePendingIncomplete && !isEditingText && uiComplexityMode !== 'minimal' && false;
+
+  // Render tree: fragments grouped into nodes in message order, citations first; stable across streaming appends
+  const renderTreeOptions = React.useMemo((): CMBuildOptions => ({ trailingOptions: lookForOptions, ungrouped: labsUngroupedFragments }), [labsUngroupedFragments, lookForOptions]);
+  const renderTree = useCMRenderTree(editableFragments ?? messageFragments, isEditingText && canEditText ? 'edit' : 'view', renderTreeOptions);
+  const { trailingOptions } = renderTree;
+
+  // Activity follows the raw stream order, independent of display filtering and injected layout.
+  const inFluxFragmentId = React.useMemo(() => messageFragmentsInFluxId(messageFragments, !!messagePendingIncomplete), [messageFragments, messagePendingIncomplete]);
 
   const fragmentFlattenedText = React.useMemo(() => messageFragmentsReduceText(messageFragments), [messageFragments]);
   const userPromptText = React.useMemo(() => findFirstUserPromptFragment(messageFragments)?.part.text ?? '', [messageFragments]);
   const contentFragments = React.useMemo(() => messageFragments.filter(isContentFragment), [messageFragments]);
   const handleHighlightSelText = useSelHighlighterMemo(messageId, selText, contentFragments, fromAssistant, onMessageFragmentReplace);
-
-  // [#1114] Vertex AI grounding redirect links present in this message (skip the scan while streaming - the button is gated on completion anyway)
-  const vertexLinksCount = React.useMemo(() => {
-    return fromAssistant && !messagePendingIncomplete ? vertexLinksCountInFragments(messageFragments) : 0;
-  }, [fromAssistant, messagePendingIncomplete, messageFragments]);
 
   // [#1114] Vertex AI grounding redirect links present in this message (skip the scan while streaming - the button is gated on completion anyway)
   const vertexLinksCount = React.useMemo(() => {
@@ -441,7 +458,7 @@ export function ChatMessage(props: {
   // const wordsDiff = useWordsDifference(textSubject, props.diffPreviousText, showDiff);
 
 
-  const { onMessageAssistantFrom, onMessageDelete, onMessageFragmentAppend, onMessageFragmentDelete, onMessageFragmentReplace, onMessageContinue, onMessageToggleUserFlag, onMessageUpstreamResume, onMessageUpstreamDetach, onMessageUpstreamDelete } = props;
+  const { onMessageAssistantFrom, onMessageDelete, onMessageContinue, onMessageSetRole, onMessageToggleUserFlag, onMessageUpstreamResume, onMessageUpstreamDetach, onMessageUpstreamDelete } = props;
 
   // '+ Text': a new empty block at the end, focused; while the last block is still empty, focus that one instead
   const handleFragmentNew = React.useCallback(() => {
@@ -483,22 +500,6 @@ export function ChatMessage(props: {
     }
   }, [messageFragments, messageId, onMessageFragmentReplace]);
 
-  const handleResolveVertexLinks = React.useCallback(async () => {
-    const outcome = await vertexLinksResolveFragments(messageFragments);
-    switch (outcome.status) {
-      case 'resolved':
-        for (const { fragmentId, newFragment } of outcome.resolution.changedFragments)
-          onMessageFragmentReplace?.(messageId, fragmentId, newFragment);
-        return undefined; // success
-      case 'unresolved':
-        return 'Links may have expired'; // aged out (no retry hint - retrying won't help)
-      case 'failed':
-        return 'Could not resolve - retry'; // transient: network/timeout
-      case 'none':
-        return undefined; // nothing to resolve (button shouldn't be showing)
-    }
-  }, [messageFragments, messageId, onMessageFragmentReplace]);
-
   const handleMessageContinue = React.useCallback((continueText: null | string) => {
     onMessageContinue?.(messageId, continueText);
   }, [messageId, onMessageContinue]);
@@ -521,6 +522,10 @@ export function ChatMessage(props: {
     onMessageDelete?.(messageId);
   }, [messageId, onMessageDelete]);
 
+  const handleMessageSetRole = React.useCallback((role: DMessageRole) => {
+    onMessageSetRole?.(messageId, role);
+  }, [messageId, onMessageSetRole]);
+
   const handleMessageUserFlagToggle = React.useCallback((flag: DMessageUserFlag, maxPerConversation?: number) => {
     onMessageToggleUserFlag?.(messageId, flag, maxPerConversation);
   }, [messageId, onMessageToggleUserFlag]);
@@ -542,25 +547,14 @@ export function ChatMessage(props: {
   }, [handleFragmentDelete, handleFragmentReplace, messageFragments]);
 
   const handleApplyAllEdits = React.useCallback(async (withControl: boolean) => {
-    // 0. take state, including new attachment drafts BEFORE clearing state
-    const fragmentsEdits = textContentEditState || {};
-    const newFragments = await attachmentsEditRef.current?.takeAllFragments() ?? [];
+    // 1. store the edited copy, new attachments taken in; edit mode stays while attachments convert
+    if (!await editApply())
+      return;
 
-    // 1. clear edit state (unmounts EditModeAttachments, triggers cleanup)
-    setTextContentEditState(null);
-
-    // 2A. apply text fragment edits
-    for (const [fragmentId, editedText] of Object.entries(fragmentsEdits))
-      handleApplyEdit(fragmentId, editedText);
-
-    // 2B. append new attachment fragments
-    for (const fragment of newFragments)
-      onMessageFragmentAppend?.(messageId, fragment);
-
-    // 3. if the user pressed Ctrl, we begin a regeneration from here
+    // 2. if the user pressed Ctrl, we begin a regeneration from here
     if (withControl && onMessageAssistantFrom)
       await onMessageAssistantFrom(messageId, 0);
-  }, [handleApplyEdit, messageId, onMessageAssistantFrom, onMessageFragmentAppend, textContentEditState]);
+  }, [editApply, messageId, onMessageAssistantFrom]);
 
   const handleEditsApplyClicked = React.useCallback(() => handleApplyAllEdits(false), [handleApplyAllEdits]);
 
@@ -570,54 +564,6 @@ export function ChatMessage(props: {
     else
       editFragments(fragments => fragments.map(fragment => fragment.fId !== fragmentId ? fragment : updateFragmentWithEditedText(fragment, editedText) ?? fragment));
   }, [editFragments, handleApplyEdit]);
-
-
-  /// Context (Right-click) Menu ///
-
-  const removeContextAnchor = React.useCallback(() => {
-    if (contextMenuAnchor) {
-      try {
-        document.body.removeChild(contextMenuAnchor);
-      } catch (e) {
-        // ignore...
-      }
-    }
-  }, [contextMenuAnchor]);
-
-  const openContextMenu = React.useCallback((event: MouseEvent, selectedText: string) => {
-    event.stopPropagation();
-    event.preventDefault();
-
-    // remove any stray anchor
-    removeContextAnchor();
-
-    // create a temporary fixed anchor element to position the menu
-    const anchorEl = document.createElement('div');
-    anchorEl.style.position = 'fixed';
-    anchorEl.style.left = `${event.clientX}px`;
-    anchorEl.style.top = `${event.clientY}px`;
-    document.body.appendChild(anchorEl);
-
-    setContextMenuAnchor(anchorEl);
-    setSelText(selectedText);
-  }, [removeContextAnchor]);
-
-  const closeContextMenu = React.useCallback(() => {
-    // window.getSelection()?.removeAllRanges?.();
-    removeContextAnchor();
-    setContextMenuAnchor(null);
-    setSelText(null);
-  }, [removeContextAnchor]);
-
-  const handleContextMenu = React.useCallback((event: MouseEvent) => {
-    const selection = window.getSelection();
-    if (selection && selection.rangeCount > 0) {
-      const range = selection.getRangeAt(0);
-      const selectedText = range.toString().trim();
-      if (selectedText.length > 0)
-        openContextMenu(event, selectedText);
-    }
-  }, [openContextMenu]);
 
 
   /// Bubble ///
@@ -704,13 +650,28 @@ export function ChatMessage(props: {
 
   const handleOpsMenuClose = React.useCallback(() => setOpsMenuAnchor(null), []);
 
+  const handleAvatarClick = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
+    // [DEBUG][PROD] shift+click to dump the DMessage
+    event.shiftKey && console.log('message', messageRef.current); // [DEV-PRINT]
+    handleOpsMenuToggle(event);
+  }, [handleOpsMenuToggle]);
+
+  // Mobile: tap the sticky header (avatar/label area) to scroll message top into view
+  const handleMobileHeaderTap = React.useCallback((event: React.MouseEvent) => {
+    // [DEBUG][PROD] shift+click to dump the DMessage (parity with desktop handleAvatarClick)
+    event.shiftKey && console.log('message', messageRef.current); // [DEV-PRINT]
+    // Don't interfere with buttons (menu, edit) - only handle taps on the header background, avatar, or label
+    if ((event.target as HTMLElement).closest('button')) return;
+    const messageEl = (event.currentTarget as HTMLElement).closest('[role="chat-message"]');
+    messageEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
   const handleOpsShowInfo = React.useCallback(() => {
     setOpsMenuAnchor(null);
     setShowInfoModal(true);
   }, []);
 
   const handleInfoClose = React.useCallback(() => setShowInfoModal(false), []);
-
 
   const handleOpsAssistantFrom = React.useCallback(async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -749,9 +710,8 @@ export function ChatMessage(props: {
     // copy cleaned DOM selection (bubble) - rich text for pasting into Google Docs, etc.
     clipboardCopyDOMSelectionOrFallback(blocksRendererRef.current, textSubject, 'Selection');
     handleOpsMenuClose();
-    closeContextMenu();
     closeBubble();
-  }, [closeBubble, closeContextMenu, handleOpsMenuClose, textSubject]);
+  }, [closeBubble, handleOpsMenuClose, textSubject]);
 
   const handleOpsMessageEditToggle = React.useCallback((e: React.MouseEvent) => {
     if (messagePendingIncomplete && !isEditingText) return; // don't allow editing while incomplete
@@ -760,6 +720,12 @@ export function ChatMessage(props: {
     e.preventDefault();
     handleOpsMenuClose();
   }, [handleOpsMenuClose, handleEditsBegin, handleEditsCancel, isEditingText, messagePendingIncomplete]);
+
+  const handleOpsMessageViewToggle = React.useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setUserMarkdownFlipped(flipped => !flipped);
+    handleOpsMenuClose();
+  }, [handleOpsMenuClose]);
 
   const handleOpsMessageTruncate = React.useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -772,30 +738,27 @@ export function ChatMessage(props: {
     if (onTextDiagram) {
       await onTextDiagram(messageId, textSubject.trim());
       handleOpsMenuClose();
-      closeContextMenu();
       closeBubble();
     }
-  }, [closeBubble, closeContextMenu, handleOpsMenuClose, messageId, onTextDiagram, textSubject]);
+  }, [closeBubble, handleOpsMenuClose, messageId, onTextDiagram, textSubject]);
 
   const handleOpsTextImagine = React.useCallback(async (e: React.MouseEvent) => {
     e.preventDefault();
     if (onTextImagine) {
       await onTextImagine(textSubject.trim());
       handleOpsMenuClose();
-      closeContextMenu();
       closeBubble();
     }
-  }, [closeBubble, closeContextMenu, handleOpsMenuClose, onTextImagine, textSubject]);
+  }, [closeBubble, handleOpsMenuClose, onTextImagine, textSubject]);
 
   const handleOpsTextSpeak = React.useCallback(async (e: React.MouseEvent) => {
     e.preventDefault();
     if (onTextSpeak) {
       await onTextSpeak(textSubject.trim());
       handleOpsMenuClose();
-      closeContextMenu();
       closeBubble();
     }
-  }, [closeBubble, closeContextMenu, handleOpsMenuClose, onTextSpeak, textSubject]);
+  }, [closeBubble, handleOpsMenuClose, onTextSpeak, textSubject]);
 
 
   const handleOpsAddInReferenceTo = React.useCallback((e: React.MouseEvent) => {
@@ -803,27 +766,26 @@ export function ChatMessage(props: {
     if (onAddInReferenceTo && textSubject.trim().length >= BUBBLE_MIN_TEXT_LENGTH) {
       onAddInReferenceTo({ mrt: 'dmsg', mText: textSubject.trim(), mRole: messageRole /*, messageId*/ });
       handleOpsMenuClose();
-      closeContextMenu();
       closeBubble();
     }
-  }, [closeBubble, closeContextMenu, handleOpsMenuClose, messageRole, onAddInReferenceTo, textSubject]);
+  }, [closeBubble, handleOpsMenuClose, messageRole, onAddInReferenceTo, textSubject]);
 
 
   // Expose actions handle for parent components
   React.useImperativeHandle(props.actionsRef, () => ({
     beginEditTextContent: () => {
-      if (!isEditingText && onMessageFragmentReplace && !messagePendingIncomplete)
+      if (!isEditingText && onMessageFragmentsReplace && !messagePendingIncomplete)
         handleEditsBegin();
     },
-  }), [handleEditsBegin, isEditingText, messagePendingIncomplete, onMessageFragmentReplace]);
+  }), [handleEditsBegin, isEditingText, messagePendingIncomplete, onMessageFragmentsReplace]);
 
 
   // Blocks renderer
 
   const handleBlocksDoubleClick = React.useCallback((event: React.MouseEvent) => {
-    if ((doubleClickToEdit || event.shiftKey) && onMessageFragmentReplace)
+    if ((doubleClickToEdit || event.shiftKey) && onMessageFragmentsReplace)
       handleOpsMessageEditToggle(event);
-  }, [doubleClickToEdit, handleOpsMessageEditToggle, onMessageFragmentReplace]);
+  }, [doubleClickToEdit, handleOpsMessageEditToggle, onMessageFragmentsReplace]);
 
   const handleBlocksMouseUp = React.useCallback((event: React.MouseEvent) => {
     // https://github.com/enricoros/big-AGI/issues/788
@@ -845,13 +807,11 @@ export function ChatMessage(props: {
   }, [handleOpenBubble]);
 
 
-  // Options interceptor
-
-  const lookForOptions = onMessageContinue !== undefined && props.isBottom === true && messageGenerator?.tokenStopReason !== 'out-of-tokens' && fromAssistant && !messagePendingIncomplete && !isEditingText && uiComplexityMode !== 'minimal' && false;
-
-  const { fragments: renderInterleavedFragments, options: continuationOptions } = React.useMemo(() => {
-    return optionsExtractFromFragments_dangerModifyFragment(lookForOptions, interleavedFragments);
-  }, [interleavedFragments, lookForOptions]);
+  const handleRenderedTextEdit = React.useCallback((fragmentId: DMessageFragmentId, editedText: string, applyNow: boolean) => {
+    // Restore hidden options before saving or checking for deletion. Full-text editing is untrimmed.
+    const sourceText = applyNow && trailingOptions?.fragmentId === fragmentId ? editedText + trailingOptions.suffix : editedText;
+    handleEditSetText(fragmentId, sourceText, applyNow);
+  }, [handleEditSetText, trailingOptions]);
 
 
   // style
@@ -1038,34 +998,10 @@ export function ChatMessage(props: {
             <InReferenceToList items={messageMetadata.inReferenceTo} />
           )}
 
-          {/* [NOT SYSTEM, UNREAL] Image Attachment Fragments - just for a prettier display on top of the message, but is "WRONG" logically as the text comes before the image */}
-          {!fromSystem && imageAttachments.length >= 1 && (
-            <ImageAttachmentFragments
-              imageAttachments={imageAttachments}
-              contentScaling={adjContentScaling}
-              messageRole={messageRole}
-              disabled={isEditingText}
-              onFragmentDelete={!onMessageFragmentDelete ? undefined : handleFragmentDelete}
-            />
-          )}
-
-          {/* Annotation Fragments (absolute top: citations, references) */}
-          {annotationFragments.length >= 1 && (
-            <VoidFragments
-              voidFragments={annotationFragments}
-              nonVoidFragmentsCount={interleavedFragments.filter(f => f.ft === 'content').length}
-              contentScaling={adjContentScaling}
-              uiComplexityMode={uiComplexityMode}
-              messageRole={messageRole}
-              messagePendingIncomplete={messagePendingIncomplete}
-              onFragmentDelete={!onMessageFragmentDelete ? undefined : handleFragmentDelete}
-              onFragmentReplace={!onMessageFragmentReplace ? undefined : handleFragmentReplace}
-            />
-          )}
-
-          {/* Interleaved Fragments (reasoning + content in temporal order) */}
-          <ContentFragments
-            contentFragments={renderInterleavedFragments}
+          {/* Render tree: citations first, then content and attachments in message order */}
+          <CMRenderTreeNodes
+            tree={renderTree}
+            inFluxFragmentId={inFluxFragmentId}
             showEmptyNotice={!messageFragments.length && !messagePendingIncomplete}
 
             contentScaling={adjContentScaling}
@@ -1076,26 +1012,29 @@ export function ChatMessage(props: {
             messageRole={messageRole}
             messageGeneratorLlmId={messageGenerator?.mgt === 'aix' ? messageGenerator.aix?.mId : undefined}
             messagePendingIncomplete={messagePendingIncomplete}
-            optiAllowSubBlocksMemo={!!messagePendingIncomplete}
-            disableMarkdownText={disableMarkdown || fromUser /* User messages are edited as text. Try to have them in plain text. NOTE: This may bite. */}
-            showUnsafeHtmlCode={props.showUnsafeHtmlCode}
+            disableMarkdownText={disableMarkdown || (fromUser && !userMarkdown) /* user messages: plain text, unless Labs or this message's menu says markdown */}
+            disableMarkdownDocuments={disableMarkdown}
+            htmlRenderVariant={props.htmlRenderVariant}
 
-            textEditsState={textContentEditState}
-            setEditedText={(!onMessageFragmentReplace || messagePendingIncomplete) ? undefined : handleEditSetText}
+            editedFragmentIds={editedFragmentIds}
+            editFocus={editFocus ?? undefined}
+            editDrafts={(!editDrafts || fromAssistant || !onMessageFragmentsReplace) ? undefined : editDrafts}
+            setEditedText={canEditText ? handleRenderedTextEdit : undefined}
             onEditsApply={handleApplyAllEdits}
             onEditsCancel={handleEditsCancel}
 
-            onFragmentAddBlank={!onMessageFragmentAppend ? undefined : handleFragmentNew}
-            onFragmentDelete={!onMessageFragmentDelete ? undefined : handleFragmentDelete}
-            onFragmentReplace={!onMessageFragmentReplace ? undefined : handleFragmentReplace}
+            onFragmentAddText={!onMessageFragmentsReplace ? undefined : handleFragmentNew}
+            onFragmentDelete={!onMessageFragmentsReplace ? undefined : handleFragmentDelete}
+            onFragmentReplace={!onMessageFragmentsReplace ? undefined : handleFragmentReplace}
+            onFragmentsReorder={!onMessageFragmentsReplace ? undefined : handleFragmentsReorder}
             onMessageDelete={!onMessageDelete ? undefined : handleMessageDelete}
 
-            onContextMenu={(onMessageFragmentReplace && ENABLE_CONTEXT_MENU) ? handleBlocksContextMenu : undefined}
-            onDoubleClick={(onMessageFragmentReplace /*&& doubleClickToEdit disabled, as we may have shift too */) ? handleBlocksDoubleClick : undefined}
+            onDoubleClick={(onMessageFragmentsReplace /*&& doubleClickToEdit disabled, as we may have shift too */) ? handleBlocksDoubleClick : undefined}
+            onReattachAsFile={props.onReattachAsFile}
           />
 
           {/* [#1114] Resolve Vertex AI grounding redirect links in place */}
-          {vertexLinksCount >= 1 && !messagePendingIncomplete && !isEditingText && !!onMessageFragmentReplace && (
+          {vertexLinksCount >= 1 && !messagePendingIncomplete && !isEditingText && !!onMessageFragmentsReplace && (
             <BlockOpResolveLinks
               contentScaling={adjContentScaling}
               linksCount={vertexLinksCount}
@@ -1103,42 +1042,8 @@ export function ChatMessage(props: {
             />
           )}
 
-          {/* Document Fragments */}
-          {nonImageAttachments.length >= 1 && (
-            <DocumentAttachmentFragments
-              attachmentFragments={nonImageAttachments}
-              messageRole={messageRole}
-              contentScaling={adjContentScaling}
-              isMobile={props.isMobile}
-              zenMode={zenMode}
-              allowSelection={!isEditingText}
-              disableMarkdownText={disableMarkdown}
-              onFragmentDelete={!onMessageFragmentDelete ? undefined : handleFragmentDelete}
-              onFragmentReplace={!onMessageFragmentReplace ? undefined : handleFragmentReplace}
-            />
-          )}
-
-          {/* [Edit Mode] Add new attachments (right below the Document Fragments) */}
-          {isEditingText && !fromAssistant && !!onMessageFragmentAppend && (
-            <ChatMessageEditAttachments
-              ref={attachmentsEditRef}
-              isMobile={props.isMobile}
-            />
-          )}
-
-          {/* [SYSTEM, REAL] Image Attachment Fragments - just for a realistic display below the system instruction text/docs */}
-          {fromSystem && imageAttachments.length >= 1 && (
-            <ImageAttachmentFragments
-              imageAttachments={imageAttachments}
-              contentScaling={adjContentScaling}
-              messageRole={messageRole}
-              disabled={isEditingText}
-              onFragmentDelete={!onMessageFragmentDelete ? undefined : handleFragmentDelete}
-            />
-          )}
-
           {/* Continue... */}
-          {props.isBottom && fromAssistant && messageGenerator?.tokenStopReason === 'out-of-tokens' && !!onMessageContinue && (
+          {props.isBottom && fromAssistant && msgGenOutOfTokens && !!onMessageContinue && (
             <BlockOpContinue
               contentScaling={adjContentScaling}
               messageRole={messageRole}
@@ -1159,12 +1064,16 @@ export function ChatMessage(props: {
           )}
 
           {/* Continue Options... */}
-          {continuationOptions.length >= 1 && !!onMessageContinue && (
+          {!!trailingOptions && !!onMessageContinue && (
             <BlockOpOptions
               contentScaling={adjContentScaling}
               options={trailingOptions.options}
               onContinue={handleMessageContinue}
             />
+          )}
+
+          {props.showTimestamp && !zenMode && !isEditingText && (
+            <ChatMessageTimestamp message={props.message} onShowInfo={handleOpsShowInfo} />
           )}
 
           {/* Char & Word count */}
@@ -1229,6 +1138,7 @@ export function ChatMessage(props: {
           isUserNotifyComplete={isUserNotifyComplete}
           userNotifyCompleteLlmId={(messageGenerator?.mgt === 'aix' ? messageGenerator.aix?.mId : undefined) ?? null}
           isUserStarred={isUserStarred}
+          isViewMarkdown={userMarkdown}
           isVndAndCacheAuto={isVndAndCacheAuto}
           isVndAndCacheUser={isVndAndCacheUser}
           showVndAntCaching={uiComplexityMode === 'extra' && !!props.showAntPromptCaching && !isUserMessageSkipped}
@@ -1239,8 +1149,9 @@ export function ChatMessage(props: {
           onOpsBeamFrom={!onMessageBeam ? undefined : handleOpsBeamFrom}
           onOpsBranchFrom={!onMessageBranch ? undefined : handleOpsBranchFrom}
           onOpsMessageCopySrc={handleOpsMessageCopySrc}
-          onOpsMessageEditToggle={!onMessageFragmentReplace ? undefined : handleOpsMessageEditToggle}
+          onOpsMessageEditToggle={!onMessageFragmentsReplace ? undefined : handleOpsMessageEditToggle}
           onOpsMessageTruncate={!onMessageTruncate ? undefined : handleOpsMessageTruncate}
+          onOpsMessageViewToggle={!fromUser ? undefined : handleOpsMessageViewToggle}
           onOpsShowInfo={handleOpsShowInfo}
           onOpsTextDiagram={!onTextDiagram ? undefined : handleOpsTextDiagram}
           onOpsTextImagine={!onTextImagine ? undefined : handleOpsTextImagine}
@@ -1251,143 +1162,24 @@ export function ChatMessage(props: {
 
       {/* Bubble Over Toolbar */}
       {ENABLE_BUBBLE && !!bubbleAnchor && (
-        <Popper placement='top-start' open={true} anchorEl={bubbleAnchor} slotProps={{
-          root: { style: { zIndex: themeZIndexChatBubble } },
-        }}>
-          <ClickAwayListener onClickAway={handleBubbleClickAway}>
-            <ButtonGroup
-              variant='plain'
-              sx={{
-                '--ButtonGroup-separatorColor': 'none !important',
-                '--ButtonGroup-separatorSize': 0,
-                borderRadius: '0',
-                backgroundColor: 'background.popup',
-                border: '1px solid',
-                borderColor: 'primary.outlinedBorder',
-                boxShadow: '0px 4px 24px -8px rgb(var(--joy-palette-neutral-darkChannel) / 50%)',
-                mb: 1.5,
-                ml: -1.5,
-                alignItems: 'center',
-                '& > button': {
-                  '--Icon-fontSize': 'var(--joy-fontSize-lg, 1.125rem)',
-                  minHeight: '2.5rem',
-                  minWidth: '2.75rem',
-                },
-              }}
-            >
-              {/* Bubble Add Reference */}
-              {!!onAddInReferenceTo && <Tooltip disableInteractive arrow placement='top' title={props.hasInReferenceTo ? 'Reply to this too' : fromAssistant ? 'Reply' : 'Refer To'}>
-                <IconButton color='primary' onClick={handleOpsAddInReferenceTo}>
-                  {props.hasInReferenceTo ? <ReplyAllRoundedIcon sx={{ fontSize: 'xl' }} /> : <ReplyRoundedIcon sx={{ fontSize: 'xl' }} />}
-                </IconButton>
-              </Tooltip>}
-              {/*{!!onMessageBeam && fromAssistant && <Tooltip disableInteractive arrow placement='top' title='Beam'>*/}
-              {/*  <IconButton color='primary'>*/}
-              {/*    <ChatBeamIcon sx={{ fontSize: 'xl' }} />*/}
-              {/*  </IconButton>*/}
-              {/*</Tooltip>}*/}
-              {!!onAddInReferenceTo && <Divider />}
-
-              {/* Text Tools (edits fragment, only for assistant messages) */}
-              {fromAssistant && <Tooltip disableInteractive arrow placement='top' title='Highlight Text'>
-                <IconButton disabled={!handleHighlightSelText} onClick={!handleHighlightSelText ? undefined : () => {
-                  handleHighlightSelText('highlight');
-                  closeBubble();
-                }}>
-                  <MarkHighlightIcon hcolor={handleHighlightSelText ? 'yellow' : undefined} />
-                </IconButton>
-              </Tooltip>}
-              {fromAssistant && <Tooltip disableInteractive arrow placement='top' title='Strike Through'>
-                <IconButton disabled={!handleHighlightSelText} onClick={!handleHighlightSelText ? undefined : () => {
-                  handleHighlightSelText('strike');
-                  closeBubble();
-                }}>
-                  <StrikethroughSIcon />
-                </IconButton>
-              </Tooltip>}
-              {fromAssistant && <Tooltip disableInteractive arrow placement='top' title='Toggle Bold'>
-                <IconButton disabled={!handleHighlightSelText} onClick={!handleHighlightSelText ? undefined : () => {
-                  handleHighlightSelText('strong');
-                  closeBubble();
-                }}>
-                  <FormatBoldIcon />
-                </IconButton>
-              </Tooltip>}
-              {fromAssistant && <Tooltip disableInteractive arrow placement='top' title='Cut Text'>
-                <IconButton disabled={!handleHighlightSelText} onClick={!handleHighlightSelText ? undefined : () => {
-                  handleHighlightSelText('cut');
-                  closeBubble();
-                }}>
-                  <ContentCutIcon />
-                </IconButton>
-              </Tooltip>}
-              {fromAssistant && <Divider />}
-
-              {/* Intelligent functions */}
-              {onTextDiagram && <Tooltip disableInteractive arrow placement='top' title={couldDiagram ? 'Auto-Diagram...' : 'Too short to Auto-Diagram'}>
-                <IconButton color='success' onClick={couldDiagram ? handleOpsTextDiagram : undefined}>
-                  <PhTreeStructure sx={{ color: couldDiagram ? 'primary' : 'neutral.plainDisabledColor' }} />
-                </IconButton>
-              </Tooltip>}
-              {onTextImagine && <Tooltip disableInteractive arrow placement='top' title='Auto-Draw'>
-                <IconButton color='success' onClick={handleOpsTextImagine} disabled={!couldImagine || props.isImagining}>
-                  {!props.isImagining ? <FormatPaintOutlinedIcon /> : <CircularProgress sx={{ '--CircularProgress-size': '16px' }} />}
-                </IconButton>
-              </Tooltip>}
-              {onTextSpeak && <Tooltip disableInteractive arrow placement='top' title='Speak'>
-                <IconButton color='success' onClick={handleOpsTextSpeak} disabled={!couldSpeak || props.isSpeaking}>
-                  {!props.isSpeaking ? <PhVoice /> : <CircularProgress sx={{ '--CircularProgress-size': '16px' }} />}
-                </IconButton>
-              </Tooltip>}
-              {(onTextDiagram || onTextImagine || onTextSpeak) && <Divider />}
-
-              {/* Bubble Copy */}
-              <Tooltip disableInteractive arrow placement='top' title='Copy Selection'>
-                <IconButton onClick={handleBubbleCopyDOM}>
-                  <ContentCopyIcon />
-                </IconButton>
-              </Tooltip>
-
-              {/* Selection char & word count */}
-              {!!selText && <Divider />}
-              {!!selText && (
-                <Typography level='body-xs' sx={{ px: 1, whiteSpace: 'nowrap' }}>
-                  {selText.length.toLocaleString()}c · {(selText.match(/\S+/g) || []).length.toLocaleString()}w
-                </Typography>
-              )}
-
-            </ButtonGroup>
-          </ClickAwayListener>
-        </Popper>
-      )}
-
-
-      {/* Context (Right-click) Menu */}
-      {!!contextMenuAnchor && (
-        <CloseablePopup
-          menu anchorEl={contextMenuAnchor} onClose={closeContextMenu}
-          dense
-          minWidth={220}
-          placement='bottom-start'
-        >
-          <MenuItem onClick={(e) => { handleOpsMessageCopySrc(e); closeContextMenu(); }} sx={{ flex: 1, alignItems: 'center' }}>
-            <ListItemDecorator><ContentCopyIcon /></ListItemDecorator>
-            Copy
-          </MenuItem>
-          {onTextDiagram && <ListDivider />}
-          {onTextDiagram && <MenuItem onClick={handleOpsTextDiagram} disabled={!couldDiagram || props.isImagining}>
-            <ListItemDecorator><PhTreeStructure /></ListItemDecorator>
-            Auto-Diagram ...
-          </MenuItem>}
-          {onTextImagine && <MenuItem onClick={handleOpsTextImagine} disabled={!couldImagine || props.isImagining}>
-            <ListItemDecorator>{props.isImagining ? <CircularProgress size='sm' /> : <FormatPaintOutlinedIcon />}</ListItemDecorator>
-            Auto-Draw
-          </MenuItem>}
-          {onTextSpeak && <MenuItem onClick={handleOpsTextSpeak} disabled={!couldSpeak || props.isSpeaking}>
-            <ListItemDecorator>{props.isSpeaking ? <CircularProgress size='sm' /> : <PhVoice />}</ListItemDecorator>
-            Speak
-          </MenuItem>}
-        </CloseablePopup>
+        <ChatMessageBubble
+          anchorEl={bubbleAnchor}
+          onClose={handleBubbleClickAway}
+          selText={selText}
+          fromAssistant={fromAssistant}
+          hasInReferenceTo={!!props.hasInReferenceTo /* 1+ */}
+          onReferenceTo={!onAddInReferenceTo ? undefined : handleOpsAddInReferenceTo}
+          onHighlight={handleHighlightSelText}
+          onImagine={!onTextImagine ? undefined : handleOpsTextImagine}
+          onSpeak={!onTextSpeak ? undefined : handleOpsTextSpeak}
+          onDiagram={!onTextDiagram ? undefined : handleOpsTextDiagram}
+          isImagining={!!props.isImagining}
+          isSpeaking={props.isSpeaking}
+          couldImagine={couldImagine}
+          couldSpeak={couldSpeak}
+          couldDiagram={couldDiagram}
+          onCopy={handleBubbleCopyDOM}
+        />
       )}
 
 
@@ -1397,6 +1189,7 @@ export function ChatMessage(props: {
           open
           onClose={handleInfoClose}
           message={props.message}
+          onRoleChange={(!onMessageSetRole || messagePendingIncomplete) ? undefined : handleMessageSetRole}
         />
       )}
 

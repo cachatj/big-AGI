@@ -21,9 +21,18 @@ import { useScaledCodeSx, useScaledImageSx, useScaledTypographySx, useToggleExpa
 
 
 // configuration
-const DISABLE_MARKDOWN_PROGRESSIVE_PREPROCESS = true; // set to false to render LaTeX inline formulas as they come in, not at the end of the message
-const STREAMING_TAIL_MAX_HIDDEN_CHARS = 280; // safety: stop hiding the post-newline tail if it grows past this (~2 classic tweets)
+const DEFER_MARKDOWN_PREPROCESS = true; // set to false to render LaTeX inline formulas as they come in, not at the end of the message
+const USER_CODE_COLLAPSED_LINES = 15; // longer code in user text starts collapsed, so the words around it stay in view
 // import '~/common/util/forceTouchToDoubleClick'; // Future: Mac trackpad: force press → double-click
+
+
+const _styles = {
+  collapsible: {
+    // the grid slot of BlocksContainer: stretches or hugs with the grid; minWidth 0 so wide code scrolls inside instead of widening it
+    maxWidth: '100%',
+    minWidth: 0,
+  },
+} as const;
 
 
 // To get to the 'ref' version (which doesn't seem to be used anymore, and was used to isolate the source of the bubble bar):
@@ -67,13 +76,6 @@ export function AutoBlocksRenderer(props: {
   /** The text is still being appended to: render its last block in streaming mode. */
   inFlux?: boolean;
 
-  /**
-   * optimization: streaming + last content fragment: clip last md block to last newline
-   * to avoid inline-markdown flicker
-   */
-  optiStreamingLastFragment?: boolean;
-
-  onContextMenu?: (event: React.MouseEvent) => void;
   onDoubleClick?: (event: React.MouseEvent) => void;
 
   /**
@@ -117,6 +119,8 @@ export function AutoBlocksRenderer(props: {
   // re-render completed non-last Code/Markdown blocks.
   const curTextRef = React.useRef(text);
   curTextRef.current = text;
+  const curBlocksRef = React.useRef(autoBlocksStable);
+  curBlocksRef.current = autoBlocksStable;
 
   const handleReplaceCode = React.useCallback((search: string, replace: string): boolean => {
     if (setText) {
@@ -130,6 +134,15 @@ export function AutoBlocksRenderer(props: {
     return false;
   }, [setText]);
 
+  const handleDeleteContainingCodeBlock = React.useCallback((code: string, semiStableId: string | undefined) => {
+    if (!setText || props.inFlux || !semiStableId) return;
+    const block = curBlocksRef.current.find(block => block.bkId === semiStableId);
+    if (!block || block.bkt !== 'code-bk' || block.code !== code) return;
+    const newText = removeCodeBlockFromText(curTextRef.current, block);
+    if (newText !== null)
+      setText(newText);
+  }, [props.inFlux, setText]);
+
 
   // Memo the styles, to minimize re-renders
   const scaledCodeSx = useScaledCodeSx(fromAssistant, props.contentScaling, props.codeRenderVariant || 'outlined');
@@ -140,34 +153,23 @@ export function AutoBlocksRenderer(props: {
 
   const blocksContainer = (
     <BlocksContainer
-      // ref={ref /* this will assign the ref, now not needed anymore */}
+      ref={contentRef /* measured by the height collapser, when enabled */}
       // data-edit-intent={props.onDoubleClick ? true : undefined /* Future: Mac Force Touch */}
-      onContextMenu={props.onContextMenu}
       onDoubleClick={props.onDoubleClick}
     >
 
       {/* sequence of render components, for each Block */}
       {autoBlocksStable.map((bkInput, index) => {
 
-        // Optimization: only memo the non-currently-rendered components, if the message is still in flux
-        const optimizeMemoBeforeLastBlock = props.optiAllowSubBlocksMemo === true && index < (autoBlocksStable.length - 1);
         // Optimization: Code being written won't get tooltips or snap to page
-        const optimizeLightweightLastBlock = props.optiAllowSubBlocksMemo === true && index === (autoBlocksStable.length - 1);
+        const lastBlockInFlux = props.inFlux === true && index === (autoBlocksStable.length - 1);
         // Optimization: disable the markdown preprocessor on the last block, only do it at the end not while in progress
         const deferPreprocessor = DEFER_MARKDOWN_PREPROCESS && lastBlockInFlux;
 
         switch (bkInput.bkt) {
 
           case 'md-bk':
-            const RenderMarkdownMemoOrNot = optimizeMemoBeforeLastBlock ? RenderMarkdownMemo : RenderMarkdown;
-            // streaming smoothness: parse up to last newline only (tail reappears on next newline; full on completion)
-            let mdContent = bkInput.content;
-            if (props.optiStreamingLastFragment && index === (autoBlocksStable.length - 1)) {
-              const lastNewline = bkInput.content.lastIndexOf('\n');
-              if (lastNewline >= 0 && bkInput.content.length - lastNewline - 1 < STREAMING_TAIL_MAX_HIDDEN_CHARS)
-                mdContent = bkInput.content.slice(0, lastNewline + 1);
-            }
-            return (props.textRenderVariant === 'text' || fromSystem || isUserCommand) ? (
+            return (props.textRenderVariant === 'text' || fromSystem || (index === 0 && userCommandAsText)) ? (
               // Keep in sync with ScaledPlainTextRenderer
               <RenderPlainText
                 key={'txt-bk-' + index}
@@ -179,8 +181,12 @@ export function AutoBlocksRenderer(props: {
               // Keep in sync with ScaledMarkdownRenderer
               <RenderMarkdownMemo
                 key={'md-bk-' + index}
-                content={mdContent}
-                disablePreprocessor={optimizeDisableProcessorsOnLast}
+                content={bkInput.content}
+                disablePreprocessor={deferPreprocessor}
+                userTextFlavor={userMarkdown}
+                lite={lastBlockInFlux && decayActive}
+                onParseCost={lastBlockInFlux ? decayOnParseCost : undefined}
+                replaceContent={!setText ? undefined : handleReplaceCode}
                 sx={scaledTypographySx}
               />
             );
@@ -208,12 +214,12 @@ export function AutoBlocksRenderer(props: {
                 semiStableId={bkInput.bkId}
                 code={bkInput.code} title={bkInput.title} isPartial={bkInput.isPartial}
                 fitScreen={props.fitScreen}
-                isMobile={props.isMobile}
-                initialShowHTML={props.showUnsafeHtmlCode}
-                initialIsCollapsed={enhancedStartCollapsed}
-                noCopyButton={props.blocksProcessor === 'diagram' || isTextCollapsed}
-                optimizeLightweight={optimizeLightweightLastBlock}
-                onReplaceInCode={(!setText || isTextCollapsed) ? undefined : handleReplaceCode}
+                initialRenderHTML={props.htmlRenderVariant === 'render' || (props.htmlRenderVariant === 'render-at-end' && !bkInput.isPartial)}
+                noCopyButton={props.blocksProcessor === 'diagram'}
+                optimizeLightweight={lastBlockInFlux}
+                onDeleteContainingCodeBlock={!setText || props.inFlux || bkInput.isPartial || bkInput.sourceStart === undefined ? undefined : handleDeleteContainingCodeBlock}
+                onReattachAsFile={props.onReattachAsFile}
+                onReplaceInCode={!setText ? undefined : handleReplaceCode}
                 codeSx={scaledCodeSx}
               />
             ) : (
@@ -222,10 +228,11 @@ export function AutoBlocksRenderer(props: {
                 semiStableId={bkInput.bkId}
                 code={bkInput.code} title={bkInput.title} isPartial={bkInput.isPartial}
                 fitScreen={props.fitScreen}
-                initialShowHTML={props.showUnsafeHtmlCode /* && !bkInput.isPartial NOTE: with this, it would be only auto-rendered at the end, preventing broken renders */}
-                noCopyButton={props.blocksProcessor === 'diagram' || isTextCollapsed}
-                optimizeLightweight={optimizeLightweightLastBlock}
-                onReplaceInCode={(!setText || isTextCollapsed) ? undefined : handleReplaceCode}
+                initialRenderHTML={props.htmlRenderVariant === 'render' || (props.htmlRenderVariant === 'render-at-end' && !bkInput.isPartial)}
+                noCopyButton={props.blocksProcessor === 'diagram'}
+                optimizeLightweight={lastBlockInFlux}
+                onReattachAsFile={props.onReattachAsFile}
+                onReplaceInCode={!setText ? undefined : handleReplaceCode}
                 sx={scaledCodeSx}
               />
             );

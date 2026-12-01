@@ -61,13 +61,6 @@ function _stripMarkdownBold(text: string): { text: string; isBold: boolean } {
 }
 
 
-// '1. **text**' -> '1. text', or: **text** -> text
-function _stripMarkdownBold(text: string): { text: string; isBold: boolean } {
-  const stripped = text.replace(/(\*{2,})(.+)\1\s*$/, '$2').trimEnd();
-  return { text: stripped, isBold: stripped !== text };
-}
-
-
 /** Continuation buttons for the options the render tree cut off the last text block (see `parseTrailingOptions`). */
 export function BlockOpOptions(props: {
   contentScaling: ContentScaling,

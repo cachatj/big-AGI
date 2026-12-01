@@ -3,7 +3,8 @@ import { Typography } from '@mui/joy';
 
 import type { DLLMId } from '~/common/stores/llms/llms.types';
 import { abortWithReason } from '~/common/util/errorUtils';
-import { createDMessageEmpty, DMessage } from '~/common/stores/chat/chat.message';
+import { createDMessageEmpty, DMessage, messageSetGeneratorNamed } from '~/common/stores/chat/chat.message';
+import { messageTerminalOutcome } from '~/common/stores/chat/chat.message.outcome';
 import { createPlaceholderVoidFragment } from '~/common/stores/chat/chat.fragments';
 
 import type { BFusion, FusionUpdateOrFn } from '../beam.gather';
@@ -60,7 +61,7 @@ export function gatherStartFusion(
   if (chatMessages.length < 1)
     return onError('No conversation history available');
   if (rayMessages.length <= 1)
-    return onError('Needs two Beams at least');
+    return onError('Needs two responses at least');
   if (!initialFusion.llmId)
     return onError('No Merge model selected');
 
@@ -175,10 +176,12 @@ export function gatherStartFusion(
 
 
 export function gatherStopFusion(fusion: BFusion): BFusion {
+  fusion.inputsWait?.cancel(); // not started yet: the stage is untouched
   abortWithReason(fusion.fusingAbortController, 'Merge Stopped');
   return {
     ...fusion,
-    ...(fusion.stage === 'fusing' ? { stage: 'stopped' /* optimistic as the abort shall do the same */ } : {}),
+    ...(fusion.stage === 'running' ? { stage: 'aborted' /* optimistic as the abort shall do the same */ } : {}),
+    inputsWait: undefined,
     fusingAbortController: undefined,
   };
 }

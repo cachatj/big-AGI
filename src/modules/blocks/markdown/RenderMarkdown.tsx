@@ -63,7 +63,9 @@ export function RenderMarkdown(props: RenderMarkdownRendererProps & { lite?: boo
   const { lite, sx, ...rendererProps } = props;
   return (
     <RenderMarkdownBox
-      className='markdown-body' /* NOTE: see GithubMarkdown.css for the dark/light switch, synced with Joy's */
+      // NOTE: we moved the `className='markdown-body'` to the CustomMarkdownRenderer, as we have an extra div,
+      // which would require to change CSS rules
+      // className='markdown-body' /* NOTE: see GithubMarkdown.css for the dark/light switch, synced with Joy's */
       sx={props.sx}
       style={lite === 'debug' ? _liteDebugStyle : undefined}
     >

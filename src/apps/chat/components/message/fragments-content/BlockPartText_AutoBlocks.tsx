@@ -35,11 +35,9 @@ function BlockPartText_AutoBlocks(props: {
   inputAsWordsDiff?: WordsDiff,
 
   disableMarkdownText: boolean,
-  renderAsWordsDiff?: WordsDiff,
+  htmlRenderVariant?: AutoBlocksHtmlRenderVariant,
 
-  showUnsafeHtmlCode?: boolean,
-  optiAllowSubBlocksMemo: boolean,
-  optiStreamingLastFragment?: boolean,
+  inFlux: boolean,
 
   onReattachAsFile?: (file: File) => void;
   onDoubleClick?: (event: React.MouseEvent) => void;
@@ -81,13 +79,13 @@ function BlockPartText_AutoBlocks(props: {
       contentScaling={props.contentScaling}
       fitScreen={props.fitScreen}
       isMobile={props.isMobile}
-      showUnsafeHtmlCode={props.showUnsafeHtmlCode}
-      renderAsWordsDiff={props.renderAsWordsDiff}
-      codeRenderVariant='enhanced' // was: { props.enhanceCodeBlocks ? 'enhanced' : 'outlined' }
-      textRenderVariant={props.disableMarkdownText ? 'text' : 'markdown'}
-      optiAllowSubBlocksMemo={props.optiAllowSubBlocksMemo}
-      optiStreamingLastFragment={props.optiStreamingLastFragment}
-      onContextMenu={props.onContextMenu}
+      blocksProcessor={undefined}
+      inputAsCodeWithTitle={undefined}
+      inputAsWordsDiff={props.inputAsWordsDiff}
+      codeRenderVariant='enhanced' // can still be downgraded to 'outlined', e.g. for small snippets or given vnd types
+      htmlRenderVariant={props.htmlRenderVariant}
+      textRenderVariant={props.disableMarkdownText ? 'text' : props.messageRole === 'user' ? 'markdown-user' : 'markdown'}
+      inFlux={props.inFlux}
       onDoubleClick={props.onDoubleClick}
       setText={!props.setEditedText ? undefined : handleSetText}
       onReattachAsFile={props.onReattachAsFile}

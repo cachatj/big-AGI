@@ -32,8 +32,6 @@ const os = require('os');
 const path = require('path');
 
 const htmlPath = process.argv[2] || path.join(os.tmpdir(), 'ollama-newest.html');
-const TOP_N_ALWAYS_INCLUDE = 30;
-const MIN_PULLS_THRESHOLD = 50000;
 
 if (!fs.existsSync(htmlPath)) {
   console.error(`Error: HTML file not found at ${htmlPath}`);

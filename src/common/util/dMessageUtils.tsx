@@ -244,7 +244,7 @@ export function useMessageAvatarLabel(
         label: prettyName,
         tooltip: (!created || complexity === 'minimal') ? null : (
           <Box sx={tooltipSx}>
-            <TimeAgo date={created} formatter={(value: number, unit: string, _suffix: string) => `Thinking for ${value} ${unit}${value > 1 ? 's' : ''}...`} />
+            <TimeAgo date={created} formatter={(value: number, unit: string, _suffix: string) => !value ? 'Thinking...' : `Thinking for ${value} ${unit}${value > 1 ? 's' : ''}...`} />
             {liveMetrics}
           </Box>
         ),
@@ -264,6 +264,11 @@ export function useMessageAvatarLabel(
     const VendorIcon = (vendorId && complexity !== 'minimal') ? llmsGetVendorIcon(vendorId) : null;
     const metrics = generator.metrics ? prettyMessageMetrics(generator.metrics, complexity) : null;
     const stopReason = generator.tokenStopReason ? prettyTokenStopReason(generator.tokenStopReason, complexity) : null;
+
+    // aix label: in Extra mode, the routed infra provider (e.g. OpenRouter routing) shows inline - it explains
+    // per-message cost/speed variance without opening the tooltip
+    const infraLabel = complexity === 'extra' ? generator.providerInfraLabel : undefined;
+    const showStopReason = !!stopReason && complexity !== 'minimal';
 
     // aix tooltip: more details
     return {
@@ -294,8 +299,13 @@ export function prettyMessageMetrics(metrics: DMessageGenerator['metrics'], uiCo
   if (!metrics) return null;
 
   const showWaitingTime = metrics?.dtStart !== undefined && (uiComplexityMode === 'extra' || metrics.dtStart >= 10000);
-  const showSpeedSection = uiComplexityMode !== 'minimal' && (showWaitingTime || metrics?.vTOutInner !== undefined);
-  const showTimeSection = uiComplexityMode !== 'minimal' && !!metrics?.dtAll;
+  // no first-token mark (non-streaming): the end-to-end rate stands in, labeled
+  const vTOutOverall = (metrics.vTOutInner === undefined && metrics.dtStart === undefined && metrics.TOut && metrics.dtAll)
+    ? metrics.TOut / (metrics.dtAll / 1000) : undefined;
+  const showSpeedSection = showWaitingTime || metrics?.vTOutInner !== undefined || vTOutOverall !== undefined;
+  const showTimeSection = !!metrics?.dtAll;
+  // stopped or failed: no vendor-terminated stream, so no dtAll; the client wall clock stands in, labeled
+  const showWallTime = !showTimeSection && metrics?.TsR === 'aborted' && !!metrics?.dtWall;
 
   // the provider-reported (billed) cost is the headline when present; the price-table estimate demotes to a footnote
   const $cHeadline = metrics.$cReported ?? metrics.$c;
@@ -376,7 +386,9 @@ export function prettyMessageMetrics(metrics: DMessageGenerator['metrics'], uiCo
 
     {/* Time */}
     {showTimeSection && <div>Time:</div>}
+    {showWallTime && <div>Wall time:</div>}
     {showTimeSection && <div><b>{prettyDuration(metrics.dtAll!, true)}</b></div>}
+    {showWallTime && <div><b>{prettyDuration(metrics.dtWall!, true)}</b> <span style={{ opacity: 0.5 }}>until stop</span></div>}
   </Box>;
 }
 
@@ -415,7 +427,7 @@ export function prettyTokenStopReason(reason: DMessageGenerator['tokenStopReason
 }
 
 
-const oaiORegex = /gpt-[345](?:o|\.\d+)?-|o[1345]-|osb-|chatgpt-[45]o?|gpt-5-chat|computer-use-/;
+const oaiORegex = /gpt-[3-6](?:o|\.\d+)?-|o[1345]-|osb-|chatgpt-[45]o?|gpt-5-chat|computer-use-/;
 const geminiRegex = /gemini-|gemma-|learnlm-|deep-research-|antigravity-|nano-banana-/;
 
 
@@ -463,6 +475,7 @@ export function prettyShortChatModelName(model: string | undefined): string {
       .replace('-pro', ' Pro')
       .replace('-preview', ' (preview)')
       // GPT-5.6+ capability tiers
+      .replace('-astra', ' Astra')
       .replace('-sol', ' Sol')
       .replace('-terra', ' Terra')
       .replace('-luna', ' Luna')
@@ -535,7 +548,7 @@ export function prettyShortChatModelName(model: string | undefined): string {
     if (model.includes('grok-beta')) return 'Grok Beta';
     if (model.includes('grok-vision-beta')) return 'Grok Vision Beta';
   }
-  // [OpenAI OSS] gpt-oss family (shared across Cerebras/Groq/etc.) - the OpenAI regex above only matches gpt-[345]
+  // [OpenAI OSS] gpt-oss family (shared across Cerebras/Groq/etc.) - the OpenAI regex above only matches gpt-[3-6]
   if (model.includes('gpt-oss')) {
     return model.slice(model.indexOf('gpt-oss'))
       .replace('gpt-oss', 'GPT OSS')
@@ -577,11 +590,17 @@ export function prettyShortChatModelName(model: string | undefined): string {
       .split('-').map(s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s).join(' ')
       .trim();
   }
-  // [Sakana.ai] fugu, fugu-ultra, fugu-ultra-v1.1 / -20260615 (service prefix already stripped by the auto-label heuristic)
+  // [Sakana.ai] fugu, fugu-ultra, fugu-ultra-v2.0 / -20260615, fugu-max-v1.0 (service prefix already stripped by the auto-label heuristic)
   if (model === 'fugu' || model.startsWith('fugu-')) {
     return model
       .replace(/-20\d{6}$/, '') // strip dated snapshot suffix (e.g. -20260615)
       .split('-').map(s => /^v\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1)).join(' '); // keep version tokens as-is (v1.1, not V1.1)
+  }
+  // [Meta AI] muse-spark-1.3, muse-spark-1.3-contributor, muse-image-1.0 (service prefix already stripped by the auto-label heuristic)
+  if (model.startsWith('muse-')) {
+    return model
+      .replace(/-contributor$/, ' (Contributor)')
+      .split('-').map(s => /^\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1)).join(' '); // keep version tokens as-is (1.3)
   }
   // [FireworksAI]
   if (model.includes('accounts/')) {
@@ -627,6 +646,7 @@ function _prettyGeminiModelName(cutModel: string): string {
     .replace('flash', 'Flash')
     .replace('max', 'Max')
     .replace('lite', 'Lite')
+    .replace('argon', 'Argon') // Gemini 4 tier name
     .replace(/(\d)b\b/g, '$1B') // size token: '31b' -> '31B' (e.g. Gemma 4 31B)
     // feature variants
     .replace('robotics er', 'Robotics')
@@ -647,8 +667,8 @@ function _prettyGeminiModelName(cutModel: string): string {
 function _prettyAnthropicModelName(modelId: string): string | null {
   if (!modelId.includes('claude-')) return null;
 
-  // extract version as N.M (e.g. `-4-7` -> 4.7, `-4-` -> 4); (?!\d) guards against date digits
-  const m = modelId.match(/-(\d)(?:-(\d)(?!\d))?/);
+  // extract version as N.M (e.g. `-4-7` -> 4.7, `-4-` -> 4); `[-.]` also reads OpenRouter's dotted ids (`-5.1`); (?!\d) guards against date digits
+  const m = modelId.match(/-(\d)(?:[-.](\d)(?!\d))?/);
   const version = m ? (m[2] ? `${m[1]}.${m[2]}` : m[1]) : '?';
 
   if (modelId.includes('-fable')) return `Claude Fable ${version}`;

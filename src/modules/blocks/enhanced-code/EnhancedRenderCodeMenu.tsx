@@ -2,6 +2,8 @@ import * as React from 'react';
 import { fileSave } from 'browser-fs-access';
 
 import { Box, ListDivider, ListItemDecorator, MenuItem } from '@mui/joy';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -43,6 +45,9 @@ export function EnhancedRenderCodeMenu(props: {
   const deleteArmed = !!deleteTarget && deleteTarget.code === props.code && deleteTarget.title === props.title
     && deleteTarget.onDelete === props.onDeleteContainingCodeBlock;
   // const { showPromisedOverlay } = useOverlayComponents();
+
+  // external state
+  const diffContext = useERCDiffContext();
 
 
   // handlers
@@ -129,6 +134,24 @@ export function EnhancedRenderCodeMenu(props: {
   //   ).then(() => setLabsEnhanceCodeBlocks(false)).catch(() => null /* ignore closure */);
   // }, [labsEnhanceCodeBlocks, setLabsEnhanceCodeBlocks, showPromisedOverlay]);
 
+  // delete this code block
+  const handleCancelDelete = React.useCallback(() => {
+    setDeleteTarget(null);
+    deleteActionRef.current?.focus();
+  }, []);
+
+  const handleDelete = React.useCallback(() => {
+    if (!onDeleteContainingCodeBlock) return;
+    if (deleteArmed) {
+      onDeleteContainingCodeBlock(props.code);
+      onClose();
+      return;
+    }
+    setDeleteTarget({ code: props.code, title: props.title, onDelete: onDeleteContainingCodeBlock });
+  }, [deleteArmed, onClose, onDeleteContainingCodeBlock, props.code, props.title]);
+
+
+
   return (
     <CloseablePopup
       menu anchorEl={props.anchor} onClose={props.onClose}
@@ -176,6 +199,38 @@ export function EnhancedRenderCodeMenu(props: {
         <ListItemDecorator><SaveAsOutlinedIcon /></ListItemDecorator>
         Save As ...
       </MenuItem>
+
+      {/* Diff Menu entries */}
+      {!!diffContext && <>
+        <ListDivider />
+
+        {/*{!!diffContext.baseCode && (*/}
+        {/*  <ListItem>*/}
+        {/*    <Typography level='body-sm'>Comparing</Typography>*/}
+        {/*  </ListItem>*/}
+        {/*)}*/}
+
+        {!diffContext.baseCode && (
+          <MenuItem onClick={handleSetAsDiffBase}>
+            <ListItemDecorator><CompareArrowsIcon /></ListItemDecorator>
+            <div>Compare <span style={{ opacity: 0.5 }}>From ...</span></div>
+          </MenuItem>
+        )}
+
+        {!!diffContext.baseCode && (
+          <MenuItem onClick={handleCompareWithBase} disabled={!canCompare} color={!canCompare ? undefined : 'success'}>
+            <ListItemDecorator><CompareArrowsIcon sx={!canCompare ? undefined : { animation: `${animationSpinHalfPause} 2s ease-out` }} /></ListItemDecorator>
+            <Box fontWeight='lg'>Compare <span style={{ opacity: 0.5 }}>To ...</span></Box>
+          </MenuItem>
+        )}
+
+        {!!diffContext.baseCode && (
+          <MenuItem onClick={handleClearDiffBase}>
+            <ListItemDecorator><DisabledByDefaultIcon /></ListItemDecorator>
+            Cancel <span style={{ opacity: 0.5 }}>Comparison</span>
+          </MenuItem>
+        )}
+      </>}
 
     </CloseablePopup>
   );

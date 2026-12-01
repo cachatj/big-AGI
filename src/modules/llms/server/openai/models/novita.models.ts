@@ -1,4 +1,4 @@
-import { DModelInterfaceV1, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Json, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_Outputs_Audio } from '~/common/stores/llms/llms.types';
+import { DModelInterfaceV1, LLM_IF_OAI_Chat, LLM_IF_OAI_Fn, LLM_IF_OAI_Json, LLM_IF_OAI_PromptCaching, LLM_IF_OAI_Reasoning, LLM_IF_OAI_Vision, LLM_IF_Outputs_Audio } from '~/common/stores/llms/llms.types';
 
 import type { ModelDescriptionSchema } from '../../llm.server.types';
 
@@ -130,6 +130,8 @@ export function novitaModelsToModelDescriptions(wireModels: unknown): ModelDescr
 
       // Pricing: API returns hundredths of a cent per million tokens, convert to USD per 1M tokens
       // (the internal pricing unit). e.g., 2700 -> $0.27/1M input for deepseek-v3-0324; 700 -> $0.07/1M.
+      // Automatic upstream caching: a cache read price gets the informational caching tag.
+      const cacheRead = _novitaTieredPrice(model, 'input_cache_read', model.pricing?.input_cache_read?.price_per_m);
       const chatPrice = (model.input_token_price_per_m !== undefined && model.output_token_price_per_m !== undefined)
         ? {
           input: _novitaTieredPrice(model, 'prompt', model.input_token_price_per_m),
@@ -151,9 +153,12 @@ export function novitaModelsToModelDescriptions(wireModels: unknown): ModelDescr
         hidden: false,
       });
 
-      // pubDate fallback: Novita's 'created' is verified real per-model release/index dates (a genuine
-      // 2024-2026 spread, not a constant), so derive a day-precision pubDate to drive the "new" badge for
-      // models without an editorial pubDate. An editorial pubDate (from _novitaKnownModels) always wins.
+      // pubDate fallback: Novita's 'created' is its platform listing date - it equals the catalog's
+      // 'platform_release_at' on 89 of the 98 rows that publish both (2026-08-17), never the upstream
+      // 'model_released_at' - and it is a genuine 2024-2026 spread, not a constant, so it drives the "new"
+      // badge for models without an editorial pubDate. Day-0 additions land within days of the real release;
+      // a back-catalog add does not (nemotron-3-nano-30b-a3b: listed 2026-06-09, released 2025-12-14).
+      // An editorial pubDate (from _novitaKnownModels) always wins.
       if (md.pubDate === undefined && md.created)
         md.pubDate = formatPubDate(md.created);
 

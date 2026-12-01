@@ -73,7 +73,7 @@ const styles = {
     opacity: 0.5,
   } as const,
   chipNew: {
-    bgcolor: '#d4ff3a',
+    bgcolor: brandLimeExtraBadge,
     color: 'black',
     fontWeight: 'lg',
   },

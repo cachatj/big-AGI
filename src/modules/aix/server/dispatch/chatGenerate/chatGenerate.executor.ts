@@ -153,8 +153,7 @@ async function* _connectToDispatch(
       chatGenerateTx.sendCGControl({
         cg: 'aix-retry-reset', rScope: 'srv-dispatch',
         rClearStrategy: 'none', // clear nothing, because no content has been streamed while trying to connect
-        reason: 'Connect issue',
-        ...info, attempt: info.attempt - 1, maxAttempts: info.maxAttempts - 1,
+        ...info, // reason, attempt (2..) of maxAttempts: same notation as the operation retrier
       });
       singnaldrain.resolve('▼'); // -> breaks the heartbeat loop
     };

@@ -29,7 +29,7 @@ export function DrawProviderSelector(props: {
         label: provider.label + (provider.painter !== provider.label ? ` ${provider.painter}` : ''),
         value: provider.providerId,
         configured: provider.configured,
-        Icon: provider.vendor === 'openai' ? OpenAIIcon : provider.vendor === 'openrouter' ? OpenRouterIcon : FormatPaintTwoToneIcon,
+        Icon: provider.vendor === 'openai' ? OpenAIIcon : provider.vendor === 'openrouter' ? OpenRouterIcon : provider.vendor === 'googleai' ? GeminiIcon : FormatPaintTwoToneIcon,
       });
     });
     return options;

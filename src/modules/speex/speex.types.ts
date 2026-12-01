@@ -9,7 +9,7 @@ import type { SpeexWire_VoiceOption } from './protocols/rpc/rpc.wiretypes';
 
 // Speex Vendor Types (supported TTS providers)
 
-export type DSpeexVendorType = 'elevenlabs' | 'inworld' | 'localai' | 'openai' | 'webspeech';
+export type DSpeexVendorType = 'elevenlabs' | 'gemini' | 'inworld' | 'localai' | 'openai' | 'webspeech';
 
 
 // Speex Engines - instances of TTS Vendors Types - persisted in store-module-speex
@@ -35,6 +35,7 @@ export type SpeexEngineId = string; // agiUuidV4('speex.engine.instance')
 // helper for mapping credentials and voice types to the engine type
 interface _TypeMap extends Record<DSpeexVendorType, { voice: unknown; credentials: unknown }> {
   'elevenlabs': { voice: DVoiceElevenLabs; credentials: DCredentialsApiKey };
+  'gemini': { voice: DVoiceGemini; credentials: DCredentialsLLMSService | DCredentialsApiKey };
   'inworld': { voice: DVoiceInworld; credentials: DCredentialsApiKey };
   'localai': { voice: DVoiceLocalAI; credentials: DCredentialsLLMSService | DCredentialsApiKey };
   'openai': { voice: DVoiceOpenAI; credentials: DCredentialsLLMSService | DCredentialsApiKey };
@@ -58,9 +59,15 @@ export interface DVoiceElevenLabs {
   // ttsS?: boolean;
 }
 
+export interface DVoiceGemini {
+  dialect: 'gemini';
+  ttsModel?: typeof SPEEX_MODELS.gemini[number]; // unset = Auto
+  ttsVoiceId?: string;        // Voice Library id, e.g. 'kore' (multilingual) or 'en-us-arlo' (localized)
+}
+
 export interface DVoiceInworld {
   dialect: 'inworld';
-  ttsModel?: 'inworld-tts-1.5-max' | 'inworld-tts-1.5-mini';
+  ttsModel?: typeof SPEEX_MODELS.inworld[number]; // unset = Auto
   ttsVoiceId?: string;        // e.g., 'Alex', 'Ashley', 'Dennis'
   ttsTemperature?: number;    // 0-2, default 1.1 (controls expressiveness)
   ttsSpeakingRate?: number;   // 0.5-1.5, default 1.0

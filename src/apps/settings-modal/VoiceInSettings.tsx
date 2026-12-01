@@ -43,6 +43,7 @@ export function VoiceInSettings(props: { isMobile: boolean }) {
     {!props.isMobile && (
       <FormChipControl
         title='Mic Timeout'
+        tooltip='Silence that ends a dictation. Calls can follow it too: see Send after in the call panel.'
         // color='primary'
         options={_minTimeouts}
         value={chatTimeoutValue}

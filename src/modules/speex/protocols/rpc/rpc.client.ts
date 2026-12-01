@@ -38,7 +38,7 @@ async function _getSpeexCsfModule() {
 // --- /CSF
 
 
-type _DSpeexEngineRPC = DSpeexEngine<'elevenlabs'> | DSpeexEngine<'inworld'> | DSpeexEngine<'localai'> | DSpeexEngine<'openai'>;
+type _DSpeexEngineRPC = DSpeexEngine<'elevenlabs'> | DSpeexEngine<'gemini'> | DSpeexEngine<'inworld'> | DSpeexEngine<'localai'> | DSpeexEngine<'openai'>;
 
 
 /**
@@ -264,6 +264,7 @@ function _shouldUseCSF({ credentials: c, vendorType }: _DSpeexEngineRPC): boolea
           const _exhaustiveCheck: never = vendorType;
         // fallthrough
         case 'elevenlabs':
+        case 'gemini':
         case 'openai':
           break;
       }

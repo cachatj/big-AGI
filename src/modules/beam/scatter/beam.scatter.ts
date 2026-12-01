@@ -8,7 +8,9 @@ import { agiUuid } from '~/common/util/idUtils';
 import { createDMessageEmpty, DMessage, duplicateDMessage, messageSetGeneratorNamed, messageWasInterruptedAtStart } from '~/common/stores/chat/chat.message';
 import { createPlaceholderVoidFragment, DMessageFragment, isContentFragment, isErrorPart } from '~/common/stores/chat/chat.fragments';
 import { findLLMOrThrow } from '~/common/stores/llms/store-llms';
+import { getVndOaiBeamSandbox } from '~/common/stores/store-ai';
 import { getLabsHighPerformance } from '~/common/stores/store-ux-labs';
+import { messageTerminalOutcome } from '~/common/stores/chat/chat.message.outcome';
 import { splitSystemMessageFromHistory } from '~/common/stores/chat/chat.conversation';
 
 import type { GatherStoreSlice } from '../gather/beam.gather';
@@ -87,16 +89,14 @@ function rayScatterStart(ray: BRay, llmId: DLLMId | null, inputHistory: DMessage
     scatterSystemInstruction,
     scatterInputHistory,
     'beam-scatter', ray.rayId,
-    { abortSignal: abortController.signal, throttleParallelThreads: getLabsHighPerformance() ? 0 : !playNice ? 1 : rays.length },
+    { abortSignal: abortController.signal, throttleParallelThreads: getLabsHighPerformance() ? 0 : !playNice ? 1 : rays.length, oaiContainerShare: getVndOaiBeamSandbox() },
     onMessageUpdated,
   )
     .then((status) => {
       const clearFragments = messageWasInterruptedAtStart(status.lastDMessage);
       _rayUpdate(ray.rayId, {
         ...(clearFragments && { message: createDMessageEmpty('assistant') }),
-        status: (status.outcome === 'completed') ? 'success'
-          : (status.outcome === 'aborted') ? 'stopped'
-            : (status.outcome === 'failed') ? 'error' : 'empty',
+        status: status.outcome,
         scatterIssue: status.outcomeFailedMessage || undefined,
         genAbortController: undefined,
       });
@@ -366,7 +366,7 @@ export const createScatterSlice: StateCreator<RootStoreSlice & ScatterStoreSlice
   },
 
   // Gemini Interactions (Deep Research) resume: re-stream (replay) or one-shot fetch (snapshot) the
-  // upstream-stored run into this ray. Enters 'scattering' so the header Stop aborts it (= detach, the
+  // upstream-stored run into this ray. Enters 'running' so the header Stop aborts it (= detach, the
   // background run survives) and the resume block hides. See kb/modules/LLM-gemini-interactions.md.
   rayReattach: (rayId: BRayId, mode: AixReattachMode) => {
     const { rays, _rayUpdate, _syncRaysStateToScatter } = _get();
@@ -384,7 +384,7 @@ export const createScatterSlice: StateCreator<RootStoreSlice & ScatterStoreSlice
       onMessageUpdate: (guts, completed) => _rayUpdate(rayId, (ray) => ({ message: beamMergeStreamedGuts(ray.message, guts, completed) })),
       onTerminal: (outcome) => {
         _rayUpdate(rayId, (ray) => ({
-          status: (outcome === 'completed') ? 'success' : (outcome === 'failed') ? 'error' : 'stopped',
+          status: outcome,
           genAbortController: undefined,
           message: { ...ray.message, pendingIncomplete: undefined },
         }));
@@ -394,7 +394,7 @@ export const createScatterSlice: StateCreator<RootStoreSlice & ScatterStoreSlice
 
     // optimistic: enter scattering (header shows Stop, resume block hides)
     _rayUpdate(rayId, (ray) => ({
-      status: 'scattering',
+      status: 'running',
       scatterIssue: undefined,
       genAbortController: abortController,
       message: { ...ray.message, pendingIncomplete: true },

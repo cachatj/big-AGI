@@ -72,12 +72,11 @@ export function AttachmentDraftsList(props: {
   enrichment?: IAttachmentEnrichment,
   enrichmentSummary?: AttachmentEnrichmentSummary,
   buttonsCanWrap?: boolean,
+  showWhenEmpty?: boolean, // e.g. live images are managed outside the draft store
   onAttachmentDraftsAction?: (attachmentDraftId: AttachmentDraftId | null, actionId: AttachmentDraftsAction) => void,
   // optional rendering props
   startDecorator?: React.ReactNode,
-  renderDocViewer?: (docPart: DMessageDocPart, onClose: () => void) => React.ReactNode,
-  renderImageViewer?: (imageRefPart: DMessageImageRefPart, onClose: () => void) => React.ReactNode,
-  renderOverallMenuExtra?: () => React.ReactNode,
+  renderOverallMenuExtra?: () => React.ReactNode, // rendered at the top of the overall menu, before the built-in items
 }) {
 
   // state
@@ -186,7 +185,7 @@ export function AttachmentDraftsList(props: {
             enrichment={props.enrichment}
             menuShown={draft.id === itemMenuAttachmentDraftId}
             onToggleMenu={handleDraftMenuToggle}
-            onViewImageRefPart={!props.renderImageViewer ? undefined : handleViewImageRefPart}
+            onViewImageRefPart={setViewerImageRefPart}
           />,
         )}
 
@@ -211,11 +210,9 @@ export function AttachmentDraftsList(props: {
     </Box>
 
 
-    {/* Image Viewer Modal - when opening attachment images */}
-    {!!viewerImageRefPart && props.renderImageViewer?.(viewerImageRefPart, handleCloseImageViewer)}
-
-    {/* Text Viewer Modal */}
-    {!!viewerDocPart && props.renderDocViewer?.(viewerDocPart, handleCloseDocPartViewer)}
+    {/* Viewers */}
+    {!!viewerImageRefPart && <ViewImageRefPartModal imageRefPart={viewerImageRefPart} onClose={handleCloseImageViewer} />}
+    {!!viewerDocPart && <ViewDocPartModal docPart={viewerDocPart} onClose={handleCloseDocPartViewer} />}
 
 
     {/* Single Attachment Draft Menu */}
@@ -229,8 +226,8 @@ export function AttachmentDraftsList(props: {
         isPositionLast={itemMenuIndex === attachmentDrafts.length - 1}
         onClose={handleDraftMenuHide}
         onDraftAction={!onAttachmentDraftsAction ? undefined : handleDraftAction}
-        onViewDocPart={!props.renderDocViewer ? undefined : handleViewDocPart}
-        onViewImageRefPart={!props.renderImageViewer ? undefined : handleViewImageRefPart}
+        onViewDocPart={setViewerDocPart}
+        onViewImageRefPart={setViewerImageRefPart}
       />
     )}
 
@@ -246,8 +243,6 @@ export function AttachmentDraftsList(props: {
         maxHeightGapPx={32}
         sx={{ ...(isMobile ? richMenuCompactSx : richMenuSx()), minWidth: 240, maxWidth: 'calc(100vw - 16px)', overflowY: 'auto' }}
       >
-        {/* Slot: extra overall menu items (e.g. "What can I do?") */}
-        {props.renderOverallMenuExtra?.()}
 
         {/* Slot: extra overall menu items (e.g. "What can I do?") */}
         {props.renderOverallMenuExtra?.()}
@@ -265,7 +260,7 @@ export function AttachmentDraftsList(props: {
         {hasAttachments && <MenuItem onClick={handleOverallClear}>
           <ListItemDecorator><ClearIcon /></ListItemDecorator>
           Remove All{attachmentDrafts.length > 5 ? <span style={{ opacity: 0.5 }}> {attachmentDrafts.length} attachments</span> : null}
-        </MenuItem>
+        </MenuItem>}
       </CloseablePopup>
     )}
 

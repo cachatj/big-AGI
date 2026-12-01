@@ -13,10 +13,6 @@ import UnarchiveOutlinedIcon from '@mui/icons-material/UnarchiveOutlined';
 
 import type { DConversationId } from '~/common/stores/chat/chat.conversation';
 import { ChromelessItemButton } from '~/common/layout/optima/ChromelessItemButton';
-import { CodiconSplitHorizontal } from '~/common/components/icons/CodiconSplitHorizontal';
-import { CodiconSplitHorizontalRemove } from '~/common/components/icons/CodiconSplitHorizontalRemove';
-import { CodiconSplitVertical } from '~/common/components/icons/CodiconSplitVertical';
-import { CodiconSplitVerticalRemove } from '~/common/components/icons/CodiconSplitVerticalRemove';
 import { FormLabelStart } from '~/common/components/forms/FormLabelStart';
 import { OptimaPanelGroupedList, OptimaPanelGroupGutter } from '~/common/layout/optima/panel/OptimaPanelGroupedList';
 import { useChatStore } from '~/common/stores/chat/store-chats'; // may be replaced with a dedicated hook for the chat pane
@@ -37,7 +33,9 @@ function VariformPaneFrame() {
 }
 
 
-export function ChatPane(props: {
+export const ChatPanelMemo = React.memo(ChatPanel);
+
+function ChatPanel(props: {
   isMobile: boolean,
   conversationId: DConversationId | null,
   disableItems: boolean,
@@ -95,8 +93,6 @@ export function ChatPane(props: {
     <OptimaPanelGroupedList title='Window' hideExpandedCheckbox persistentCollapsibleId='chat-window'>
 
       <WindowSplitControls isVerticalSplit={props.isVerticalSplit} />
-
-      {props.isMobile && <ChromelessItemButton />}
 
       {props.isMobile && <ChromelessItemButton />}
 

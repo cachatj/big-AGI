@@ -8,7 +8,7 @@ import { createDebugWireLogger } from '~/server/wire';
 import { fetchJsonOrTRPCThrow } from '~/server/trpc/trpc.router.fetchers';
 
 import type { ModelDescriptionSchema } from './llm.server.types';
-import { llmDevValidateParameterSpecs_DEV, llmsAutoImplyInterfaces } from './models.mappings';
+import { llmDevValidateParameterSpecs_DEV, llmsAutoImplyInterfaces, llmsWireCompatCacheTag } from './models.mappings';
 
 
 // protocol: Anthropic
@@ -35,6 +35,7 @@ import { OPENAI_API_PATHS, openAIAccess } from './openai/openai.access';
 import { alibabaModelFilter, alibabaModelSort, alibabaModelToModelDescription } from './openai/models/alibaba.models';
 import { arceeAIHeuristic, arceeAIModelsToModelDescriptions } from './openai/models/arceeai.models';
 import { azureDeploymentFilter, azureDeploymentToModelDescription, azureParseFromDeploymentsAPI } from './openai/models/azure.models';
+import { basetenHeuristic, basetenModelsToModelDescriptions } from './openai/models/baseten.models';
 import { cerebrasFetchModelDescriptions } from './openai/models/cerebras.models';
 import { chutesAIHeuristic, chutesAIModelsToModelDescriptions } from './openai/models/chutesai.models';
 import { cohereModelFilter, cohereModelSort, cohereModelToModelDescription } from './openai/models/cohere.models';
@@ -44,7 +45,7 @@ import { fireworksAIHeuristic, fireworksAIModelsToModelDescriptions } from './op
 import { groqModelFilter, groqModelSortFn, groqModelToModelDescription, groqValidateModelDefs_DEV } from './openai/models/groq.models';
 import { llmapiHeuristic, llmapiModelsToModelDescriptions } from './openai/models/llmapi.models';
 import { llmsIsNativeOpenAIHost } from '../shared/llm.isomorphic';
-import { minimaxHardcodedModelDescriptions, minimaxHeuristic } from './openai/models/minimax.models';
+import { minimaxHeuristic, minimaxModelsToModelDescriptions } from './openai/models/minimax.models';
 import { nousResearchHeuristic, nousResearchModelsToModelDescriptions } from './openai/models/nousresearch.models';
 import { novitaHeuristic, novitaModelsToModelDescriptions } from './openai/models/novita.models';
 import { nvidiaNIMHeuristic, nvidiaNIMModelsToModelDescriptions } from './openai/models/nvidianim.models';
@@ -58,7 +59,6 @@ import { openRouterInjectVariants, openRouterModelFamilySortFn, openRouterModelT
 import { openAIInjectVariants, openAIModelFilter, openAIModelToModelDescription, openAISortModels, openaiValidateModelDefs_DEV } from './openai/models/openai.models';
 import { sakanaAIModelsToModelDescriptions } from './openai/models/sakanaai.models';
 import { perplexityHardcodedModelDescriptions, perplexityInjectVariants } from './openai/models/perplexity.models';
-import { tlusApiHeuristic, tlusApiTryParse } from './openai/models/tlusapi.models';
 import { togetherAIModelsToModelDescriptions } from './openai/models/together.models';
 import { xaiFetchModelDescriptions, xaiModelSort } from './openai/models/xai.models';
 import { zaiCuratedModelDescriptions, zaiDiscoverModels, zaiModelSort } from './openai/models/zai.models';
@@ -86,7 +86,8 @@ export async function listModelsRunDispatch(access: AixAPI_Access, signal?: Abor
   const dispatch = _listModelsCreateDispatch(access, signal);
   const wireModels = await dispatch.fetchModels();
   const models = dispatch.convertToDescriptions(wireModels)
-    .map(llmsAutoImplyInterfaces); // auto-inject implied IFs from parameterSpecs
+    .map(llmsAutoImplyInterfaces) // auto-inject implied IFs from parameterSpecs
+    .map(llmsWireCompatCacheTag); // legacy cache tag for older clients - TODO: delete after 2026-12-03
 
   // DEV: validate parameterSpecs (enumValues ⊆ registry values, paramId existence)
   if (process.env.NODE_ENV === 'development')
@@ -370,17 +371,14 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
       // Optimistically try the API for 0-day model discovery, but never fail on it.
       return createListModelsDispatch({
         fetchModels: async (): Promise<string[]> => {
-          try {
-            const { headers, url } = openAIAccess(access, null, OPENAI_API_PATHS.models);
+          const wireModels = await _fetchModelsListCuratedFirst('Z.ai', async () => {
+            const { headers, url } = openAIAccess(access, null, OPENAI_API_PATHS.models); // throws without a key: falls back too
             _wire?.logRequest('GET', url, headers);
             const wireModels = await fetchJsonOrTRPCThrow<OpenAIWire_API_Models_List.Response>({ url, headers, name: 'OpenAI/Zai', signal });
             _wire?.logResponse(wireModels);
-            return (wireModels?.data || []).map((m: { id: string }) => m.id);
-          } catch (error) {
-            // API is unreliable - log and continue with curated list only
-            console.warn('[Z.ai] Models list API failed, using curated models only:', (error as Error)?.message || error);
-            return [];
-          }
+            return wireModels;
+          });
+          return (wireModels?.data || []).map((m: { id: string }) => m.id);
         },
         convertToDescriptions: (apiModelIds) => {
           const curated = zaiCuratedModelDescriptions();
@@ -420,19 +418,23 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
         // [OpenAI-compatible dialects]: openAI-style fetch models list
         fetchModels: async () => {
 
-          // Bypass fetch for providers that do NOT have the /v1/models API yet - works in conjunction with the hardcoded models below
-          const bypassFetch = (dialect === 'openai' && minimaxHeuristic(oaiUrl)); // [MiniMax]
-          if (bypassFetch) return { data: [] }; // dummy response
+          const fetchList = async () => {
+            _wire?.logRequest('GET', oaiUrl, oaiHeaders);
+            const wireModels = await fetchJsonOrTRPCThrow<OpenAIWire_API_Models_List.Response>({
+              url: oaiUrl,
+              headers: oaiHeaders,
+              name: `OpenAI/${_capitalize(dialect)}`,
+              signal,
+            });
+            _wire?.logResponse(wireModels);
+            return wireModels;
+          };
 
-          _wire?.logRequest('GET', oaiUrl, oaiHeaders);
-          const wireModels = await fetchJsonOrTRPCThrow<OpenAIWire_API_Models_List.Response>({ 
-            url: oaiUrl, 
-            headers: oaiHeaders, 
-            name: `OpenAI/${_capitalize(dialect)}`, 
-            signal,
-          });
-          _wire?.logResponse(wireModels);
-          return wireModels;
+          // [MiniMax] curated-first: the list only adds 0-day ids to the curated table (see minimaxModelsToModelDescriptions)
+          if (dialect === 'openai' && minimaxHeuristic(oaiUrl))
+            return _fetchModelsListCuratedFirst('MiniMax', fetchList);
+
+          return fetchList();
         },
 
         // OpenAI models conversions: dependent on the dialect
@@ -441,13 +443,6 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
           // [Together] missing the .data property - so we have to do this early
           if (dialect === 'togetherai')
             return togetherAIModelsToModelDescriptions(openAIWireModelsResponse);
-
-          // [TLUS-style API] detect by structure: { data: [{ id, tier, capabilities, ... }] }
-          if (tlusApiHeuristic(openAIWireModelsResponse)) {
-            const tlusModels = tlusApiTryParse(openAIWireModelsResponse);
-            if (tlusModels) return tlusModels;
-            // fall through if failed
-          }
 
           // NOTE: we don't zod here as it would strip unknown properties needed for some dialects - so we proceed optimistically
           // let maybeModels = OpenAIWire_API_Models_List.Response_schema.parse(openAIWireModelsResponse).data || [];
@@ -533,6 +528,10 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
               if (arceeAIHeuristic(oaiUrl))
                 return arceeAIModelsToModelDescriptions(openAIWireModelsResponse);
 
+              // [Baseten] Model APIs - curated slate with rich listing metadata
+              if (basetenHeuristic(oaiUrl))
+                return basetenModelsToModelDescriptions(openAIWireModelsResponse);
+
               // [ChutesAI] special case for model enumeration
               if (chutesAIHeuristic(oaiUrl))
                 return chutesAIModelsToModelDescriptions(maybeModels);
@@ -541,9 +540,9 @@ function _listModelsCreateDispatch(access: AixAPI_Access, signal?: AbortSignal):
               if (fireworksAIHeuristic(oaiUrl))
                 return fireworksAIModelsToModelDescriptions(maybeModels);
 
-              // [MiniMax] hardcoded models (no /v1/models API yet)
+              // [MiniMax] curated table + 0-day arrivals from the live list
               if (minimaxHeuristic(oaiUrl))
-                return minimaxHardcodedModelDescriptions();
+                return minimaxModelsToModelDescriptions(maybeModels);
 
               // [Nous Research] Nous Portal gateway - OpenRouter-style catalog, reuses the OpenRouter mapper
               if (nousResearchHeuristic(oaiUrl))

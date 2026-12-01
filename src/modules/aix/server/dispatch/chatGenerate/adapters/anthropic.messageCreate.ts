@@ -5,13 +5,12 @@ import type { AnthropicHostedFeatures } from '~/modules/llms/server/anthropic/an
 import type { AixAPI_Model, AixAPIChatGenerate_Request, AixMessages_ChatMessage, AixTools_ToolDefinition, AixTools_ToolsPolicy } from '../../../api/aix.wiretypes';
 import { AnthropicWire_API_Message_Create, AnthropicWire_Blocks } from '../../wiretypes/anthropic.wiretypes';
 
-import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String, approxInReferenceTo_To_XMLString } from './adapters.common';
+import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String, approxInReferenceTo_To_XMLString, approxMediaUrlPart_To_String } from './adapters.common';
 
 
 // configuration
 // const DEFAULT_WEB_FETCH_MAX_USES = 5; // we don't set a default anymore, we let it be
 // const DEFAULT_WEB_SEARCH_MAX_USES = 10; // we don't set a default anymore, we let it be
-const hotFixImagePartsFirst = true;
 const hotFixMapModelImagesToUser = true;
 const hotFixDisableThinkingWhenToolsForced = true; // "Thinking may not be enabled when tool_choice forces tool use."
 const hotFixAntSeparateContiguousThinkingBlocks = true; // Interleave continuous thinking blocks (without aText) with the following text block, instead of merging them into a single block - should be more robust to unexpected thinking block formats and to changes in the thinking block format, as we have seen some variations and we might see more in the future
@@ -25,10 +24,19 @@ type TRequest = AnthropicWire_API_Message_Create.Request;
 
 
 /**
+ * Which endpoint the Messages payload is built for.
+ * Not merely an envelope difference: the AWS Bedrock `bedrock-2023-05-31` passthrough validates the
+ * body against its own schema and 400s on api.anthropic.com-only fields, so the adapter has to know
+ * where the request is going. Keep every target-conditional field in the one block at the bottom.
+ */
+export type AixAnthropicTarget = 'anthropic' | 'bedrock';
+
+
+/**
  * Determines which Anthropic hosted features will be active for a request.
  * Single source of truth for both the request builder (tools, container) and the dispatch (beta headers).
  */
-export function aixAnthropicHostedFeatures(model: AixAPI_Model, chatGenerate: AixAPIChatGenerate_Request): AnthropicHostedFeatures {
+export function aixAnthropicHostedFeatures(model: AixAPI_Model, chatGenerate: AixAPIChatGenerate_Request, target: AixAnthropicTarget = 'anthropic'): AnthropicHostedFeatures {
 
   // Allow/deny auto-adding hosted tools when custom tools are present with a restrictive policy
   const _hasAixCustomTools = chatGenerate.tools?.some(t => t.type === 'function_call');
@@ -67,11 +75,12 @@ export function aixAnthropicHostedFeatures(model: AixAPI_Model, chatGenerate: Ai
     enableSkills: !!model.vndAntSkills,
     enableStrictOutputs: !!model.strictJsonOutput || !!model.strictToolInvocations,
     enableToolAdvanced20251120: !!model.vndAntToolSearch || programmaticToolCalling,
+    enableThinkingBindingControls: target === 'anthropic', // every thinking request; Bedrock 400s the body field (probed 2026-09-01)
     modelIdForPerModelFeatures: model.id,
   };
 }
 
-export function aixToAnthropicMessageCreate(model: AixAPI_Model, _chatGenerate: AixAPIChatGenerate_Request, streaming: boolean, hostedFeatures: ReturnType<typeof aixAnthropicHostedFeatures>): TRequest {
+export function aixToAnthropicMessageCreate(target: AixAnthropicTarget, model: AixAPI_Model, _chatGenerate: AixAPIChatGenerate_Request, streaming: boolean, hostedFeatures: ReturnType<typeof aixAnthropicHostedFeatures>): TRequest {
 
   // Pre-process CGR - approximate spill of System to User message
   const chatGenerate = aixSpillSystemToUser(_chatGenerate);
@@ -206,17 +215,27 @@ export function aixToAnthropicMessageCreate(model: AixAPI_Model, _chatGenerate: 
     delete payload.temperature;
   }
 
-  // [Anthropic, 2026-06-09] Fable 5 / Mythos 5: adaptive is the only thinking mode - 'enabled' (budget_tokens) and 'disabled' return 400
-  // [2026-07-24] Opus 5 launch-verified: adaptive-only too ('enabled'/budget_tokens return 400), so 'opus' stays in this regex.
-  // (Opus 5 nuance: 'disabled' is legal at effort <= high, but we coerce to adaptive anyway - single always-thinking entry.)
-  const hotFixAdaptiveThinkingOnlyModel = /claude-(fable|mythos|opus)-5/.test(model.id);
+  // [Anthropic] Thinking and tool-choice constraints by family, newest first (all probed live):
+  //   Fable/Mythos 5.x, Opus 5.5        adaptive only, always on: 'disabled' 400; forced tool_choice ('any'/'tool') 400
+  //   Sonnet 5.5                        adaptive only; on by default; off is 'between_tools' ('disabled' 400) at effort <= high only (clamped below); forced tool_choice 400
+  //   Opus 5, Haiku 5.5                 adaptive only; on by default; 'disabled' OK at effort <= high only (xhigh/max 400, clamped below) - the Thinking switch;
+  //                                     Haiku 5.5 also 400s 'between_tools', and takes forced tool_choice (the reply skips thinking)
+  //   Sonnet 5, Opus 4.8 / 4.7          adaptive only (budget_tokens 400); 'disabled' OK at every effort; on by default on Sonnet 5, off on 4.x
+  //   4.6                               adaptive + deprecated budgets; off by default; 'disabled' OK
+  //   4.5 and earlier                   extended thinking only (budget_tokens); 'adaptive' 400
+  // From 4.7 up, temperature != 1, top_p, top_k and assistant prefill are 400 in any thinking mode.
+  // Forward-compatible: every Fable/Mythos/Opus 5.x is assumed always-on, with Opus 5 itself carved out (bare id, or dated / Bedrock '-vN:M' suffixed);
+  // every Sonnet 5.x is assumed to turn thinking off with 'between_tools', with Sonnet 5 itself carved out the same way;
+  // every Haiku 5.x is assumed to take 'disabled' at effort <= high only, as Opus 5.
+  const isOpus5Base = /claude-opus-5(?:-\d{8})?(?:-v\d+(?::\d+)?)?$/.test(model.id);
+  const isSonnet5Base = /claude-sonnet-5(?:-\d{8})?(?:-v\d+(?::\d+)?)?$/.test(model.id);
+  const hotFixAdaptiveThinkingOnlyModel = !isOpus5Base && /claude-(fable|mythos|opus)-5/.test(model.id); // 'disabled' and budgets both coerced to adaptive
+  const hotFixThinkingOffIsBetweenTools = !isSonnet5Base && /claude-sonnet-5/.test(model.id); // 'disabled' sent as 'between_tools'
+  const hotFixThinkingOffCapsEffort = isOpus5Base || /claude-haiku-5/.test(model.id); // 'disabled' legal at effort <= 'high' only
+  const hotFixNoBudgetTokensModel = /claude-(fable|mythos|opus|sonnet|haiku)-5|claude-(opus|sonnet)-4-[78]/.test(model.id); // budgets coerced to adaptive
+  const hotFixNoForcedToolUse = hotFixAdaptiveThinkingOnlyModel || hotFixThinkingOffIsBetweenTools;
 
-  // HOTFIX: Fable/Mythos 5 ONLY reject forced tool use: 400 'tool_choice forces tool use is not compatible with this model.'
-  // (model-level, regardless of thinking config). Downgrade to 'auto' + a system hint - empirically the model
-  // reliably calls the tool when instructed. Forced tool use is deprecated AIX-wide, see ToolsPolicy_schema.
-  // [2026-07-24] Opus 5 EXCLUDED (launch probes): tool_choice 'any'/'tool' return 200 with thinking left to its
-  // adaptive-on default, so requests pass through unchanged (thinking is skipped below when tools are forced).
-  const hotFixNoForcedToolUse = /claude-(fable|mythos)-5/.test(model.id);
+  // Forced tool use -> 'auto' + a system hint: empirically the model still calls the tool. Forced tool use is deprecated AIX-wide, see ToolsPolicy_schema.
   if (hotFixNoForcedToolUse && payload.tool_choice && (payload.tool_choice.type === 'any' || payload.tool_choice.type === 'tool')) {
     const mustUseHint = payload.tool_choice.type === 'tool'
       ? `IMPORTANT: You MUST respond by calling the \`${payload.tool_choice.name}\` tool. Do not respond with text.`
@@ -230,13 +249,14 @@ export function aixToAnthropicMessageCreate(model: AixAPI_Model, _chatGenerate: 
       payload.output_config = { effort: 'low' };
   }
 
-  // [Anthropic] Thinking: adaptive (4.6+), enabled with budget (≤4.5), or disabled
+  // [Anthropic] Thinking: adaptive (4.6+), enabled with budget (4.5 and earlier), or disabled. An explicit 'disabled' (null) always
+  // goes through, even with forced tools (legal pairing; omitting it would let an on-by-default model think despite the user's switch).
+  // A numeric budget on a no-budget family (legacy persisted value, or the Max override pushing the range max) means "thinking on" -> adaptive.
   const areToolCallsRequired = payload.tool_choice && typeof payload.tool_choice === 'object' && (payload.tool_choice.type === 'any' || payload.tool_choice.type === 'tool');
-  const canUseThinking = !areToolCallsRequired || !hotFixDisableThinkingWhenToolsForced;
+  const canUseThinking = !areToolCallsRequired || !hotFixDisableThinkingWhenToolsForced || model.vndAntThinkingBudget === null;
   if (model.vndAntThinkingBudget !== undefined && canUseThinking) {
-    if (model.vndAntThinkingBudget === 'adaptive' || hotFixAdaptiveThinkingOnlyModel) {
-      if (model.vndAntThinkingBudget !== 'adaptive')
-        console.log(`[Anthropic] ${model.id}: coercing thinking '${model.vndAntThinkingBudget}' -> 'adaptive' (adaptive-only model)`);
+    if (model.vndAntThinkingBudget === 'adaptive' || hotFixAdaptiveThinkingOnlyModel || (typeof model.vndAntThinkingBudget === 'number' && hotFixNoBudgetTokensModel)) {
+      // a number or null on these families is silently coerced to adaptive (a Max-override budget lands here on every request)
       payload.thinking = {
         type: 'adaptive',
         display: 'summarized', // Opus 4.7+ and Fable/Mythos 5 default to 'omitted' - explicit 'summarized' preserves 4.6-era UX (slight latency cost)
@@ -250,20 +270,28 @@ export function aixToAnthropicMessageCreate(model: AixAPI_Model, _chatGenerate: 
       };
       delete payload.temperature;
     } else {
-      payload.thinking = {
-        type: 'disabled',
-      };
+      // Sonnet 5.5+: 'disabled' 400s - 'between_tools' is the lowest setting (no up-front thinking; progress updates between tool calls still arrive as thinking)
+      payload.thinking = hotFixThinkingOffIsBetweenTools ? { type: 'between_tools' } : { type: 'disabled' };
       // NOTE: with thinking disabled, we can still use temperature, so we don't delete it
       //       see the note on llms.parameters.ts: 'llmVndAntThinkingBudget'
     }
   }
 
+  // [Anthropic, 2026-09-01] Preserved thinking: on Fable 5.1+ a replayed thinking block is valid only against the unchanged
+  // system/tools/history prefix, and new accounts 400 after any edit (routine here: edits, deletes, persona/tool changes).
+  // 'drop_block' drops the stale blocks instead (accepted on every model, probed); the parser relays the drops as 'vnt' void-notice particles.
+  // Not on 'between_tools' (400 'Extra inputs'): there, an edited history replaying Sonnet 5.5 thinking blocks can still 400 on new accounts.
+  if (hostedFeatures.enableThinkingBindingControls && (payload.thinking?.type === 'adaptive' || payload.thinking?.type === 'enabled'))
+    payload.thinking.block_binding = { prefix_mismatch_behavior: 'drop_block' };
+
   // [Anthropic] Effort parameter
   const reasoningEffort = model.reasoningEffort; // ?? model.vndAntEffort;
   if (reasoningEffort) {
     if (reasoningEffort === 'none' || reasoningEffort === 'minimal') throw new Error(`Anthropic API does not support '${reasoningEffort}' effort level`);
+    // Opus 5 / Haiku 5.5 'disabled' and Sonnet 5.5 'between_tools' are legal only at effort <= 'high' (Sonnet 5 and 4.x 'disabled' at every effort, see the family table) - silently clamp rather than fail the turn
+    const clampToHigh = ((hotFixThinkingOffCapsEffort && payload.thinking?.type === 'disabled') || payload.thinking?.type === 'between_tools') && ['xhigh', 'max'].includes(reasoningEffort);
     payload.output_config = {
-      effort: reasoningEffort,
+      effort: clampToHigh ? 'high' : reasoningEffort,
     };
   }
 
@@ -449,6 +477,15 @@ export function aixToAnthropicMessageCreate(model: AixAPI_Model, _chatGenerate: 
 }
 
 
+/** Whether the request already carries a cache breakpoint anywhere: system, message blocks, or tool definitions. */
+function _hasAnyCacheControl(systemMessage: TRequest['system'], chatMessages: TRequest['messages'], tools: TRequest['tools']): boolean {
+  if (systemMessage?.some(block => !!block.cache_control))
+    return true;
+  if (chatMessages.some(message => message.content.some(block => 'cache_control' in block && !!block.cache_control)))
+    return true;
+  return !!tools?.some(tool => 'cache_control' in tool && !!tool.cache_control);
+}
+
 /** Enforce the Anthropic 4-breakpoint API limit by un-stamping the earliest (prefix-redundant) breakpoints. */
 function _capTrailingCacheBreakpoints(systemMessage: TRequest['system'], chatMessages: TRequest['messages'], maxBreakpoints: number): void {
   const stampedBlocks: { cache_control?: unknown }[] = [];
@@ -540,6 +577,11 @@ function* _generateAnthropicMessagesContentBlocks({ parts, role }: AixMessages_C
 
           case 'doc':
             yield { role: 'user', content: AnthropicWire_Blocks.TextBlock(approxDocPart_To_String(part), 'user.doc') };
+            break;
+
+          case 'media_url':
+            // URL-referenced video: Anthropic cannot watch it - honest text degradation
+            yield { role: 'user', content: AnthropicWire_Blocks.TextBlock(approxMediaUrlPart_To_String(part), 'user.media_url') };
             break;
 
           case 'meta_in_reference_to':

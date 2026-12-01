@@ -463,7 +463,11 @@ export namespace OpenAIWire_API_Chat_Completions {
 
     // -- Vendor-specific extensions to the request --
 
+    // [OpenRouter, 2026-09-08] server-tool step budget, shared by every 'openrouter:*' tool; default and cap 30 upstream, enforced one above the number set (aix.wiretypes.openrouter.ts)
+    max_tool_calls: z.number().int().min(1).max(30).optional(),
+
     // [OpenRouter, 2025-10-22] OpenRouter-specific plugins parameter for web search and other hosted tools
+    // [OpenRouter, 2026-09-08] the 'web' plugin is deprecated upstream in favor of the 'openrouter:web_search' tool; kept for endpoints without tool support
     plugins: z.array(z.union([
       z.object({
         id: z.literal('web'),
@@ -923,6 +927,8 @@ export namespace OpenAIWire_API_Images_Generations {
 
   /** GPT Image family models - shared between this namespace, Images_Edits, and the Responses image_generation tool. */
   export const GptImageModels_schema = z.enum([
+    'gpt-image-2.5-flare', // 2026-09-08 - fast, default; +'xhigh'/'max' quality, arbitrary WxH sizes (mult of 16, 1:3..3:1, <=3840)
+    'gpt-image-2.5-sunburst', // 2026-09-08 - same price/tokens as flare, ~2x latency, tuned for edit precision
     'gpt-image-2',
     'gpt-image-1.5',
     'gpt-image-1',
@@ -932,16 +938,11 @@ export namespace OpenAIWire_API_Images_Generations {
   export type Request = z.infer<typeof Request_schema>;
   const Request_schema = z.object({
 
-    // 32,000 for gpt-image family, 4,000 for dall-e-3, 1,000 for dall-e-2
+    // 32,000 for the gpt-image family
     prompt: z.string().max(32000),
 
-    model: z.union([
-      GptImageModels_schema,
-      z.enum([
-        'dall-e-3',
-        'dall-e-2', // default
-      ]),
-    ]).optional(),
+    // DALL·E 2/3 were removed from the API on 2026-05-12
+    model: GptImageModels_schema.optional(),
 
     // The number of images to generate. Must be between 1 and 10.
     n: z.number().min(1).max(10).nullable().optional(),
@@ -949,8 +950,8 @@ export namespace OpenAIWire_API_Images_Generations {
     // Image quality
     quality: z.enum([
       'auto',                   // default
-      'high', 'medium', 'low',  // gpt-image
-      'hd', 'standard',         // dall-e-3: hd | standard, dall-e-2: only standard
+      'max', 'xhigh',           // gpt-image-2.5 only (400 on older)
+      'high', 'medium', 'low',
     ]).optional(),
 
     // GPT Image models always return base64 and reject this parameter ('Unknown parameter'); kept for the LocalAI dialect
@@ -1023,17 +1024,14 @@ export namespace OpenAIWire_API_Images_Edits {
    */
   export const Request_schema = z.object({
 
-    // 32,000 for gpt-image, 1,000 for dall-e-2
+    // 32,000 for the gpt-image family
     prompt: z.string().max(32000),
 
     // image: file | file[] - REQUIRED - Handled as file uploads in FormData ('image' field)
 
     // mask: file - OPTIONAL - Handled as file upload in FormData ('mask' field)
 
-    model: z.union([
-      OpenAIWire_API_Images_Generations.GptImageModels_schema,
-      z.enum(['dall-e-2' /* dall-e-3 does not do image edits */]),
-    ]).optional(),
+    model: OpenAIWire_API_Images_Generations.GptImageModels_schema.optional(),
 
     // Number of images to generate, between 1 and 10
     n: z.number().min(1).max(10).nullable().optional(),
@@ -1041,8 +1039,8 @@ export namespace OpenAIWire_API_Images_Edits {
     // Image quality
     quality: z.enum([
       'auto',                   // default
-      'high', 'medium', 'low',  // gpt-image
-      'standard',               // dall-e-2: only standard
+      'max', 'xhigh',           // gpt-image-2.5 only (400 on older)
+      'high', 'medium', 'low',
     ]).optional(),
 
     // size of the generated images
@@ -1558,7 +1556,8 @@ export namespace OpenAIWire_Responses_Tools {
     background: z.enum(['transparent', 'opaque', 'auto']).optional(), // defaults to 'auto'
     /**
      * Control how much effort the model will exert to match the style and features, especially facial features, of input images.
-     * Supported for gpt-image-1 / gpt-image-1.5+ (not gpt-image-1-mini). Defaults to 'low'.
+     * Only gpt-image-1 and gpt-image-1.5 accept it - gpt-image-2 and gpt-image-2.5 return 400 `invalid_input_fidelity_model`
+     * (verified 2026-09-09, despite the docs saying "1.5 and later"). Defaults to 'low'.
      */
     input_fidelity: z.enum(['high', 'low']).optional(),
     input_image_mask: z.object({
@@ -1574,8 +1573,8 @@ export namespace OpenAIWire_Responses_Tools {
     output_format: z.enum(['png', 'webp', 'jpeg']).optional(),
     /** Number of partial images to generate in streaming mode, from 0 (default) to 3. */
     partial_images: z.number().int().min(0).max(3).optional(),
-    /** Quality of the generated image. Defaults to 'auto' */
-    quality: z.enum(['low', 'medium', 'high', 'auto']).optional(),
+    /** Quality of the generated image. Defaults to 'auto' - which resolves to 'low' on simple prompts (verified 2026-09-09). 'xhigh'/'max' are gpt-image-2.5 only. */
+    quality: z.enum(['low', 'medium', 'high', 'xhigh', 'max', 'auto']).optional(),
     /** Default: auto */
     size: z.enum(['1024x1024', '1024x1536', '1536x1024', 'auto']).or(z.string()).optional(),
     // Not supported in the request, echoed by the API, but always 1

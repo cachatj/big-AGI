@@ -5,13 +5,13 @@ import type { OpenAIDialects } from '~/modules/llms/server/openai/openai.access'
 import { AixAPI_Model, AixAPIChatGenerate_Request, AixMessages_ChatMessage, AixMessages_SystemMessage, AixTools_ToolDefinition, AixTools_ToolsPolicy, AixWire_Vendors } from '../../../api/aix.wiretypes';
 import { OpenAIWire_API_Responses, OpenAIWire_Responses_Items, OpenAIWire_Responses_Tools } from '../../wiretypes/openai.wiretypes';
 
-import { aixDocPart_to_OpenAITextContent, aixMetaRef_to_OpenAIText, aixTexts_to_OpenAIInstructionText } from './openai.chatCompletions';
-import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String } from './adapters.common';
+import { AIX_OPENAI_MAX_ID_LENGTH, aixDocPart_to_OpenAITextContent, aixMetaRef_to_OpenAIText, aixOpenAICallId, aixTexts_to_OpenAIInstructionText } from './openai.chatCompletions';
+import { AIX_MISSING_TOOL_RESULT_TEXT, aixSpillShallFlush, aixSpillSystemToUser, approxDocPart_To_String, approxMediaUrlPart_To_String } from './adapters.common';
 
 
 // configuration
 const OPENAI_RESPONSES_DEFAULT_TRUNCATION: TRequest['truncation'] = undefined;
-export const AIX_OAI_DEFAULT_IMAGE_GEN_MODEL: Exclude<Extract<TRequestTool, { type: 'image_generation' }>['model'], undefined> = 'gpt-image-2';
+export const AIX_OAI_DEFAULT_IMAGE_GEN_MODEL: Exclude<Extract<TRequestTool, { type: 'image_generation' }>['model'], undefined> = 'gpt-image-2.5-flare';
 
 
 type TRequest = OpenAIWire_API_Responses.Request;
@@ -104,8 +104,8 @@ export function aixToOpenAIResponses(
 
   const hotFixNoTruncateAuto = isOpenAIComputerUse;
 
-  const isDialectAzure = openAIDialect === 'azure';
-  const isDialectSakana = openAIDialect === 'sakanaai';
+  // per-dialect deviations from native OpenAI (see _RSP_DIALECT_QUIRKS)
+  const quirks = _rspQuirks(openAIDialect);
 
   // ---
   // construct the request payload
@@ -116,8 +116,10 @@ export function aixToOpenAIResponses(
   // const strictJsonOutput = !!model.strictJsonOutput;
   const strictToolInvocations = !!model.strictToolInvocations;
 
-  // emitMessagePhase: harmless on older OpenAI models (accepted and ignored), off for Azure (may lag this schema)
-  const { requestInput, requestInstructions } = _toOpenAIResponsesRequestInput(chatGenerate.systemMessage, chatGenerate.chatSequence, model.vndOaiContainerId, !isDialectAzure);
+  // the code-interpreter container of a prior turn is OpenAI's: no other Responses dialect can resolve it
+  const sessionContainerId = openAIDialect === 'openai' ? model.vndOaiContainerId : undefined;
+
+  const { requestInput, requestInstructions } = _toOpenAIResponsesRequestInput(chatGenerate.systemMessage, chatGenerate.chatSequence, sessionContainerId, quirks.emitMessagePhase, quirks.vndNamespace);
 
   // Pair every interior function_call with a function_call_output, or the request is rejected wholesale
   _pairInteriorFunctionCalls(requestInput);
@@ -199,12 +201,14 @@ export function aixToOpenAIResponses(
       payload.reasoning.summary = 'detailed';
 
     // [2026-02-24, OpenAI] Retained reasoning: 'all_turns' makes gpt-5.4+ consume the reasoning items we
-    // replay ('auto' is provider discretion). The user lever is what we send (chat 'Reasoning traces'
-    // policy); the API only bills consumed items, so this is free when little/nothing is sent.
+    // replay ('auto' is the model default: current_turn up to 5.5, all_turns on 5.6+ and 6). The user lever is
+    // what we send (chat 'Reasoning traces' policy); the API only bills consumed items, so this is free when
+    // little/nothing is sent. Only same-family items are consumed (GPT-6 tiers share, 5.6 tiers share): another
+    // family's items are omitted silently - no error, the echo still says 'all_turns', only input_tokens shows it.
     // Gate: gpt-5.4+ (older models 400 on 'all_turns'), not Azure (may lag), not effort 'none'.
     const gptGen = /^gpt-(\d+)(?:\.(\d+))?/.exec(model.id);
     const supportsAllTurns = !!gptGen && (+gptGen[1] > 5 || (+gptGen[1] === 5 && +(gptGen[2] || 0) >= 4));
-    if (supportsAllTurns && reasoningEffort !== 'none' && !isDialectAzure)
+    if (supportsAllTurns && reasoningEffort !== 'none' && quirks.reasoningContextAllTurns)
       payload.reasoning.context = 'all_turns';
   }
 
@@ -212,6 +216,11 @@ export function aixToOpenAIResponses(
   // standard token rates (replaces standalone '-pro' models); orthogonal to effort, verified working with streaming
   if (model.vndOaiReasoningMode)
     payload.reasoning = { ...payload.reasoning, mode: model.vndOaiReasoningMode };
+
+  // [2026-09-03, OpenAI] processing tier: flex (0.5x) | fast (2x) | ultrafast (6x, 2026-09-29 - gated by the
+  // model's enumValues, other models 400); the response echoes the tier served
+  if (model.vndOaiServiceTier)
+    payload.service_tier = model.vndOaiServiceTier;
 
   // ALWAYS REQUEST Reasoning items: always include encrypted_content if there's any reasoning done; we had this inside the
   // former block, but models can reason even if reasoningEffort === undefined;
@@ -246,7 +255,7 @@ export function aixToOpenAIResponses(
     if (quirks.webSearchTool === 'none') {
       // [2025-11-18] Azure OpenAI still doesn't support web search tool yet - confirmed
       // [2025-09-12] Azure OpenAI doesn't support web search tool yet, and we also remove the "parameter" so we shall not come here
-      console.log('[DEV] Azure OpenAI Responses: skipping web search tool due to Azure limitations');
+      console.log(`[DEV] ${openAIDialect} Responses: skipping web search tool - not supported by this dialect`);
     } else if (reasoningEffort === 'minimal') {
       // 2026-02-17: Validated: Web search is not supported when the reasoning effort is 'minimal'
       // console.log('[DEV] OpenAI Responses: skipping web search tool due to reasoning effort being set to minimal');
@@ -257,8 +266,8 @@ export function aixToOpenAIResponses(
         payload.tools = [];
       const webSearchTool: TRequestTool = model.id.includes('-deep-research') ? {
         type: 'web_search_preview', // HOTFIX for deep research models, which only seem to support the outdated 'web_search_preview' tool
-      } : isDialectSakana ? {
-        type: 'web_search', // [Sakana.ai] bare tool - context size is tolerated since ~2026-07 but undocumented (location/access unverified), so keep emitting bare
+      } : quirks.webSearchTool === 'bare' ? {
+        type: 'web_search', // bare tool, no options (see _RSP_DIALECT_QUIRKS)
       } : {
         type: 'web_search',
         search_context_size: model.vndOaiWebSearchContext ?? undefined,
@@ -301,10 +310,8 @@ export function aixToOpenAIResponses(
     const imageGenerationTool: Extract<TRequestTool, { type: 'image_generation' }> = {
       type: 'image_generation',
       ...(AIX_OAI_DEFAULT_IMAGE_GEN_MODEL && { model: AIX_OAI_DEFAULT_IMAGE_GEN_MODEL }),
-      ...(imageMode === 'mq' ? { quality: 'medium' } : { /* quality: 'high' -- auto */ }),
-      // ...(imageMode === 'hq' ? ... auto ... ),
-      ...(imageMode === 'hq_edit' && { input_fidelity: 'high' }),
-      ...(imageMode !== 'hq_png' && !azureImageWorkarounds && { output_format: 'webp' }),
+      quality: imageMode === 'max' ? 'max' : imageMode === 'mq' ? 'medium' : 'high', // 'hq' and the legacy 'hq_edit'/'hq_png' -> high
+      ...(!noWebPImageOutput && { output_format: 'webp' }),
       moderation: 'low',
     };
     payload.tools.push(imageGenerationTool);
@@ -356,7 +363,13 @@ export function aixToOpenAIResponses(
 }
 
 
-function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage | null, chatSequence: AixMessages_ChatMessage[], sessionContainerId: string | undefined, emitMessagePhase: boolean): { requestInput: TRequestInput[], requestInstructions: TRequest['instructions'] } {
+/** Whether a stored code cell carries an id OpenAI accepts on a 'code_interpreter_call' item: Gemini cells ('call_...') and
+ * xAI cells (83-char 'ci_...') 400 the request ("Expected an ID that begins with 'ci'", "string too long"). */
+function _isOpenAICodeInterpreterItemId(id: string): boolean {
+  return id.startsWith('ci') && id.length <= AIX_OPENAI_MAX_ID_LENGTH;
+}
+
+function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage | null, chatSequence: AixMessages_ChatMessage[], sessionContainerId: string | undefined, emitMessagePhase: boolean, vndNamespace: AixWire_Vendors.RspVendor): { requestInput: TRequestInput[], requestInstructions: TRequest['instructions'] } {
 
   /**
    * Instructions to the model
@@ -466,41 +479,6 @@ function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage
     chatMessages.push(newMessage);
     return newMessage;
   }
-
-  // The following 2 functions are to recreate native code execution (which includes the output) blocks
-  function newCodeInterpreterCallMessage(itemId: string, containerId: string, code: string) {
-    // Round-trip the hosted call as its canonical 'code_interpreter_call' item (not a fake 'execute_code' function_call):
-    // this also satisfies stateless reasoning's "a reasoning item must be followed by the item it produced" constraint.
-    // Caller gates on a live container, so container_id is always present (OpenAI rejects the item without it).
-    // PROVENANCE: containerId is the chat-wide most-recent (sessionContainerId), not each item's original sandbox -
-    // auto-mode still reuses the live container, but the replayed history isn't per-execution faithful.
-    const newMessage: CodeInterpreterCallMessage = {
-      type: 'code_interpreter_call',
-      id: itemId,
-      code: code,
-      container_id: containerId,
-      status: 'completed',
-    };
-    chatMessages.push(newMessage);
-    return newMessage;
-  }
-
-  function attachCodeInterpreterCallOutputs(itemId: string, result: string, isError: boolean) {
-    // Merge the paired tool_response's logs into the 'code_interpreter_call' item created above (matched by id).
-    // There is no separate output item type for code interpreter, so outputs live on the call item itself.
-    for (let i = chatMessages.length - 1; i >= 0; i--) {
-      const candidate = chatMessages[i];
-      if (candidate.type === 'code_interpreter_call' && candidate.id === itemId) {
-        if (result)
-          candidate.outputs = [{ type: 'logs', logs: result }];
-        candidate.status = isError ? 'failed' : 'completed';
-        return;
-      }
-    }
-    // Orphaned: a code_execution response should always follow its paired invocation - if not, fragments got separated upstream.
-    console.warn(`[DEV] AIX: OpenAI Responses - orphaned code_execution response (id=${itemId}), dropping outputs`);
-  }
-
 
   /**
    * Code cells (a code_execution invocation and its responses) replay as the native 'code_interpreter_call' item only when OpenAI
@@ -625,7 +603,7 @@ function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage
           switch (mPt) {
 
             case 'text':
-              modelMessage(emitMessagePhase ? modelPart._vnd?.openai?.phase : undefined).content.push({
+              modelMessage(emitMessagePhase ? modelPart._vnd?.[vndNamespace]?.phase : undefined).content.push({
                 type: 'output_text',
                 text: modelPart.text,
               });
@@ -664,14 +642,14 @@ function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage
                   break;
                 case 'code_execution':
                   // A 'code_interpreter_call' input item REQUIRES a container_id that still exists upstream (omitting it
-                  // 400s with "Missing required parameter: 'input[..].container_id'"; a stale id 404s). We only have a live
-                  // one when sessionContainerId is set. Without it - idle/expired, OR the prior execution was another
-                  // vendor's container (e.g. Gemini, stored as 'vnd.gem.interactions') - fall back to the container-
-                  // independent 'execute_code' function_call, which carries the code as context with no container dependency.
-                  if (sessionContainerId)
-                    newCodeInterpreterCallMessage(modelPart.id, sessionContainerId, invocation.code || '');
+                  // 400s with "Missing required parameter: 'input[..].container_id'"; a stale id 404s) and an OpenAI item id.
+                  // Without both, the container-independent 'execute_code' function_call carries the code as context, its arguments
+                  // a JSON object as in every adapter (raw code 400s on strict validators: Meta AI "arguments must be valid JSON").
+                  const cellContainerId = nativeCodeCellContainer(modelPart.id);
+                  if (cellContainerId)
+                    newCodeInterpreterCallMessage(modelPart.id, cellContainerId, invocation.code || '');
                   else
-                    newFunctionCallMessage(modelPart.id, 'execute_code', invocation.code || '');
+                    newFunctionCallMessage(modelPart.id, 'execute_code', JSON.stringify({ code: invocation.code || '' }));
                   break;
                 default:
                   const _exhaustiveCheck: never = invocation;
@@ -680,16 +658,17 @@ function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage
               break;
 
             case 'ma':
-              // Preserve reasoning continuity across turns via _vnd.openai.reasoningItem (set by openai.responses.parser).
+              // Preserve reasoning continuity across turns via _vnd.<vndNamespace>.reasoningItem (set by openai.responses.parser,
+              // tagged with the producing Responses dialect - blobs never cross providers).
               // Round-trip ONLY when both encrypted_content AND id are present (canonical, complete handle).
               // - bare id without EC -> 404 "Item with id rs_... not found" in stateless mode
               // - bare EC without id -> torn handle, undefined behavior across providers/versions
               // Defense-in-depth: matches the parser's capture gate; rejects torn handles even if any sneak through.
               // ma fragments without an openai handle are common (e.g., DeepSeek reasoning_content emits ma fragments
               // with no continuity blob) - skip without warning to avoid log noise on cross-vendor history.
-              const oaiReasoning = modelPart._vnd?.openai?.reasoningItem;
-              if (oaiReasoning?.encryptedContent && oaiReasoning?.id)
-                newReasoningMessage(oaiReasoning.id, oaiReasoning.encryptedContent);
+              const rspReasoning = modelPart._vnd?.[vndNamespace]?.reasoningItem;
+              if (rspReasoning?.encryptedContent && rspReasoning?.id)
+                newReasoningMessage(rspReasoning.id, rspReasoning.encryptedContent);
               break;
 
             case 'tool_response':
@@ -700,9 +679,9 @@ function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage
                   newFunctionCallOutputMessage(modelPart.id, functionCallOutput);
                   break;
                 case 'code_execution':
-                  // Mirror the invocation's representation (same sessionContainerId gate): merge outputs into the
-                  // code_interpreter_call when live, else emit a plain function_call_output for the 'execute_code' fallback.
-                  if (sessionContainerId)
+                  // Mirror the invocation's representation (same cell id, same decision): merge outputs into the
+                  // code_interpreter_call when native, else emit a plain function_call_output for the 'execute_code' fallback.
+                  if (nativeCodeCellContainer(modelPart.id))
                     attachCodeInterpreterCallOutputs(modelPart.id, modelPart.response.result, !!modelPart.error);
                   else
                     newFunctionCallOutputMessage(modelPart.id, modelPart.response.result);
@@ -748,8 +727,22 @@ function _toOpenAIResponsesRequestInput(systemMessage: AixMessages_SystemMessage
  * also retro-heals conversations already poisoned in users' stores. No-op when well-formed.
  * The LAST item is skipped: a trailing call is the in-flight call of an agentic loop.
  * Hosted calls (code_interpreter_call and friends) carry their own outputs and are untouched.
+ * The reverse orphan, an output answering no call, is a 400 too ("No tool call found for function call output"),
+ * e.g. a code cell stored without its invocation: dropped.
  */
 function _pairInteriorFunctionCalls(requestInput: TRequestInput[]): void {
+
+  const calledIds = new Set<string>();
+  for (const item of requestInput)
+    if ('type' in item && item.type === 'function_call')
+      calledIds.add(item.call_id);
+  for (let i = requestInput.length - 1; i >= 0; i--) {
+    const item = requestInput[i];
+    if ('type' in item && item.type === 'function_call_output' && !calledIds.has(item.call_id)) {
+      console.warn(`[OpenAI Responses] Dropping an orphan function_call_output (input.${i})`);
+      requestInput.splice(i, 1);
+    }
+  }
 
   // outputs may sit anywhere after their call, so collect them all first
   const answeredIds = new Set<string>();
@@ -806,7 +799,9 @@ function _toOpenAIResponsesToolChoice(itp: AixTools_ToolsPolicy, onlyAuto: boole
     case 'auto':
       return 'auto';
     case 'any':
-      return 'required';
+      // [Meta AI] only 'auto' is accepted ('none', 'required' and named choices 400 - verified 2026-09-02): degrade rather
+      // than reject the request; the tool descriptions still steer the model
+      return onlyAuto ? 'auto' : 'required';
     // DISABLED 2026-07-17 - forced named tool, see ToolsPolicy_schema
     // case 'function_call':
     //   return { type: 'function' as const, name: itp.function_call.name };

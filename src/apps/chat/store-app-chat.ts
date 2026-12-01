@@ -41,6 +41,8 @@ interface AppChatStore {
   autoVndAntBreakpoints: boolean;
   setAutoVndAntBreakpoints: (autoVndAntBreakpoints: boolean) => void;
 
+  // chat Mechanics / Policies
+
   chatThinkingPolicy: ChatThinkingPolicy,
   setChatThinkingPolicy: (chatThinkingPolicy: ChatThinkingPolicy) => void;
 
@@ -97,6 +99,10 @@ interface AppChatStore {
   storageWarningDismissed: boolean;
   dismissStorageWarning: () => void;
 
+  // View Options - message timestamps
+  messageTimestampMode: ChatMessageTimestampMode;
+  setMessageTimestampMode: (mode: ChatMessageTimestampMode) => void;
+
   // other chat-specific configuration
 
   notificationEnabledModelIds: DLLMId[];
@@ -146,7 +152,7 @@ const useAppChatStore = create<AppChatStore>()(persist(
 
     // Chat UI
 
-    clearFilters: () => _set({ filterIsArchived: false, filterHasBeamOpen: false, filterHasDocFragments: false, filterHasImageAssets: false, filterHasStars: false }),
+    clearFilters: () => _set({ filterIsArchived: false, filterHasBeamOpen: false, filterHasDocFragments: false, filterHasImageAssets: false, filterHasStars: false, filterOlderThanDays: null }),
 
     filterHasBeamOpen: false,
     toggleFilterHasBeamOpen: () => _set(({ filterHasBeamOpen }) => ({ filterHasBeamOpen: !filterHasBeamOpen })),
@@ -189,6 +195,9 @@ const useAppChatStore = create<AppChatStore>()(persist(
     // browser-storage disclaimer: shown until the user acknowledges it (persisted, so it survives reloads but not a cache clear - which is exactly the event it warns about)
     storageWarningDismissed: false,
     dismissStorageWarning: () => _set({ storageWarningDismissed: true }),
+
+    messageTimestampMode: 'auto',
+    setMessageTimestampMode: (messageTimestampMode: ChatMessageTimestampMode) => _set({ messageTimestampMode }),
 
     // Other chat-specific configuration
 
@@ -303,6 +312,7 @@ export function useChatDrawerFilters() {
     showPersonaIcons: state.showPersonaIcons2,
     showRelativeSize: state.showRelativeSize,
     clearFilters: state.clearFilters,
+    setFilterOlderThanDays: state.setFilterOlderThanDays,
     toggleFilterHasBeamOpen: state.toggleFilterHasBeamOpen,
     toggleFilterHasDocFragments: state.toggleFilterHasDocFragments,
     toggleFilterHasImageAssets: state.toggleFilterHasImageAssets,
@@ -328,6 +338,12 @@ export const useChatShowToolbarNavigation = (): boolean =>
 export function useChatStorageWarning(): [boolean, () => void] {
   return useAppChatStore(useShallow(state => [state.storageWarningDismissed, state.dismissStorageWarning]));
 }
+
+/** Off by default. Auto: first user message and final message. All: every user/assistant message. */
+export type ChatMessageTimestampMode = 'off' | 'auto' | 'all';
+
+export const useChatMessageTimestampMode = (): [ChatMessageTimestampMode, (mode: ChatMessageTimestampMode) => void] =>
+  useAppChatStore(useShallow(state => [state.messageTimestampMode, state.setMessageTimestampMode]));
 
 export const getIsNotificationEnabledForModel = (modelId: DLLMId): boolean =>
   useAppChatStore.getState().isNotificationEnabledForModel(modelId);

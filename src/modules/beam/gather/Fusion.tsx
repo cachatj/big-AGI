@@ -20,7 +20,9 @@ import { clipboardInterceptCtrlCForCleanup, copyToClipboard } from '~/common/uti
 import { useLLMSelect } from '~/common/components/forms/useLLMSelect';
 
 import { BeamCard, beamCardClasses, beamCardMessageScrollingSx, beamCardMessageSx, beamCardMessageWrapperSx } from '../BeamCard';
+import { beamStatusColor } from '../beam.status';
 import { BeamUpstreamResume } from '../BeamUpstreamResume';
+import { BeamCardNotice, BeamModelUnavailable } from '../components/BeamCardNotice';
 import { BeamStoreApi, useBeamStore } from '../store-beam.hooks';
 import { FusionControlsMemo } from './FusionControls';
 import { FusionInputsWait } from './FusionInputsWait';
@@ -207,7 +209,7 @@ export function Fusion(props: {
               isMobile={props.isMobile}
               hideAvatar
               blocksStretch
-              showUnsafeHtmlCode={true}
+              htmlRenderVariant='render'
               adjustContentScaling={-1}
               onMessageFragmentsReplace={handleFragmentsReplace}
               sx={!cardScrolling ? beamCardMessageSx : beamCardMessageScrollingSx}
@@ -220,7 +222,7 @@ export function Fusion(props: {
       <BeamUpstreamResume
         llmId={fusion?.llmId ?? null}
         generator={fusion?.outputDMessage?.generator}
-        isPending={isFusing}
+        isPending={isFusing || isWaiting}
         onReattach={handleFusionReattach}
         onClearHandle={handleFusionClearUpstreamHandle}
       />
